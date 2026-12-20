@@ -1,6 +1,12 @@
-# Sample data only. Stubs until a phase adds demo data.
+# Sample data only (dummy traders, suppliers, machines, chemicals). Each phase adds its seeders here.
+# Needs the dev stack up: docker compose up -d --build --wait
 .PHONY: demo demo-reset
+
+# Adds the sample data; safe to repeat (rows are matched by code and never overwritten).
 demo:
-	@echo "demo: no sample data yet (each phase adds its own)"
+	docker compose exec -T php php artisan db:seed --class=MasterDataModuleSeeder --force
+
+# Wipes the DATABASE and rebuilds it with all sample data. Development only: refuses when APP_ENV is not local.
 demo-reset:
-	@echo "demo-reset: no sample data yet"
+	docker compose exec -T php sh -c 'test "$$APP_ENV" = local || { echo "demo-reset: only with APP_ENV=local"; exit 1; }'
+	docker compose exec -T php php artisan migrate:fresh --seed --force

@@ -7,17 +7,19 @@ import { settingsKeys, settings } from './settingsConfig'
 import { settingsPayload } from './pages/Settings'
 
 const byKey = (key: string) => modules.find((m) => m.key === key)!
+// Master data lists share a permission key (one module, many lists); they are checked in masterData.test.tsx.
+const own = modules.filter((m) => !m.slug)
 
 describe('module configs', () => {
   it('registers every admin module once, with unique keys and paths', () => {
     for (const key of ['users', 'roles', 'menus']) expect(byKey(key)).toBeDefined()
-    expect(new Set(modules.map((m) => m.key)).size).toBe(modules.length)
+    expect(new Set(own.map((m) => m.key)).size).toBe(own.length)
     expect(new Set(modules.map((m) => m.path)).size).toBe(modules.length)
     expect(modules.map((m) => m.path)).not.toContain(settings.path)
   })
 
   it('is well formed: v1 endpoints, matching paths, unique field names, a column per header', () => {
-    for (const m of modules) {
+    for (const m of own) {
       expect(m.endpoint).toMatch(/^\/v1\//)
       expect(m.path).toBe(`/${m.key.replace(/_/g, '-')}`)
       expect(m.columns.length).toBeGreaterThan(0)

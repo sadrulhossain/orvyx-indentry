@@ -2,9 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\MasterModel;
 use App\Models\OAuthClient;
 use App\Models\User;
+use App\Policies\CurrencyDataPolicy;
+use App\Policies\MasterDataPolicy;
 use App\Policies\RolePolicy;
+use App\Support\MasterData;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -41,6 +45,16 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('public', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 
         Gate::policy(Role::class, RolePolicy::class);
+
+        // Master data lists (config/master_data.php): one policy, and a belongsTo for each reference column.
+        foreach (config('master_data.lists') as $list => $spec) {
+            Gate::policy($spec['model'], $spec['module'] === 'currencies' ? CurrencyDataPolicy::class : MasterDataPolicy::class);
+
+            foreach (MasterData::refs($spec) as $column => $def) {
+                $target = MasterData::model($def['ref']['list']);
+                $spec['model']::resolveRelationUsing($def['ref']['as'], fn (MasterModel $model) => $model->belongsTo($target, $column));
+            }
+        }
 
         // Superadmin passes every gate check (permissions, policies, can: middleware).
         // Deleting or suspending an account is the exception: UserPolicy protects superadmins from everyone, superadmins included.

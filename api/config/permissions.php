@@ -50,6 +50,18 @@ return [
             'view' => 'View number series',
             'update' => 'Edit number series',
         ],
+        'master_data' => [
+            'view' => 'View master data (categories, units, ports, terms, banks, HS codes...)',
+            'create' => 'Create and import master data',
+            'update' => 'Edit master data',
+            'delete' => 'Delete master data',
+        ],
+        'currencies' => [
+            'view' => 'View currencies and exchange rates',
+            'create' => 'Create and import currencies and exchange rates',
+            'update' => 'Edit currencies and exchange rates',
+            'delete' => 'Delete currencies and exchange rates',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -61,11 +73,16 @@ return [
         'admin' => [
             'dashboard.view', 'settings.view', 'settings.update', 'number_series.view', 'number_series.update',
             'users.view', 'users.create', 'users.update', 'roles.view', 'audit.view', 'notification_templates.view',
+            'master_data.view', 'master_data.create', 'master_data.update', 'master_data.delete',
+            'currencies.view', 'currencies.create', 'currencies.update', 'currencies.delete',
         ],
-        'manager' => ['dashboard.view', 'settings.view', 'number_series.view', 'users.view', 'audit.view'],
-        'sales' => ['dashboard.view'],
-        'accounts' => ['dashboard.view', 'number_series.view'],
-        'viewer' => ['dashboard.view'],
+        'manager' => [
+            'dashboard.view', 'settings.view', 'number_series.view', 'users.view', 'audit.view',
+            'master_data.view', 'master_data.create', 'master_data.update', 'currencies.view', 'currencies.create', 'currencies.update',
+        ],
+        'sales' => ['dashboard.view', 'master_data.view', 'currencies.view'],
+        'accounts' => ['dashboard.view', 'number_series.view', 'master_data.view', 'currencies.view', 'currencies.create', 'currencies.update'],
+        'viewer' => ['dashboard.view', 'master_data.view', 'currencies.view'],
     ],
 
     /* Seeded roles that cannot be renamed or deleted (the superadmin role is always protected). */
