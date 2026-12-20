@@ -46,19 +46,29 @@ return [
             'view' => 'View notification templates',
             'update' => 'Edit notification templates',
         ],
+        'number_series' => [
+            'view' => 'View number series',
+            'update' => 'Edit number series',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
     /*
-    | Role => permissions granted when seeding (additive, never revokes). Access
-    | management is not granted to `admin`: only the superadmin manages it until
-    | a role is given those permissions.
+    | Role => permissions granted when seeding (additive, never revokes). Each phase adds the grants
+    | for its own modules here. The superadmin (Orvyx support) bypasses all checks.
     */
     'grants' => [
-        'admin' => ['dashboard.view', 'settings.view', 'settings.update'],
+        'admin' => [
+            'dashboard.view', 'settings.view', 'settings.update', 'number_series.view', 'number_series.update',
+            'users.view', 'users.create', 'users.update', 'roles.view', 'audit.view', 'notification_templates.view',
+        ],
+        'manager' => ['dashboard.view', 'settings.view', 'number_series.view', 'users.view', 'audit.view'],
+        'sales' => ['dashboard.view'],
+        'accounts' => ['dashboard.view', 'number_series.view'],
+        'viewer' => ['dashboard.view'],
     ],
 
     /* Seeded roles that cannot be renamed or deleted (the superadmin role is always protected). */
-    'system_roles' => ['admin'],
+    'system_roles' => ['admin', 'manager', 'sales', 'accounts', 'viewer'],
 
 ];

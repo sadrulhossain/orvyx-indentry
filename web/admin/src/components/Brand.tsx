@@ -6,7 +6,7 @@ const SIZES = { sm: 'size-9 rounded-lg', lg: 'size-16 rounded-2xl' } as const
 /** The uploaded logo, or the built-in mark until one is uploaded (Settings > General). */
 export function Brand({ size = 'sm', showName = false }: { size?: keyof typeof SIZES; showName?: boolean }) {
   const branding = useBranding()
-  const name = branding?.site_name ?? 'Admin'
+  const name = branding?.company_name ?? 'Admin'
 
   return (
     <span className="inline-flex items-center gap-3">

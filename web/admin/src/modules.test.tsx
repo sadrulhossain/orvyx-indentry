@@ -69,18 +69,18 @@ describe('settings config', () => {
 
   it('covers every API key and sends only those', () => {
     expect(settingsKeys(settings).sort()).toEqual(
-      ['address', 'currency', 'currency_symbol', 'email', 'hours', 'phone', 'site_name', 'social_links', 'tagline'].sort(),
+      ['address', 'bank_accounts', 'base_currency', 'company_name', 'currency_symbol', 'date_format', 'doc_footer', 'doc_header', 'email', 'phone', 'second_language', 'website'].sort(),
     )
-    const body = settingsPayload(settings, { site_name: 'S', phone: '', updated_at: 'x', hours: { mon: { open: '', close: '', closed: true } }, social_links: { x: '' } })
-    expect(body).toMatchObject({ site_name: 'S', phone: null, hours: { mon: { open: null, close: null, closed: true } }, social_links: { x: null } })
+    const body = settingsPayload(settings, { company_name: 'S', phone: '', updated_at: 'x', bank_accounts: [{ bank: 'B', branch: '' }] })
+    expect(body).toMatchObject({ company_name: 'S', phone: null, bank_accounts: [{ bank: 'B', branch: null }] })
     expect(body).not.toHaveProperty('updated_at')
   })
 
-  it('has the site name and a field per weekday and network', () => {
-    expect(settings.tabs[0]!.fields[0]).toMatchObject({ name: 'site_name' })
-    const names = settings.tabs.flatMap((t) => t.fields.map((f) => f.name))
-    expect(names.filter((n) => n.startsWith('hours.'))).toHaveLength(21)
-    expect(names).toContain('social_links.whatsapp')
+  it('starts with the company name and has a bank account list', () => {
+    expect(settings.tabs[0]!.fields[0]).toMatchObject({ name: 'company_name' })
+    const banks = settings.tabs.find((t) => t.list)!.list!
+    expect(banks.name).toBe('bank_accounts')
+    expect(banks.fields.map((f) => f.name)).toEqual(['bank', 'branch', 'account_name', 'account_number', 'swift', 'currency'])
   })
 })
 

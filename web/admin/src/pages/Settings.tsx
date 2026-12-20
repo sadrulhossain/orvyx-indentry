@@ -10,7 +10,7 @@ import { toast } from '../components/Toast'
 import { IconButton } from '../components/IconButton'
 import { fieldErrors } from '../lib/crud'
 import { blanksToNull, getPath, setPath } from '../lib/object-path'
-import { settingsKeys, type SingletonConfig } from '../settingsConfig'
+import { settingsKeys, type SettingsList, type SingletonConfig } from '../settingsConfig'
 
 type Values = Record<string, unknown>
 
@@ -59,7 +59,7 @@ function SettingsForm({ config, initial }: { config: SingletonConfig; initial: V
       const found = fieldErrors(error)
       setErrors(found)
       // Jump to the first tab holding an invalid field.
-      const tab = config.tabs.find((t) => t.fields.some((f) => found[f.name] || found[`${f.name}_2nd`]))
+      const tab = config.tabs.find((t) => t.fields.some((f) => found[f.name] || found[`${f.name}_2nd`]) || (t.list && Object.keys(found).some((k) => k.startsWith(`${t.list!.name}.`))))
       if (tab) setActive(tab.id)
       toast.error(error instanceof ApiError && error.status === 422 ? 'Please fix the highlighted fields' : 'Could not save the settings')
     },
@@ -113,6 +113,7 @@ function SettingsForm({ config, initial }: { config: SingletonConfig; initial: V
             }}
           />
         ))}
+        {tab.list && <ListEditor list={tab.list} items={(values[tab.list.name] as Values[] | undefined) ?? []} errors={errors} onChange={(items) => set(tab.list!.name, items)} />}
         {tab.fields.map((f) =>
           f.bilingual ? (
             <BilingualField
@@ -131,6 +132,7 @@ function SettingsForm({ config, initial }: { config: SingletonConfig; initial: V
               label={f.label}
               name={f.name}
               type={f.type}
+              options={f.options}
               required={f.required}
               hint={f.hint}
               value={getPath(values, f.name)}
@@ -145,5 +147,37 @@ function SettingsForm({ config, initial }: { config: SingletonConfig; initial: V
         <IconButton showText type="submit" variant="primary" icon="save" label="Save" disabled={save.isPending} />
       )}
     </form>
+  )
+}
+
+/** Add / remove rows for a list setting such as bank accounts. Errors arrive as `<name>.<index>.<field>`. */
+function ListEditor({ list, items, errors, onChange }: { list: SettingsList; items: Values[]; errors: Record<string, string>; onChange: (items: Values[]) => void }) {
+  const edit = (index: number, field: string, value: unknown) => onChange(items.map((item, i) => (i === index ? { ...item, [field]: value } : item)))
+
+  return (
+    <div className="space-y-4">
+      {items.length === 0 && <p className="text-ink-muted">No {list.itemLabel.toLowerCase()} yet.</p>}
+      {items.map((item, index) => (
+        <fieldset key={index} className="space-y-3 rounded border border-line p-3">
+          <legend className="px-1 text-sm font-semibold">
+            {list.itemLabel} {index + 1}
+          </legend>
+          {list.fields.map((f) => (
+            <FormField
+              key={f.name}
+              label={f.label}
+              name={`${list.name}.${index}.${f.name}`}
+              required={f.required}
+              hint={f.hint}
+              value={item[f.name]}
+              error={errors[`${list.name}.${index}.${f.name}`]}
+              onChange={(v) => edit(index, f.name, v)}
+            />
+          ))}
+          <IconButton showText type="button" icon="x" label={`Remove ${list.itemLabel.toLowerCase()} ${index + 1}`} onClick={() => onChange(items.filter((_, i) => i !== index))} />
+        </fieldset>
+      ))}
+      {items.length < list.max && <IconButton showText type="button" icon="plus" label={`Add ${list.itemLabel.toLowerCase()}`} onClick={() => onChange([...items, {}])} />}
+    </div>
   )
 }

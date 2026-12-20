@@ -6,7 +6,7 @@ Starter history (W and U phases) is in the starter repository; see docs/SYNC.md.
 | Done | # | Phase | Size |
 |------|---|-------|------|
 | [x] | FI0 | Start from the starter, identity, ports, safety check | S |
-| [ ] | FI1 | Company settings, users, roles, audit log | M |
+| [x] | FI1 | Company settings, users, roles, audit log | M |
 | [ ] | FI2 | Master data, units and conversion, currencies | M |
 | [ ] | FI3 | Buyers, principals, sales persons, files | M |
 | [ ] | FI4 | Item templates, items and price lists | L |

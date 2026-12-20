@@ -50,7 +50,7 @@ export function PrintDocument({
     <article className="space-y-4">
       <header className="flex items-start justify-between gap-4 border-b border-black pb-2">
         <div>
-          <p className="text-lg font-bold">{business?.site_name}</p>
+          <p className="text-lg font-bold">{business?.company_name}</p>
           {business?.address && <p className="whitespace-pre-line">{business.address}</p>}
           {business?.phone && <p>{business.phone}</p>}
         </div>

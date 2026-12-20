@@ -24,6 +24,7 @@ each service lists its own `environment:` (no `env_file`). Commit only `*.exampl
 | APP_DEBUG | php* | true | |
 | APP_KEY | php* | set by hand (`openssl rand -base64 32`, prefixed `base64:`) | `base64:` 32 bytes |
 | LOCALE_DEFAULT / LOCALE_FALLBACK / LOCALE_SUPPORTED | php* | en / en / en | SUPPORTED is comma separated; served by `GET /api/v1/meta/locales` |
+| LICENCE_DISABLED | php* | empty | comma separated module keys switched off for this installation (config/licence.php); menu hides them, routes answer 404 |
 
 `php*` = php, php-queue, php-scheduler.
 

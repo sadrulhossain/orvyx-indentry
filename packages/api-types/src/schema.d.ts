@@ -390,6 +390,41 @@ export interface paths {
         patch: operations["notificationTemplate.update"];
         trace?: never;
     };
+    "/v1/number-series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List number series (one per document type) */
+        get: operations["number-series.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/number-series/{numberSeries}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a number series */
+        get: operations["number-series.show"];
+        /** Update a number series (prefix, year reset, padding; the next number can only be raised) */
+        put: operations["number-series.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/permissions": {
         parameters: {
             query?: never;
@@ -719,6 +754,19 @@ export interface components {
             in_app: boolean;
             email: boolean;
         };
+        /** NumberSeriesResource */
+        NumberSeriesResource: {
+            id: number;
+            doc_type: string;
+            label: string;
+            prefix: string;
+            year_reset: boolean;
+            padding: number;
+            next_number: number;
+            next_preview: string;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** ReorderMenusRequest */
         ReorderMenusRequest: {
             ids: number[];
@@ -742,7 +790,7 @@ export interface components {
             icon?: string | null;
             active?: boolean;
             /** @enum {string|null} */
-            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | null;
+            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | null;
             path?: string | null;
         };
         /** StoreRoleRequest */
@@ -776,6 +824,16 @@ export interface components {
             in_app?: boolean;
             email?: boolean;
         };
+        /**
+         * UpdateNumberSeriesRequest
+         * @description The document type is fixed; the next number can only go up, so a number is never issued twice.
+         */
+        UpdateNumberSeriesRequest: {
+            prefix?: string | null;
+            year_reset?: boolean;
+            padding?: number;
+            next_number?: number;
+        };
         /** UpdateProfileRequest */
         UpdateProfileRequest: {
             name?: string;
@@ -790,35 +848,28 @@ export interface components {
         };
         /** UpdateSettingRequest */
         UpdateSettingRequest: {
-            site_name?: string;
-            tagline?: string | null;
-            currency?: string | null;
-            currency_symbol?: string | null;
+            company_name?: string;
             address?: string | null;
             phone?: string | null;
             /** Format: email */
             email?: string | null;
-            hours?: {
-                closed: boolean;
-                open?: string | null;
-                close?: string | null;
-            }[];
-            social_links?: {
-                /** Format: uri */
-                facebook?: string | null;
-                /** Format: uri */
-                instagram?: string | null;
-                /** Format: uri */
-                x?: string | null;
-                /** Format: uri */
-                linkedin?: string | null;
-                /** Format: uri */
-                youtube?: string | null;
-                /** Format: uri */
-                tiktok?: string | null;
-                /** Format: uri */
-                whatsapp?: string | null;
-            };
+            /** Format: uri */
+            website?: string | null;
+            bank_accounts?: {
+                bank: string;
+                branch?: string | null;
+                account_name: string;
+                account_number: string;
+                swift?: string | null;
+                currency?: string | null;
+            }[] | null;
+            doc_header?: string | null;
+            doc_footer?: string | null;
+            base_currency?: string;
+            currency_symbol?: string | null;
+            /** @enum {string} */
+            date_format?: "d/m/Y" | "d-m-Y" | "Y-m-d" | "m/d/Y" | "d M Y";
+            second_language?: boolean;
         };
         /** UpdateUserRequest */
         UpdateUserRequest: {
@@ -1636,6 +1687,116 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["NotificationTemplateResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "number-series.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `NumberSeriesResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["NumberSeriesResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "number-series.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The number series ID */
+                numberSeries: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `NumberSeriesResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["NumberSeriesResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "number-series.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The number series ID */
+                numberSeries: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateNumberSeriesRequest"];
+            };
+        };
+        responses: {
+            /** @description `NumberSeriesResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["NumberSeriesResource"];
                     };
                 };
             };
