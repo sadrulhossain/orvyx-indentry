@@ -77,3 +77,5 @@ MariaDB is replaced by PostgreSQL 18.6 (`pdo_pgsql`, `DB_CONNECTION=pgsql`, comp
 Cache, queue and sessions stay on the database drivers. The public portal, content modules, contact inbox and the second-language (`*_2nd`) columns are removed;
 the admin is English only. No Makefile: everything runs through `docker compose` and `sh scripts/*.sh` (final check: `sh scripts/check.sh`).
 Host ports use the 31xxx block so the kit can run next to the other starters (28xxx business site, 29xxx, 30xxx).
+
+Update (FI0, 2026-12-20): Passport 13.14.0 allows phpseclib 4.0.4, so the inline alias in decision 008 is removed and `phpseclib/phpseclib` is required as plain `4.0.4`.

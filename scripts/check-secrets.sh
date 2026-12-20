@@ -7,8 +7,8 @@ bad=0
 tracked_env=$(git ls-files | grep -E '(^|/)\.env($|\.[^e])' | grep -v '\.example$')
 [ -z "$tracked_env" ] || { echo "TRACKED env file: $tracked_env"; bad=1; }
 
-# No database dump or uploaded file may be tracked (.gitkeep placeholders are fine).
-dumps=$(git ls-files | grep -iE '\.sql(\.gz)?$|(^|/)uploads/|(^|/)storage/(app|uploads)/' | grep -v '\.gitkeep$')
+# No database dump or uploaded file may be tracked (.gitkeep and .gitignore placeholders are fine).
+dumps=$(git ls-files | grep -iE '\.sql(\.gz)?$|(^|/)uploads/|(^|/)storage/(app|uploads)/' | grep -vE '\.(gitkeep|gitignore)$')
 [ -z "$dumps" ] || { echo "TRACKED dump or upload: $dumps"; bad=1; }
 
 keys=$(git ls-files -z | xargs -0 grep -IlE 'BEGIN ([A-Z]+ )?PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9]{32,}' 2>/dev/null)

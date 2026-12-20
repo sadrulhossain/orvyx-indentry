@@ -1,12 +1,12 @@
 # Versions
 
-Checked 2026-11-11. Pin = what we build against. Floor = minimum safe version (never go below).
+Checked 2026-11-11; Laravel, Passport and phpseclib raised 2026-12-20 (FI0, composer audit). Pin = what we build against. Floor = minimum safe version (never go below).
 Dependencies not listed here must not be added (CLAUDE.md rule 2).
 
 | Component | Pin | Floor | Source | Date | Docker Hub |
 |-----------|-----|-------|--------|------|------------|
 | PHP | 8.5.12 | 8.5.12 | https://www.php.net/releases/8.5/en.php | 2026-11-11 | `php:8.5.12-{cli,fpm}-alpine` exists |
-| Laravel | 13.44.1 (`^13.44.1`) | >=13.44.1 | https://github.com/laravel/framework/releases/tag/v13.44.1 | 2026-12-07 | n/a (raised for CVE-2026-142610) |
+| Laravel | 13.48.0 (`^13.48.0`) | >=13.48.0 | https://github.com/laravel/framework/releases/tag/v13.48.0 | 2026-12-20 | n/a (raised for CVE-2026-142610) |
 | Node.js 24 LTS "Krypton" | 24.22.3 | 24.22.3 | https://nodejs.org/en/blog/vulnerability/november-2026-security-releases | 2026-11-11 | `node:24.22.3-alpine` exists (pulled 2026-11-12) |
 | nginx | 1.30.6 | 1.30.6 | https://nginx.org/en/CHANGES-1.30 | 2026-11-11 | `nginx:1.30.6-alpine` exists |
 | PostgreSQL | 18.6 | 18.6 | https://hub.docker.com/_/postgres/tags?name=18.6-alpine | 2026-11-22 | `postgres:18.6-alpine` exists (18.7 also exists; bump deliberately) |
@@ -19,9 +19,9 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 | laravel/pint | 1.32.3 | 1.32.3 | https://packagist.org/packages/laravel/pint#v1.32.3 | 2026-11-12 | n/a (composer) |
 | larastan/larastan | 3.15.0 | 3.15.0 | https://packagist.org/packages/larastan/larastan#v3.15.0 | 2026-11-12 | n/a (composer) |
 | dedoc/scramble | 0.13.53 | 0.13.53 | https://packagist.org/packages/dedoc/scramble#v0.13.53 | 2026-11-12 | n/a (composer) |
-| laravel/passport | 13.11.0 | 13.11.0 | https://packagist.org/packages/laravel/passport#v13.11.0 | 2026-11-12 | n/a (composer) |
+| laravel/passport | 13.14.0 | 13.14.0 | https://packagist.org/packages/laravel/passport#v13.14.0 | 2026-12-20 | n/a (composer) |
 | spatie/laravel-permission | 8.5.0 | 8.5.0 | https://packagist.org/packages/spatie/laravel-permission#8.5.0 | 2026-11-12 | n/a (composer) |
-| phpseclib/phpseclib | 4.0.3 | 4.0.3 | https://packagist.org/packages/phpseclib/phpseclib#4.0.3 | 2026-11-12 | n/a (composer, via Passport) |
+| phpseclib/phpseclib | 4.0.4 | 4.0.4 | https://packagist.org/packages/phpseclib/phpseclib#4.0.4 | 2026-12-20 | n/a (composer, via Passport) |
 | pnpm | 12.18.0 | 12.18.0 | https://www.npmjs.com/package/pnpm/v/12.18.0 | 2026-11-12 | n/a (corepack, `packageManager` in root package.json) |
 | tailwindcss | 4.3.5 | 4.3.5 | https://www.npmjs.com/package/tailwindcss/v/4.3.5 | 2026-11-12 | n/a (npm) |
 | @tailwindcss/vite | 4.3.5 | 4.3.5 | https://www.npmjs.com/package/@tailwindcss/vite/v/4.3.5 | 2026-11-12 | n/a (npm) |
@@ -57,3 +57,4 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 - Phase 8 (pre-work): PostgreSQL 18.6 replaced by MariaDB 11.8.9 (LTS, Laravel `mariadb` driver, PHP `pdo_mysql` bundled with PHP); Redis 8.10.3 and phpredis 6.3.0 removed.
 - Phase 8: new exact JS pins in web/admin: react-router 7.18.5, @tanstack/react-query 5.107.1, zustand 5.1.0, vitest 5.1.0, jsdom 31.0.0, @testing-library/react 16.3.3, @testing-library/dom 10.4.2, @playwright/test 1.65.0; `pnpm audit` clean 2026-11-13. Floors equal pins. Browser tests use the image `mcr.microsoft.com/playwright:v1.65.0-noble` (compose service `e2e`, profile `e2e`), matching @playwright/test.
 - Phase 15: floors re-checked against advisories on 2026-11-13 and enforced by `node scripts/check-floors.mjs` (security gates). Added `@axe-core/playwright` 4.14.0 (pnpm audit clean). A pnpm `overrides` entry forces postcss 8.5.32 because Next 16.4.6 pins 8.5.23 (below the floor). Full results: docs/SECURITY.md.
+- FI0 (2026-12-20): laravel/framework 13.48.0, passport 13.14.0, phpseclib 4.0.4 (inline alias removed; 4.0.1 to 4.0.3 are now affected). Guzzle, Symfony, lcobucci/jwt and other transitive packages updated by composer; `composer audit` clean.
