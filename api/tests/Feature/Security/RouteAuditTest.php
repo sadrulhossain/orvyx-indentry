@@ -23,7 +23,7 @@ it('has a permission or policy check on every authenticated route (php artisan s
 it('answers 401 to anonymous callers on every authenticated route, before any model lookup', function () {
     foreach (guardedRoutes() as $label => $uri) {
         [$method] = explode(' ', $label);
-        $path = '/'.preg_replace('/\{[^}]+\}/', '999999', $uri);
+        $path = '/'.preg_replace('/\{[^}]+\}/', '999999', str_replace('{list}', 'ports', $uri)); // {list} is constrained to the master data lists
 
         $this->json($method, $path)->assertUnauthorized();
     }

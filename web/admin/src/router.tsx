@@ -1,10 +1,12 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter } from 'react-router'
+import { Navigate, createBrowserRouter } from 'react-router'
 import { RequireAuth, RequirePermission } from './auth/guards'
 import { CrudPage, type CrudConfig } from './components/CrudPage'
 import { AppShell } from './layout/AppShell'
+import { masterDataHome } from './masterData'
 import { modules } from './modules'
 import { AuditLogPage } from './pages/AuditLog'
+import { MasterDataPage } from './pages/MasterData'
 import { Callback, SignedOut } from './pages/auth'
 import { Home } from './pages/Home'
 import { NotFound } from './pages/errors'
@@ -14,7 +16,7 @@ import { settings } from './settingsConfig'
 import { Showcase } from './showcase'
 
 /** Modules that need more than the plain page; everything else renders CrudPage directly. */
-const pages: Record<string, ComponentType<{ config: CrudConfig }>> = {}
+const pages: Record<string, ComponentType<{ config: CrudConfig }>> = { master_data: MasterDataPage, currencies: MasterDataPage }
 
 export const router = createBrowserRouter([
   // Public: the OAuth redirect target, the post-logout page and the theme showcase.
@@ -54,6 +56,9 @@ export const router = createBrowserRouter([
           </RequirePermission>
         ),
       },
+      // The menu entries land on the first list of the module.
+      { path: 'master-data', element: <Navigate to={masterDataHome.master_data} replace /> },
+      { path: 'currencies', element: <Navigate to={masterDataHome.currencies} replace /> },
       {
         path: 'audit-log',
         element: (

@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\LocalesController;
 use App\Http\Controllers\Api\V1\LogoutController;
+use App\Http\Controllers\Api\V1\MasterDataController;
+use App\Http\Controllers\Api\V1\MasterDataCsvController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MeMenusController;
 use App\Http\Controllers\Api\V1\MeNotificationController;
@@ -18,12 +20,16 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
+use App\Http\Controllers\Api\V1\UnitConversionController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserCsvController;
 use App\Http\Controllers\Api\V1\UserSessionController;
 use App\Http\Controllers\Api\V1\UserStatusController;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Support\MasterData;
 use Illuminate\Support\Facades\Route;
+
+Route::bind('record', fn (string $value, Illuminate\Routing\Route $route) => MasterData::model((string) $route->parameter('list'))::query()->findOrFail($value));
 
 Route::prefix('v1')->group(function (): void {
     Route::get('health', HealthController::class);
@@ -76,6 +82,19 @@ Route::prefix('v1')->group(function (): void {
         Route::patch('notification-templates/{notificationTemplate}', [NotificationTemplateController::class, 'update']);
 
         Route::apiResource('number-series', NumberSeriesController::class)->only(['index', 'show', 'update'])->parameters(['number-series' => 'numberSeries']);
+        Route::post('units/convert', UnitConversionController::class)->middleware('can:master_data.view');
+
+        // Master data lists, one controller for all of them (config/master_data.php)
+        Route::prefix('master/{list}')->where(['list' => implode('|', array_keys(config('master_data.lists'))), 'record' => '[0-9]+'])->group(function (): void {
+            Route::get('export', [MasterDataCsvController::class, 'export']);
+            Route::post('import', [MasterDataCsvController::class, 'import']);
+            Route::get('/', [MasterDataController::class, 'index']);
+            Route::post('/', [MasterDataController::class, 'store']);
+            Route::get('{record}', [MasterDataController::class, 'show']);
+            Route::patch('{record}', [MasterDataController::class, 'update']);
+            Route::delete('{record}', [MasterDataController::class, 'destroy']);
+        });
+
         // <make:module routes> new modules register their routes above this line
     });
 });

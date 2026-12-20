@@ -56,6 +56,8 @@ export interface CrudField {
  */
 export interface CrudConfig {
   key: string
+  /** Names the export file and tells lists apart when several share one permission `key` (master data). Defaults to `key`. */
+  slug?: string
   path: string
   title: string
   /** Collection endpoint, e.g. `/v1/faqs`; rows live at `${endpoint}/${id}`. */
@@ -200,7 +202,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
         filters={config.filters}
         values={query}
         onChange={setParam}
-        onExport={config.csv?.export ? () => void downloadFile(`${config.endpoint}/export`, `${config.key}.csv`, params).catch(() => toast.error('Export failed')) : undefined}
+        onExport={config.csv?.export ? () => void downloadFile(`${config.endpoint}/export`, `${config.slug ?? config.key}.csv`, params).catch(() => toast.error('Export failed')) : undefined}
         onImport={config.csv?.import && canCreate ? () => setImporting(true) : undefined}
         onLabels={config.labels && rows.length > 0 ? () => setLabelling(true) : undefined}
       />
