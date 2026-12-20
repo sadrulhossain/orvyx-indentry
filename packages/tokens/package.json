@@ -1,0 +1,10 @@
+{
+  "name": "@indentry/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Design tokens as Tailwind 4 @theme CSS: one file per app theme, admin theme on base.css.",
+  "exports": {
+    "./base.css": "./base.css",
+    "./admin.css": "./admin.css"
+  }
+}
