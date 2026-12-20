@@ -10,7 +10,7 @@ class RolesSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach ([config('access.superadmin_role'), 'admin'] as $name) {
+        foreach ([config('access.superadmin_role'), ...config('permissions.system_roles')] as $name) {
             Role::findOrCreate($name, ModuleSeeder::GUARD);
         }
 

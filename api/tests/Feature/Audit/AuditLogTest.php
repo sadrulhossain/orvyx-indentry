@@ -40,12 +40,12 @@ it('logs model changes with the actor, and redacts the password', function () {
 it('never stores a secret setting value', function () {
     config(['settings.settings.smtp_password' => ['type' => 'secret', 'default' => null, 'public' => false, 'rules' => ['nullable', 'string']]]);
 
-    Settings::set(['smtp_password' => 'hunter2', 'tagline' => 'Hello']);
+    Settings::set(['smtp_password' => 'hunter2', 'doc_header' => 'Hello']);
     Settings::set(['smtp_password' => null]);
 
     $all = json_encode(AuditLog::all()->toArray());
     expect($all)->not->toContain('hunter2')
-        ->and(AuditLog::where(['auditable_type' => 'Setting', 'auditable_id' => 'tagline'])->exists())->toBeTrue()
+        ->and(AuditLog::where(['auditable_type' => 'Setting', 'auditable_id' => 'doc_header'])->exists())->toBeTrue()
         ->and(AuditLog::where(['event' => 'deleted', 'auditable_id' => 'smtp_password'])->exists())->toBeTrue();
 });
 

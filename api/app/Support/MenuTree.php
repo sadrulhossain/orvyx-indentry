@@ -11,6 +11,7 @@ use Illuminate\Support\Collection;
  *
  * A leaf is visible when the user can() its permission. A group (no
  * permission) is visible only when it has at least one visible child.
+ * A menu whose module is switched off by the licence (LICENCE_DISABLED) is left out.
  * The superadmin passes every can() through Gate::before, so sees everything.
  */
 final class MenuTree
@@ -35,7 +36,7 @@ final class MenuTree
         $items = [];
 
         foreach ($byParent->get($parentId, collect()) as $menu) {
-            if (! $menu->active) {
+            if (! $menu->active || ! Licence::enabledForPermission($menu->permission_name)) {
                 continue;
             }
 

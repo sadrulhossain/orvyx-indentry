@@ -6,7 +6,7 @@
     },
     "servers": [
         {
-            "url": "http://api.orvyx-indentry.localhost:31080/api"
+            "url": "http://api.orvyx-indentry.localhost:44080/api"
         }
     ],
     "paths": {
@@ -1540,6 +1540,270 @@
                 }
             }
         },
+        "/v1/number-series": {
+            "get": {
+                "operationId": "number-series.index",
+                "summary": "List number series (one per document type)",
+                "tags": [
+                    "NumberSeries"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `NumberSeriesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/NumberSeriesResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/number-series/{numberSeries}": {
+            "get": {
+                "operationId": "number-series.show",
+                "summary": "Show a number series",
+                "tags": [
+                    "NumberSeries"
+                ],
+                "parameters": [
+                    {
+                        "name": "numberSeries",
+                        "in": "path",
+                        "required": true,
+                        "description": "The number series ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`NumberSeriesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/NumberSeriesResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "number-series.update",
+                "summary": "Update a number series (prefix, year reset, padding; the next number can only be raised)",
+                "tags": [
+                    "NumberSeries"
+                ],
+                "parameters": [
+                    {
+                        "name": "numberSeries",
+                        "in": "path",
+                        "required": true,
+                        "description": "The number series ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateNumberSeriesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`NumberSeriesResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/NumberSeriesResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
         "/v1/permissions": {
             "get": {
                 "operationId": "v1.permission",
@@ -2906,6 +3170,54 @@
                 ],
                 "title": "NotificationTemplateResource"
             },
+            "NumberSeriesResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "doc_type": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "prefix": {
+                        "type": "string"
+                    },
+                    "year_reset": {
+                        "type": "boolean"
+                    },
+                    "padding": {
+                        "type": "integer"
+                    },
+                    "next_number": {
+                        "type": "integer"
+                    },
+                    "next_preview": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "doc_type",
+                    "label",
+                    "prefix",
+                    "year_reset",
+                    "padding",
+                    "next_number",
+                    "next_preview",
+                    "updated_at"
+                ],
+                "title": "NumberSeriesResource"
+            },
             "ReorderMenusRequest": {
                 "type": "object",
                 "properties": {
@@ -3004,6 +3316,8 @@
                             "audit.view",
                             "notification_templates.view",
                             "notification_templates.update",
+                            "number_series.view",
+                            "number_series.update",
                             null
                         ]
                     },
@@ -3114,6 +3428,33 @@
                 },
                 "title": "UpdateNotificationTemplateRequest"
             },
+            "UpdateNumberSeriesRequest": {
+                "type": "object",
+                "description": "The document type is fixed; the next number can only go up, so a number is never issued twice.",
+                "properties": {
+                    "prefix": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^[A-Za-z0-9\\-_\\/.]*$",
+                        "maxLength": 20
+                    },
+                    "year_reset": {
+                        "type": "boolean"
+                    },
+                    "padding": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10
+                    },
+                    "next_number": {
+                        "type": "integer",
+                        "maximum": 9999999999
+                    }
+                },
+                "title": "UpdateNumberSeriesRequest"
+            },
             "UpdateProfileRequest": {
                 "type": "object",
                 "properties": {
@@ -3160,30 +3501,9 @@
             "UpdateSettingRequest": {
                 "type": "object",
                 "properties": {
-                    "site_name": {
+                    "company_name": {
                         "type": "string",
                         "maxLength": 120
-                    },
-                    "tagline": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 255
-                    },
-                    "currency": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 10
-                    },
-                    "currency_symbol": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 10
                     },
                     "address": {
                         "type": [
@@ -3207,92 +3527,103 @@
                         "format": "email",
                         "maxLength": 255
                     },
-                    "hours": {
-                        "type": "array",
+                    "website": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "uri",
+                        "maxLength": 255
+                    },
+                    "bank_accounts": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
                         "items": {
                             "type": "object",
                             "properties": {
-                                "closed": {
-                                    "type": "boolean"
+                                "bank": {
+                                    "type": "string",
+                                    "maxLength": 120
                                 },
-                                "open": {
+                                "branch": {
                                     "type": [
                                         "string",
                                         "null"
-                                    ]
+                                    ],
+                                    "maxLength": 120
                                 },
-                                "close": {
+                                "account_name": {
+                                    "type": "string",
+                                    "maxLength": 120
+                                },
+                                "account_number": {
+                                    "type": "string",
+                                    "maxLength": 60
+                                },
+                                "swift": {
                                     "type": [
                                         "string",
                                         "null"
-                                    ]
+                                    ],
+                                    "maxLength": 20
+                                },
+                                "currency": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "minLength": 3,
+                                    "maxLength": 3
                                 }
                             },
                             "required": [
-                                "closed"
+                                "bank",
+                                "account_name",
+                                "account_number"
                             ]
-                        }
+                        },
+                        "maxItems": 20
                     },
-                    "social_links": {
-                        "type": "object",
-                        "properties": {
-                            "facebook": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uri",
-                                "maxLength": 255
-                            },
-                            "instagram": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uri",
-                                "maxLength": 255
-                            },
-                            "x": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uri",
-                                "maxLength": 255
-                            },
-                            "linkedin": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uri",
-                                "maxLength": 255
-                            },
-                            "youtube": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uri",
-                                "maxLength": 255
-                            },
-                            "tiktok": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uri",
-                                "maxLength": 255
-                            },
-                            "whatsapp": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ],
-                                "format": "uri",
-                                "maxLength": 255
-                            }
-                        }
+                    "doc_header": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
+                    },
+                    "doc_footer": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 1000
+                    },
+                    "base_currency": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 3
+                    },
+                    "currency_symbol": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 10
+                    },
+                    "date_format": {
+                        "type": "string",
+                        "enum": [
+                            "d/m/Y",
+                            "d-m-Y",
+                            "Y-m-d",
+                            "m/d/Y",
+                            "d M Y"
+                        ]
+                    },
+                    "second_language": {
+                        "type": "boolean"
                     }
                 },
                 "title": "UpdateSettingRequest"

@@ -23,10 +23,11 @@ it('shows the seeded defaults', function () {
 
     $this->getJson('/api/v1/settings')
         ->assertOk()
-        ->assertJsonPath('data.site_name', 'My Business')
-        ->assertJsonPath('data.hours.mon.open', '09:00')
-        ->assertJsonPath('data.hours.sun.closed', true)
-        ->assertJsonPath('data.social_links', []);
+        ->assertJsonPath('data.company_name', 'My Company')
+        ->assertJsonPath('data.base_currency', 'USD')
+        ->assertJsonPath('data.date_format', 'd/m/Y')
+        ->assertJsonPath('data.bank_accounts', [])
+        ->assertJsonPath('data.second_language', false);
 });
 
 it('forbids updating with view-only access, before validating', function () {
@@ -35,35 +36,60 @@ it('forbids updating with view-only access, before validating', function () {
     $this->putJson('/api/v1/settings', ['email' => 'not-an-email'])->assertForbidden();
 });
 
-it('updates the name, hours and social links', function () {
+it('updates the company profile, bank accounts and document text', function () {
     actingAsRole('editor', ['settings.view', 'settings.update']);
 
+    $bank = ['bank' => 'Sample Bank', 'branch' => 'Main', 'account_name' => 'Acme Trading', 'account_number' => '0001112223', 'swift' => 'SMPLBDDH', 'currency' => 'USD'];
+
     $this->patchJson('/api/v1/settings', [
-        'site_name' => 'Acme',
+        'company_name' => 'Acme Trading',
         'email' => 'hello@acme.test',
-        'hours' => ['mon' => ['open' => '08:30', 'close' => '18:00', 'closed' => false]],
-        'social_links' => ['facebook' => 'https://facebook.com/acme'],
+        'website' => 'https://acme.test',
+        'bank_accounts' => [$bank],
+        'doc_header' => 'Acme Trading, Sample Road',
+        'doc_footer' => 'Thank you',
+        'base_currency' => 'BDT',
+        'date_format' => 'Y-m-d',
     ])
         ->assertOk()
-        ->assertJsonPath('data.site_name', 'Acme')
-        ->assertJsonPath('data.social_links.facebook', 'https://facebook.com/acme');
+        ->assertJsonPath('data.company_name', 'Acme Trading')
+        ->assertJsonPath('data.bank_accounts.0.account_number', '0001112223')
+        ->assertJsonPath('data.date_format', 'Y-m-d');
 
-    expect(Settings::get('tagline'))->toBe('Welcome') // untouched by a partial update
-        ->and(Settings::get('hours'))->toBe(['mon' => ['open' => '08:30', 'close' => '18:00', 'closed' => false]]);
+    expect(Settings::get('base_currency'))->toBe('BDT')
+        ->and(Settings::get('phone'))->toBeNull(); // untouched by a partial update
+});
+
+it('keeps bank accounts out of the public settings', function () {
+    Settings::set(['bank_accounts' => [['bank' => 'B', 'account_name' => 'N', 'account_number' => '1']], 'doc_header' => 'secret header']);
+
+    $body = $this->getJson('/api/v1/public/settings')->assertOk()->getContent();
+    expect($body)->not->toContain('bank_accounts')->not->toContain('secret header');
 });
 
 it('rejects invalid input', function () {
     actingAsRole('editor', ['settings.view', 'settings.update']);
 
     $response = $this->putJson('/api/v1/settings', [
-        'site_name' => '',
+        'company_name' => '',
         'email' => 'nope',
-        'hours' => ['funday' => ['closed' => true]],
-        'social_links' => ['facebook' => 'not a url'],
+        'base_currency' => 'usd',
+        'date_format' => 'nonsense',
+        'bank_accounts' => [['bank' => 'B']],
     ])->assertStatus(422)->assertJsonPath('error.code', 'validation_failed');
 
     expect(array_keys($response->json('error.details')))
-        ->toEqualCanonicalizing(['site_name', 'email', 'hours', 'social_links.facebook']);
+        ->toEqualCanonicalizing(['company_name', 'email', 'base_currency', 'date_format', 'bank_accounts.0.account_name', 'bank_accounts.0.account_number']);
+});
+
+it('switches the second language on only when the installation has one', function () {
+    actingAsRole('editor', ['settings.view', 'settings.update']);
+
+    config(['locales.second' => null]);
+    $this->patchJson('/api/v1/settings', ['second_language' => true])->assertStatus(422);
+
+    config(['locales.second' => 'bn']);
+    $this->patchJson('/api/v1/settings', ['second_language' => true])->assertOk()->assertJsonPath('data.second_language', true);
 });
 
 it('is edit-only', function () {
@@ -110,7 +136,7 @@ it('serves only public settings without authentication', function () {
     config(['settings.settings.internal_note' => ['type' => 'string', 'default' => 'x', 'public' => false, 'rules' => ['nullable', 'string']]]);
 
     $keys = array_keys($this->getJson('/api/v1/public/settings')->assertOk()->json('data'));
-    expect($keys)->toContain('site_name', 'currency')->not->toContain('internal_note', 'secrets_set');
+    expect($keys)->toContain('company_name', 'base_currency')->not->toContain('internal_note', 'secrets_set');
 
     actingAsRole('viewer', ['settings.view']);
     $this->getJson('/api/v1/settings')->assertJsonPath('data.internal_note', 'x');
@@ -140,8 +166,8 @@ it('stores secrets encrypted and never returns them', function () {
 it('resets a setting to its default with null and ignores undeclared or image keys', function () {
     actingAsRole('editor', ['settings.view', 'settings.update']);
 
-    $this->patchJson('/api/v1/settings', ['tagline' => 'Hi', 'logo' => 'x/y.png', 'bogus' => 1])->assertOk();
-    expect(Settings::get('tagline'))->toBe('Hi')->and(Settings::get('logo'))->toBeNull()->and(DB::table('setting_values')->where('key', 'bogus')->exists())->toBeFalse();
+    $this->patchJson('/api/v1/settings', ['doc_header' => 'Hi', 'logo' => 'x/y.png', 'bogus' => 1])->assertOk();
+    expect(Settings::get('doc_header'))->toBe('Hi')->and(Settings::get('logo'))->toBeNull()->and(DB::table('setting_values')->where('key', 'bogus')->exists())->toBeFalse();
 
-    $this->patchJson('/api/v1/settings', ['tagline' => null])->assertOk()->assertJsonPath('data.tagline', 'Welcome');
+    $this->patchJson('/api/v1/settings', ['doc_header' => null])->assertOk()->assertJsonPath('data.doc_header', null);
 });

@@ -147,4 +147,27 @@ export const modules: CrudConfig[] = [
       { name: 'email', label: 'Send by email', type: 'checkbox' },
     ],
   },
+  {
+    // One series per document type, seeded from the API. Format and counter are edited here; the counter only goes up.
+    key: 'number_series',
+    path: '/number-series',
+    title: 'Number series',
+    noun: 'Series',
+    endpoint: '/v1/number-series',
+    canCreate: false,
+    canDelete: false,
+    rowLabel: (r) => String(r.label),
+    columns: [
+      { key: 'label', header: 'Document' },
+      { key: 'prefix', header: 'Prefix' },
+      { key: 'year_reset', header: 'Yearly reset', render: (r) => (r.year_reset ? 'Yes' : 'No') },
+      { key: 'next_preview', header: 'Next number' },
+    ],
+    fields: [
+      { name: 'prefix', label: 'Prefix', hint: 'Letters, numbers and - _ / . only, up to 20 characters.' },
+      { name: 'year_reset', label: 'Start again at 1 each year', type: 'checkbox', hint: 'The year is then part of the number, for example QT-2026-0001.' },
+      { name: 'padding', label: 'Digits', type: 'number', required: true, hint: 'Numbers are padded with zeros to this length (1 to 10).' },
+      { name: 'next_number', label: 'Next number', type: 'number', required: true, hint: 'It can be raised, never lowered, so a number is never used twice.' },
+    ],
+  },
 ]

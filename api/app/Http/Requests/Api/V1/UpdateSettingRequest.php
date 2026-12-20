@@ -36,6 +36,12 @@ class UpdateSettingRequest extends FormRequest
             }
         }
 
+        $rules['second_language'] = ['sometimes', 'boolean', function (string $attribute, mixed $value, \Closure $fail): void {
+            if ($value && config('locales.second') === null) {
+                $fail('This installation has no second language (set LOCALE_SUPPORTED).');
+            }
+        }];
+
         return $rules;
     }
 }

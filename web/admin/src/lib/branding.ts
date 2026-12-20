@@ -7,7 +7,7 @@ export interface MediaInfo {
 }
 
 export interface Branding {
-  site_name: string
+  company_name: string
   address?: string | null
   phone?: string | null
   logo: MediaInfo | null

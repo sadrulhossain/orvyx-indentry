@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\MeNotificationController;
 use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\MeSessionController;
 use App\Http\Controllers\Api\V1\NotificationTemplateController;
+use App\Http\Controllers\Api\V1\NumberSeriesController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RoleController;
@@ -74,6 +75,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('notification-templates', [NotificationTemplateController::class, 'index']);
         Route::patch('notification-templates/{notificationTemplate}', [NotificationTemplateController::class, 'update']);
 
+        Route::apiResource('number-series', NumberSeriesController::class)->only(['index', 'show', 'update'])->parameters(['number-series' => 'numberSeries']);
         // <make:module routes> new modules register their routes above this line
     });
 });
