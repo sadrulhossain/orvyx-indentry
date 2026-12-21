@@ -8,6 +8,7 @@ import { AttachmentPanel } from '../components/AttachmentPanel'
 import { FormField, type FieldOption } from '../components/FormField'
 import { IconButton } from '../components/IconButton'
 import { LcSection, ProformaSection, PurchaseSection, type OrderDetail } from '../components/OrderPanels'
+import { ShipmentSection } from '../components/ShipmentPanels'
 import { toast } from '../components/Toast'
 import { fieldErrors } from '../lib/crud'
 import { lineTotal, money, totals } from '../lib/quotation'
@@ -267,6 +268,7 @@ export function OrderEditorPage() {
           <ProformaSection order={o} can={can} refresh={refresh} />
           <PurchaseSection order={o} can={can} refresh={refresh} />
           <LcSection order={o} can={can} refresh={refresh} />
+          {can('shipments.view') && <ShipmentSection order={o} can={can} refresh={refresh} />}
           <fieldset>
             <legend className="font-semibold">Files</legend>
             <AttachmentPanel type="order" id={o.id} canEdit={can('orders.update')} />

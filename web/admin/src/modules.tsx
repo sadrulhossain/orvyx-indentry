@@ -2,6 +2,7 @@ import { api } from './api'
 import type { CrudConfig } from './components/CrudPage'
 import { masterData } from './masterData'
 import { BuyerOrdersPanel, OrderLink } from './components/OrderPanels'
+import { BuyerShipmentsPanel } from './components/ShipmentPanels'
 import { InspectionPanel, BuyerInspectionsPanel, inspectionResults, inspectionTypes } from './components/ApprovalPanels'
 import { ActivitiesPanel, BuyerQuotationsPanel, LeadItemsPanel, LeadStagePanel, activityTypes, stages } from './components/CrmPanels'
 import { ItemPricesPanel, ItemSpecsPanel, PriceLinesPanel, TemplateFieldsPanel } from './components/CataloguePanels'
@@ -78,6 +79,7 @@ export const modules: CrudConfig[] = [
         {can('quotations.view') && <BuyerQuotationsPanel id={row.id} />}
         {can('inspections.view') && <BuyerInspectionsPanel id={row.id} />}
         {can('orders.view') && <BuyerOrdersPanel id={row.id} />}
+        {can('shipments.view') && <BuyerShipmentsPanel id={row.id} />}
       </>
     ),
   },
@@ -565,6 +567,34 @@ export const modules: CrudConfig[] = [
       { key: 'status', header: 'Status', sortable: true, render: (r) => String(r.status).replace('_', ' ') },
     ],
     fields: [{ name: 'lc_number', label: 'LC number' }],
+  },
+  {
+    key: 'shipments',
+    path: '/shipments',
+    title: 'Shipments',
+    noun: 'Shipment',
+    endpoint: '/v1/shipments',
+    search: true,
+    canCreate: false,
+    openPath: (id) => `/shipments/${id}`,
+    rowLabel: (r) => String(r.code),
+    rowCanDelete: (r) => r.status === 'planned' || r.status === 'cancelled',
+    filters: [
+      { name: 'status', label: 'Status', options: status(['planned', 'booked', 'shipped', 'arrived', 'delivered', 'cancelled']) },
+      { name: 'mode', label: 'Mode', options: [{ value: 'sea', label: 'Sea' }, { value: 'air', label: 'Air' }, { value: 'road', label: 'Road' }, { value: 'courier', label: 'Courier' }] },
+      { name: 'overdue', label: 'Timing', options: [{ value: '1', label: 'Overdue' }] },
+    ],
+    columns: [
+      { key: 'code', header: 'Shipment', sortable: true },
+      { key: 'order', header: 'Order', render: (r) => <OrderLink order={r.order as { id: number; code: string } | null} /> },
+      { key: 'buyer', header: 'Buyer', render: (r) => (r.order as { buyer: string | null } | null)?.buyer ?? '' },
+      { key: 'mode', header: 'Mode' },
+      { key: 'bl_awb_number', header: 'B/L or AWB' },
+      { key: 'etd', header: 'ETD', sortable: true },
+      { key: 'eta', header: 'ETA', sortable: true, render: (r) => `${r.eta ?? ''}${r.overdue ? ' (overdue)' : ''}` },
+      { key: 'status', header: 'Status', sortable: true },
+    ],
+    fields: [{ name: 'code', label: 'Code' }],
   },
   {
     key: 'users',

@@ -7,6 +7,7 @@ use App\Models\Lead;
 use App\Models\LetterOfCredit;
 use App\Models\Order;
 use App\Models\Principal;
+use App\Models\Shipment;
 use App\Models\User;
 
 /*
@@ -32,6 +33,7 @@ return [
         'inspection' => Inspection::class,
         'order' => Order::class,
         'letter_of_credit' => LetterOfCredit::class,
+        'shipment' => Shipment::class,
     ],
 
     /*
@@ -46,6 +48,7 @@ return [
         'inspection' => ['report' => 'Inspection report', 'photo' => 'Photo', 'certificate' => 'Certificate', 'other' => 'Other'],
         'order' => ['buyer_po' => 'Buyer purchase order', 'contract' => 'Contract', 'other' => 'Other'],
         'letter_of_credit' => ['lc_copy' => 'LC copy', 'amendment' => 'Amendment', 'other' => 'Other'],
+        'shipment' => ['commercial_invoice' => 'Commercial invoice', 'packing_list' => 'Packing list', 'bill_of_lading' => 'Bill of lading or air waybill', 'certificate_of_origin' => 'Certificate of origin', 'insurance' => 'Insurance certificate', 'inspection_certificate' => 'Inspection certificate', 'photo' => 'Photo', 'other' => 'Other'],
     ],
 
     'kind_extensions' => ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'docx', 'xlsx'],

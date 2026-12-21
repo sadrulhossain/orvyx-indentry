@@ -2951,6 +2951,106 @@
                                                             "link",
                                                             "with"
                                                         ]
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "kind": {
+                                                                "type": "string",
+                                                                "const": "shipment"
+                                                            },
+                                                            "date": {
+                                                                "type": "string"
+                                                            },
+                                                            "at": {
+                                                                "type": "null"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "type": {
+                                                                "type": "string",
+                                                                "const": "etd"
+                                                            },
+                                                            "link": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "shipment"
+                                                                    },
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "id"
+                                                                ]
+                                                            },
+                                                            "with": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "kind",
+                                                            "date",
+                                                            "at",
+                                                            "title",
+                                                            "type",
+                                                            "link",
+                                                            "with"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "kind": {
+                                                                "type": "string",
+                                                                "const": "shipment"
+                                                            },
+                                                            "date": {
+                                                                "type": "string"
+                                                            },
+                                                            "at": {
+                                                                "type": "null"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "type": {
+                                                                "type": "string",
+                                                                "const": "eta"
+                                                            },
+                                                            "link": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "shipment"
+                                                                    },
+                                                                    "id": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "id"
+                                                                ]
+                                                            },
+                                                            "with": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "kind",
+                                                            "date",
+                                                            "at",
+                                                            "title",
+                                                            "type",
+                                                            "link",
+                                                            "with"
+                                                        ]
                                                     }
                                                 ]
                                             }
@@ -13574,6 +13674,619 @@
                 }
             }
         },
+        "/v1/orders/{order}/shipment": {
+            "post": {
+                "operationId": "shipment.store",
+                "description": "`lines` (order line, quantity) are required; the quantity of a line across live shipments cannot pass the ordered quantity plus the tolerance of the order's accepted\nletter of credit. The document checklist starts with the standard papers (config `shipments.documents`) unless `documents` is sent.",
+                "summary": "Plan a shipment against a confirmed or in-progress order",
+                "tags": [
+                    "Shipment"
+                ],
+                "parameters": [
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "The order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShipmentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`ShipmentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ShipmentResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "order",
+                                                        "purchase_order",
+                                                        "port_of_loading",
+                                                        "port_of_discharge",
+                                                        "lines",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/shipments": {
+            "get": {
+                "operationId": "shipments.index",
+                "description": "`?search=` (code, B/L or AWB number, carrier), `?sort=`, `?status=`, `?mode=`, `?order_id=`, `?overdue=1` (booked or shipped and past the ETA), `?per_page=` (max 100). Newest first.",
+                "summary": "List shipments",
+                "tags": [
+                    "Shipment"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `ShipmentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ShipmentResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/shipments/{shipment}": {
+            "get": {
+                "operationId": "shipments.show",
+                "summary": "Show a shipment with its lines (and what is still left to ship on each) and its document checklist",
+                "tags": [
+                    "Shipment"
+                ],
+                "parameters": [
+                    {
+                        "name": "shipment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The shipment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ShipmentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ShipmentResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "order",
+                                                        "purchase_order",
+                                                        "port_of_loading",
+                                                        "port_of_discharge",
+                                                        "lines",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "shipments.update",
+                "summary": "Update a shipment; `lines` (planned or booked only) replaces its lines and `documents` its checklist",
+                "tags": [
+                    "Shipment"
+                ],
+                "parameters": [
+                    {
+                        "name": "shipment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The shipment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShipmentRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ShipmentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ShipmentResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "order",
+                                                        "purchase_order",
+                                                        "port_of_loading",
+                                                        "port_of_discharge",
+                                                        "lines",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "shipments.destroy",
+                "summary": "Delete a planned shipment (a later one is cancelled instead)",
+                "tags": [
+                    "Shipment"
+                ],
+                "parameters": [
+                    {
+                        "name": "shipment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The shipment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/shipments/{shipment}/status": {
+            "post": {
+                "operationId": "shipment.status",
+                "description": "Booking needs lines. Shipping needs the B/L or AWB number and is checked against the order's accepted letter of credit (latest shipment date, partial shipment and\ntranshipment allowed). Once shipped, its quantities count as shipped on the order, which completes when every line is fully shipped. Papers still missing are reported\nin `meta.missing_documents` but do not stop the move.",
+                "summary": "Move a shipment on: booked, shipped, arrived or delivered",
+                "tags": [
+                    "Shipment"
+                ],
+                "parameters": [
+                    {
+                        "name": "shipment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The shipment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShipmentStatusRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ShipmentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ShipmentResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "order",
+                                                        "purchase_order",
+                                                        "port_of_loading",
+                                                        "port_of_discharge",
+                                                        "lines",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "missing_documents": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "minItems": 0,
+                                                    "maxItems": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "missing_documents"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/shipments/{shipment}/cancel": {
+            "post": {
+                "operationId": "shipment.cancel",
+                "summary": "Cancel a shipment that has not arrived; its quantities go back to the order",
+                "tags": [
+                    "Shipment"
+                ],
+                "parameters": [
+                    {
+                        "name": "shipment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The shipment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ShipmentResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ShipmentResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "order",
+                                                        "purchase_order",
+                                                        "port_of_loading",
+                                                        "port_of_discharge",
+                                                        "lines",
+                                                        "documents"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/shipments/{shipment}/document": {
+            "get": {
+                "operationId": "shipment.document",
+                "summary": "The data of the printable packing list: company, consignee, shipment particulars and the lines with quantities and packages (no prices)",
+                "tags": [
+                    "Shipment"
+                ],
+                "parameters": [
+                    {
+                        "name": "shipment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The shipment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/units/convert": {
             "post": {
                 "operationId": "v1.unitConversion",
@@ -17754,6 +18467,35 @@
                             ]
                         }
                     },
+                    "shipments": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "code": {
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "type": "string"
+                                },
+                                "eta": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "code",
+                                "status",
+                                "eta"
+                            ]
+                        }
+                    },
                     "purchase_orders": {
                         "type": "array",
                         "items": {
@@ -17820,6 +18562,7 @@
                     "lc_ready",
                     "letters_of_credit",
                     "proforma_invoices",
+                    "shipments",
                     "purchase_orders"
                 ],
                 "title": "OrderResource"
@@ -19708,6 +20451,597 @@
                 "additionalProperties": {},
                 "title": "SettingResource"
             },
+            "ShipmentRequest": {
+                "type": "object",
+                "description": "Create (POST, from an order) and update (PATCH) of a shipment. `lines` (order line, quantity, packages, batch) replaces the lines and can change\nonly before the shipment sails; `documents` is the paper checklist: one with an `id` of this shipment is updated, one without is added, one left out is removed.\nThe quantity of an order line across live shipments cannot pass the ordered quantity plus the letter-of-credit tolerance.",
+                "properties": {
+                    "purchase_order_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "mode": {
+                        "type": "string",
+                        "enum": [
+                            "sea",
+                            "air",
+                            "road",
+                            "courier"
+                        ]
+                    },
+                    "carrier": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "vessel_or_flight": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "bl_awb_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 60
+                    },
+                    "container_numbers": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    },
+                    "tracking_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "port_of_loading_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "port_of_discharge_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "etd": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "eta": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    },
+                    "transhipment": {
+                        "type": "boolean"
+                    },
+                    "gross_weight": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "net_weight": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "volume": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "packages_total": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 10000000
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 2000
+                    },
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "order_line_id": {
+                                    "type": "integer"
+                                },
+                                "qty": {
+                                    "type": "number"
+                                },
+                                "packages": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ],
+                                    "minimum": 0,
+                                    "maximum": 10000000
+                                },
+                                "batch_no": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 60
+                                },
+                                "remark": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 255
+                                }
+                            },
+                            "required": [
+                                "order_line_id",
+                                "qty"
+                            ]
+                        },
+                        "maxItems": 200
+                    },
+                    "documents": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                        "commercial_invoice",
+                                        "packing_list",
+                                        "bill_of_lading",
+                                        "certificate_of_origin",
+                                        "insurance",
+                                        "inspection_certificate",
+                                        "other"
+                                    ]
+                                },
+                                "reference": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 120
+                                },
+                                "issued_on": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "date"
+                                },
+                                "required": {
+                                    "type": "boolean"
+                                },
+                                "received": {
+                                    "type": "boolean"
+                                },
+                                "notes": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 255
+                                }
+                            },
+                            "required": [
+                                "kind"
+                            ]
+                        },
+                        "maxItems": 50
+                    }
+                },
+                "title": "ShipmentRequest"
+            },
+            "ShipmentResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "overdue": {
+                        "type": "boolean"
+                    },
+                    "editable": {
+                        "type": "boolean"
+                    },
+                    "lines_editable": {
+                        "type": "boolean"
+                    },
+                    "order_id": {
+                        "type": "integer"
+                    },
+                    "order": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "code": {
+                                "type": "string"
+                            },
+                            "buyer": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code",
+                            "buyer"
+                        ]
+                    },
+                    "purchase_order_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "purchase_order": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "code": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "code"
+                        ]
+                    },
+                    "mode": {
+                        "type": "string"
+                    },
+                    "carrier": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vessel_or_flight": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "bl_awb_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "container_numbers": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tracking_ref": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "port_of_loading_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "port_of_discharge_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "port_of_loading": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "port_of_discharge": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "etd": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "eta": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "shipped_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "arrived_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "delivered_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "transhipment": {
+                        "type": "boolean"
+                    },
+                    "gross_weight": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "net_weight": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "volume": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "packages_total": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "order_line_id": {
+                                    "type": "integer"
+                                },
+                                "description": {
+                                    "type": "string"
+                                },
+                                "unit": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "ordered": {
+                                    "type": "string"
+                                },
+                                "remaining": {
+                                    "type": "string"
+                                },
+                                "qty": {
+                                    "type": "string"
+                                },
+                                "packages": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "batch_no": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "remark": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "order_line_id",
+                                "description",
+                                "unit",
+                                "ordered",
+                                "remaining",
+                                "qty",
+                                "packages",
+                                "batch_no",
+                                "remark"
+                            ]
+                        }
+                    },
+                    "documents": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "kind": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "reference": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "issued_on": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "required": {
+                                    "type": "boolean"
+                                },
+                                "received": {
+                                    "type": "boolean"
+                                },
+                                "notes": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "kind",
+                                "label",
+                                "reference",
+                                "issued_on",
+                                "required",
+                                "received",
+                                "notes"
+                            ]
+                        }
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "code",
+                    "status",
+                    "overdue",
+                    "editable",
+                    "lines_editable",
+                    "order_id",
+                    "purchase_order_id",
+                    "mode",
+                    "carrier",
+                    "vessel_or_flight",
+                    "bl_awb_number",
+                    "container_numbers",
+                    "tracking_ref",
+                    "port_of_loading_id",
+                    "port_of_discharge_id",
+                    "etd",
+                    "eta",
+                    "shipped_on",
+                    "arrived_on",
+                    "delivered_on",
+                    "transhipment",
+                    "gross_weight",
+                    "net_weight",
+                    "volume",
+                    "packages_total",
+                    "notes",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "ShipmentResource"
+            },
+            "ShipmentStatusRequest": {
+                "type": "object",
+                "description": "Move a shipment on: booked, shipped, arrived or delivered, with the date it happened (today when left out).",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "booked",
+                            "shipped",
+                            "arrived",
+                            "delivered"
+                        ]
+                    },
+                    "on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "status"
+                ],
+                "title": "ShipmentStatusRequest"
+            },
             "StoreMenuRequest": {
                 "type": "object",
                 "properties": {
@@ -19833,6 +21167,11 @@
                             "letters_of_credit.view",
                             "letters_of_credit.create",
                             "letters_of_credit.update",
+                            "shipments.view",
+                            "shipments.create",
+                            "shipments.update",
+                            "shipments.delete",
+                            "shipments.ship",
                             null
                         ]
                     },

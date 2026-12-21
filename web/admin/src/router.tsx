@@ -9,6 +9,7 @@ import { AuditLogPage } from './pages/AuditLog'
 import { CalendarPage } from './pages/Calendar'
 import { ApprovalsPage } from './pages/Approvals'
 import { OrderEditorPage } from './pages/OrderEditor'
+import { ShipmentEditorPage } from './pages/ShipmentEditor'
 import { QuotationEditorPage } from './pages/QuotationEditor'
 import { PipelinePage } from './pages/Pipeline'
 import { MasterDataPage } from './pages/MasterData'
@@ -69,6 +70,14 @@ export const router = createBrowserRouter([
         element: (
           <RequirePermission permission="approvals.view">
             <ApprovalsPage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'shipments/:id',
+        element: (
+          <RequirePermission permission="shipments.view">
+            <ShipmentEditorPage />
           </RequirePermission>
         ),
       },

@@ -139,3 +139,15 @@ description and applies its new amount or dates; an expired credit can be revive
 means the order cannot be confirmed until an accepted or amended letter of credit exists. LC expiry and latest-shipment dates show in the calendar. Printed proforma invoices and purchase orders use the same
 browser-print layer as quotations (no PDF library). Permissions: `orders.view|create|update|delete|confirm|view_cost`, `proforma_invoices.view|create|update`, `purchase_orders.view|create|update|issue`,
 `letters_of_credit.view|create|update`; all belong to the licence module `orders`.
+
+## 018 - Shipments (FI9)
+2026-12-21. A shipment is one consignment against one order (optionally against one of its purchase orders), planned from a confirmed or in-progress order with lines taken from the order's lines.
+It is planned, booked (needs lines), shipped, arrived or delivered, moving one step at a time; it can be cancelled until it arrives, and only a planned or cancelled one can be deleted. Lines can change only
+while planned or booked. The quantity of an order line across live shipments (everything not cancelled) cannot pass the ordered quantity plus the tolerance of the order's accepted letter of credit (none
+without one), which also decides when a line counts as fully shipped (ordered less the tolerance). Marking a shipment shipped needs its B/L or AWB number, and is checked against the accepted letter of
+credit: latest shipment date, partial shipment and transhipment allowed; these refuse the move. Required papers still missing only warn, since papers often arrive after sailing; they are returned in
+`meta.missing_documents`. Once shipped, a shipment's quantities count in `order_lines.qty_shipped`, recomputed from the shipments rather than incremented so edits and cancellations stay correct; the order
+becomes completed when every line is fully shipped and goes back to in progress when that stops being true. A new shipment starts with the standard checklist of papers (config `shipments.documents`);
+files are attachments of type `shipment`. The sales person of the order is notified when it ships and arrives; departures and arrivals show in the calendar; booked or shipped shipments past their ETA are
+flagged overdue in the list (`?overdue=1`). The printable packing list shows consignee, route, lines, packages, batch and weights, never prices. Permissions: `shipments.view|create|update|delete|ship`
+(`ship` covers shipped, arrived and delivered; booking needs `update`); licence module `shipments`.

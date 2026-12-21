@@ -117,7 +117,7 @@ return [
                 'mode' => ['type' => 'string', 'required' => false, 'rules' => ['in:sea,air,land']],
                 'active' => $active,
             ],
-            'used_by' => [['quotations', 'port_id'], ['orders', 'port_id']],
+            'used_by' => [['quotations', 'port_id'], ['orders', 'port_id'], ['shipments', 'port_of_loading_id'], ['shipments', 'port_of_discharge_id']],
         ],
         'payment_terms' => [
             'label' => 'Payment terms', 'module' => 'master_data', 'model' => PaymentTerm::class, 'search' => ['code', 'name'],

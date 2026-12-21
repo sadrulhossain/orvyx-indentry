@@ -44,6 +44,10 @@ class OrderResource extends JsonResource
             $data['proforma_invoices'] = $this->proformaInvoices->map(fn ($p) => ['id' => $p->id, 'code' => $p->code, 'status' => $p->status, 'total' => $p->total])->values();
         }
 
+        if ($this->relationLoaded('shipments')) {
+            $data['shipments'] = $this->shipments->map(fn ($s) => ['id' => $s->id, 'code' => $s->code, 'status' => $s->status, 'eta' => $s->eta?->toDateString()])->values();
+        }
+
         if ($this->relationLoaded('purchaseOrders')) {
             $data['purchase_orders'] = $this->purchaseOrders->map(fn ($p) => ['id' => $p->id, 'code' => $p->code, 'status' => $p->status, 'total' => $p->total,
                 'currency' => $p->currency?->code, 'principal' => $p->principal?->name])->values();
