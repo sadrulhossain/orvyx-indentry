@@ -288,6 +288,174 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/items/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export items as CSV (same search and filters as the list) */
+        get: operations["item.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List items
+         * @description `?search=` (code, name, HS code), `?sort=`, `?item_template_id=`, `?item_category_id=`, `?principal_id=`,
+         *     `?active=1|0`, `?per_page=` (max 100).
+         */
+        get: operations["items.index"];
+        put?: never;
+        /** Create an item */
+        post: operations["items.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/items/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show an item */
+        get: operations["items.show"];
+        /** Update an item (changing its template clears the spec values, which belong to the old template) */
+        put: operations["items.update"];
+        post?: never;
+        /** Delete an item (soft delete; price lines keep pointing at it) */
+        delete: operations["items.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/items/{item}/specs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the values of the item's template fields */
+        put: operations["item.specs"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/items/{item}/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current prices of an item: its lines in active price lists whose dates cover today */
+        get: operations["item.prices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/item-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List item templates
+         * @description `?search=` (code, name), `?sort=`, `?item_category_id=`, `?active=1|0`, `?per_page=` (max 100).
+         */
+        get: operations["item-templates.index"];
+        put?: never;
+        /** Create an item template */
+        post: operations["item-templates.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/item-templates/{itemTemplate}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show an item template with its spec fields */
+        get: operations["item-templates.show"];
+        /** Update an item template */
+        put: operations["item-templates.update"];
+        post?: never;
+        /** Delete an item template (soft delete; refused while items use it) */
+        delete: operations["item-templates.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/item-templates/{itemTemplate}/attributes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the spec fields of an item template */
+        get: operations["itemTemplateAttribute.index"];
+        put?: never;
+        /** Add a spec field to an item template */
+        post: operations["itemTemplateAttribute.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/template-attributes/{attribute}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a spec field */
+        delete: operations["itemTemplateAttribute.destroy"];
+        options?: never;
+        head?: never;
+        /** Update a spec field (values already on items stay as they are) */
+        patch: operations["itemTemplateAttribute.update"];
+        trace?: never;
+    };
     "/v1/meta/locales": {
         parameters: {
             query?: never;
@@ -713,6 +881,170 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/price-lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List price lists
+         * @description `?search=` (code, name), `?sort=`, `?type=`, `?status=`, `?principal_id=`, `?current=1` (active and covering today), `?per_page=` (max 100).
+         */
+        get: operations["price-lists.index"];
+        put?: never;
+        /** Create a price list (always starts as a draft) */
+        post: operations["price-lists.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/price-lists/{priceList}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a price list */
+        get: operations["price-lists.show"];
+        /** Update a draft price list */
+        put: operations["price-lists.update"];
+        post?: never;
+        /** Delete a draft price list (an active or archived one is kept for the record: archive it instead) */
+        delete: operations["price-lists.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/price-lists/{priceList}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activate a draft: it needs lines, and no other active list of the same type, principal and currency may overlap its dates */
+        post: operations["priceList.activate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/price-lists/{priceList}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive an active price list (it stays readable, its prices are no longer offered) */
+        post: operations["priceList.archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/price-lists/{priceList}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Duplicate a price list with all its lines as a new draft (a new version); the code gets "-2", "-3" */
+        post: operations["priceList.duplicate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/price-lists/{priceList}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the lines of a price list */
+        get: operations["priceListLine.index"];
+        put?: never;
+        /** Add a price line (draft lists only) */
+        post: operations["priceListLine.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/price-lists/{priceList}/lines/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export the lines of a price list as CSV (the columns the import takes) */
+        get: operations["priceListLine.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/price-lists/{priceList}/lines/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import price lines from CSV (draft lists only; all or nothing)
+         * @description Columns `item_code`, `min_qty`, `unit_price`, `lead_time_days`, `notes`. A line for an item and quantity already in the list replaces its price.
+         */
+        post: operations["priceListLine.import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/price-list-lines/{line}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a price line (draft lists only) */
+        delete: operations["priceListLine.destroy"];
+        options?: never;
+        head?: never;
+        /** Update a price line (draft lists only) */
+        patch: operations["priceListLine.update"];
         trace?: never;
     };
     "/v1/principals/export": {
@@ -1282,6 +1614,140 @@ export interface components {
             email: string | null;
             is_primary: boolean;
         };
+        /**
+         * ItemRequest
+         * @description Create (POST) and update (PATCH) of an item; update takes only the fields sent. Spec values go through ItemSpecsRequest.
+         */
+        ItemRequest: {
+            code: string;
+            name: string;
+            item_template_id?: number | null;
+            item_category_id?: number | null;
+            principal_id?: number | null;
+            unit_id?: number | null;
+            hazard_class_id?: number | null;
+            packing_type_id?: number | null;
+            warranty_period_id?: number | null;
+            hs_code?: string | null;
+            description?: string | null;
+            active?: boolean;
+        };
+        /** ItemResource */
+        ItemResource: {
+            id: number;
+            code: string;
+            name: string;
+            item_template_id: number | null;
+            template?: {
+                id: string;
+                name: string;
+            } | null;
+            item_category_id: number | null;
+            category?: {
+                id: string;
+                name: string;
+            } | null;
+            principal_id: number | null;
+            principal?: {
+                id: string;
+                name: string;
+            } | null;
+            unit_id: number | null;
+            unit?: {
+                id: string;
+                code: string;
+            } | null;
+            hazard_class_id: number | null;
+            hazard_class?: {
+                id: string;
+                name: string;
+            } | null;
+            packing_type_id: number | null;
+            warranty_period_id: number | null;
+            hs_code: string | null;
+            description: string | null;
+            specs: unknown[] | string;
+            active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /**
+         * ItemSpecsRequest
+         * @description The values of an item's template fields. Checked against the template: unknown keys, missing required values, wrong types.
+         */
+        ItemSpecsRequest: {
+            specs: string[] | null;
+        };
+        /**
+         * ItemTemplateAttributeRequest
+         * @description A spec field of an item template: allowed to whoever may update the template (403 comes before validation).
+         */
+        ItemTemplateAttributeRequest: {
+            key: string;
+            label: string;
+            /** @enum {string} */
+            type: "text" | "number" | "select" | "bool";
+            unit_id?: number | null;
+            options?: string[] | null;
+            required?: boolean;
+            sort?: number;
+        };
+        /** ItemTemplateAttributeResource */
+        ItemTemplateAttributeResource: {
+            id: number;
+            key: string;
+            label: string;
+            type: string;
+            unit_id: number | null;
+            unit?: {
+                id: number;
+                code: string;
+            } | null;
+            options: unknown[] | null;
+            required: boolean;
+            sort: number;
+        };
+        /**
+         * ItemTemplateRequest
+         * @description Create (POST) and update (PATCH) of an item template; update takes only the fields sent.
+         */
+        ItemTemplateRequest: {
+            code: string;
+            name: string;
+            item_category_id?: number | null;
+            default_unit_id?: number | null;
+            default_hazard_class_id?: number | null;
+            description?: string | null;
+            active?: boolean;
+        };
+        /** ItemTemplateResource */
+        ItemTemplateResource: {
+            id: number;
+            code: string;
+            name: string;
+            item_category_id: number | null;
+            category?: {
+                id: number;
+                name: string;
+            } | null;
+            default_unit_id: number | null;
+            default_unit?: {
+                id: number;
+                code: string;
+            } | null;
+            default_hazard_class_id: number | null;
+            description: string | null;
+            active: boolean;
+            attribute_fields_count?: number;
+            items_count?: number;
+            attribute_fields?: components["schemas"]["ItemTemplateAttributeResource"][];
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** MasterRecordResource */
         MasterRecordResource: {
             [key: string]: unknown;
@@ -1319,6 +1785,91 @@ export interface components {
             padding: number;
             next_number: number;
             next_preview: string;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /**
+         * PriceListLineRequest
+         * @description A price line: allowed to whoever may update the price list; only a draft list takes changes (403 comes before validation).
+         */
+        PriceListLineRequest: {
+            item_id: number;
+            unit_id?: number | null;
+            min_qty?: number;
+            unit_price: number;
+            lead_time_days?: number | null;
+            notes?: string | null;
+        };
+        /** PriceListLineResource */
+        PriceListLineResource: {
+            id: number;
+            item_id: number;
+            item?: {
+                id: number;
+                code: string;
+                name: string;
+            };
+            unit_id: number | null;
+            unit?: {
+                id: number;
+                code: string;
+            } | null;
+            min_qty: string;
+            unit_price: string;
+            lead_time_days: number | null;
+            notes: string | null;
+            price_list?: {
+                id: number;
+                code: string;
+                name: string;
+                type: string;
+                currency: string;
+                principal: string | null;
+                valid_to: string | null;
+            };
+        };
+        /**
+         * PriceListRequest
+         * @description Create (POST) and update (PATCH) of a price list header. The status moves only through activate and archive.
+         */
+        PriceListRequest: {
+            code: string;
+            name: string;
+            /** @enum {string} */
+            type: "purchase" | "sales";
+            principal_id?: number | null;
+            currency_id: number;
+            /** Format: date */
+            valid_from: string;
+            /** Format: date */
+            valid_to?: string | null;
+            notes?: string | null;
+        };
+        /** PriceListResource */
+        PriceListResource: {
+            id: number;
+            code: string;
+            name: string;
+            type: string;
+            principal_id: number | null;
+            principal?: {
+                id: number;
+                name: string;
+            } | null;
+            currency_id: number;
+            currency?: {
+                id: number;
+                code: string;
+                decimals: number;
+            };
+            valid_from: string;
+            valid_to: string | null;
+            status: string;
+            current: boolean;
+            notes: string | null;
+            lines_count?: number;
+            /** Format: date-time */
+            created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
         };
@@ -1431,7 +1982,7 @@ export interface components {
             icon?: string | null;
             active?: boolean;
             /** @enum {string|null} */
-            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | null;
+            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | null;
             path?: string | null;
         };
         /** StoreRoleRequest */
@@ -2368,6 +2919,533 @@ export interface operations {
             };
         };
     };
+    "item.export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "items.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ItemResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ItemResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "items.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemRequest"];
+            };
+        };
+        responses: {
+            /** @description `ItemResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ItemResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "items.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item ID */
+                item: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ItemResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ItemResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "items.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item ID */
+                item: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemRequest"];
+            };
+        };
+        responses: {
+            /** @description `ItemResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ItemResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "items.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item ID */
+                item: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "item.specs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item ID */
+                item: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemSpecsRequest"];
+            };
+        };
+        responses: {
+            /** @description `ItemResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ItemResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "item.prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item ID */
+                item: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `PriceListLineResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: (components["schemas"]["PriceListLineResource"] & Record<string, never>)[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "item-templates.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ItemTemplateResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ItemTemplateResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "item-templates.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description `ItemTemplateResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ItemTemplateResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "item-templates.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item template ID */
+                itemTemplate: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ItemTemplateResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ItemTemplateResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "item-templates.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item template ID */
+                itemTemplate: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description `ItemTemplateResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ItemTemplateResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "item-templates.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item template ID */
+                itemTemplate: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "itemTemplateAttribute.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item template ID */
+                itemTemplate: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `ItemTemplateAttributeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: (components["schemas"]["ItemTemplateAttributeResource"] & Record<string, never>)[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "itemTemplateAttribute.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item template ID */
+                itemTemplate: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemTemplateAttributeRequest"];
+            };
+        };
+        responses: {
+            /** @description `ItemTemplateAttributeResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ItemTemplateAttributeResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "itemTemplateAttribute.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The attribute ID */
+                attribute: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "itemTemplateAttribute.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The attribute ID */
+                attribute: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemTemplateAttributeRequest"];
+            };
+        };
+        responses: {
+            /** @description `ItemTemplateAttributeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ItemTemplateAttributeResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "v1.locales": {
         parameters: {
             query?: never;
@@ -3239,6 +4317,433 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "price-lists.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `PriceListResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PriceListResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "price-lists.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceListRequest"];
+            };
+        };
+        responses: {
+            /** @description `PriceListResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PriceListResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "price-lists.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The price list ID */
+                priceList: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PriceListResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PriceListResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "price-lists.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The price list ID */
+                priceList: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceListRequest"];
+            };
+        };
+        responses: {
+            /** @description `PriceListResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PriceListResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "price-lists.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The price list ID */
+                priceList: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "priceList.activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The price list ID */
+                priceList: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PriceListResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PriceListResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "priceList.archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The price list ID */
+                priceList: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PriceListResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PriceListResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "priceList.duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The price list ID */
+                priceList: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PriceListResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PriceListResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "priceListLine.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The price list ID */
+                priceList: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `PriceListLineResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: (components["schemas"]["PriceListLineResource"] & Record<string, never>)[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "priceListLine.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The price list ID */
+                priceList: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceListLineRequest"];
+            };
+        };
+        responses: {
+            /** @description `PriceListLineResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PriceListLineResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "priceListLine.export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The price list ID */
+                priceList: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "priceListLine.import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The price list ID */
+                priceList: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 2048 kilobytes.
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "priceListLine.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The line ID */
+                line: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "priceListLine.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The line ID */
+                line: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceListLineRequest"];
+            };
+        };
+        responses: {
+            /** @description `PriceListLineResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PriceListLineResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "principal.export": {

@@ -150,3 +150,31 @@ describe('menus screen', () => {
     expect(filter({ permission_name: 'users.view' } as never)).toBe(false)
   })
 })
+
+describe('catalogue screens', () => {
+  it('registers item templates, items and price lists with their endpoints', () => {
+    expect(byKey('item_templates')).toMatchObject({ path: '/item-templates', endpoint: '/v1/item-templates' })
+    expect(byKey('items')).toMatchObject({ path: '/items', endpoint: '/v1/items', attachments: 'item' })
+    expect(byKey('price_lists')).toMatchObject({ path: '/price-lists', endpoint: '/v1/price-lists' })
+    expect(byKey('items').csv?.export).toBe(true)
+  })
+
+  it('price lists: only a draft can be edited or deleted, and a principal is asked for on purchase lists only', () => {
+    const m = byKey('price_lists')
+    expect(m.rowCanEdit!({ id: 1, status: 'draft' })).toBe(true)
+    expect(m.rowCanEdit!({ id: 1, status: 'active' })).toBe(false)
+    expect(m.rowCanDelete!({ id: 1, status: 'archived' })).toBe(false)
+
+    const principal = m.fields.find((f) => f.name === 'principal_id')!
+    expect(principal.when!({ type: 'purchase' }, null)).toBe(true)
+    expect(principal.when!({ type: 'sales' }, null)).toBe(false)
+  })
+
+  it('price lists: activate shows on drafts, archive on active lists', () => {
+    const [activate, archive, duplicate] = byKey('price_lists').rowActions!
+    expect(activate!.show!({ id: 1, status: 'draft' })).toBe(true)
+    expect(activate!.show!({ id: 1, status: 'active' })).toBe(false)
+    expect(archive!.show!({ id: 1, status: 'active' })).toBe(true)
+    expect(duplicate!.permission).toBe('price_lists.create')
+  })
+})

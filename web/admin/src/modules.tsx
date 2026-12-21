@@ -1,6 +1,7 @@
 import { api } from './api'
 import type { CrudConfig } from './components/CrudPage'
 import { masterData } from './masterData'
+import { ItemPricesPanel, ItemSpecsPanel, PriceLinesPanel, TemplateFieldsPanel } from './components/CataloguePanels'
 import { AssignmentPanel, ContactsPanel, FactoriesPanel, PrincipalImages } from './components/PartyPanels'
 
 /** "faqs.view" -> row "faqs", column "view". */
@@ -16,6 +17,8 @@ export function permissionOption(name: string) {
  */
 const refOptions = (list: string) => ({ endpoint: `/v1/master/${list}?all=1`, map: (r: { id: number; label: string }) => ({ value: r.id, label: r.label }) })
 const status = (values: string[]) => values.map((v) => ({ value: v, label: v[0]!.toUpperCase() + v.slice(1) }))
+const templateOption = (r: { id: number; code: string; name: string }) => ({ value: r.id, label: `${r.code} ${r.name}` })
+const principalOption = (r: { id: number; code: string; name: string }) => ({ value: r.id, label: `${r.code} ${r.name}` })
 
 export const modules: CrudConfig[] = [
   ...masterData,
@@ -135,6 +138,141 @@ export const modules: CrudConfig[] = [
       { name: 'email', label: 'Email' },
       { name: 'active', label: 'Active', type: 'checkbox', initial: true },
     ],
+  },
+  {
+    key: 'item_templates',
+    path: '/item-templates',
+    title: 'Item templates',
+    noun: 'Item template',
+    endpoint: '/v1/item-templates',
+    search: true,
+    rowLabel: (r) => `${r.code} ${r.name}`,
+    filters: [{ name: 'active', label: 'Status', options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] }],
+    columns: [
+      { key: 'code', header: 'Code', sortable: true },
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'category', header: 'Category', render: (r) => (r.category as { name: string } | null)?.name ?? '' },
+      { key: 'attribute_fields_count', header: 'Spec fields' },
+      { key: 'items_count', header: 'Items' },
+      { key: 'active', header: 'Active', render: (r) => (r.active ? 'Yes' : 'No') },
+    ],
+    fields: [
+      { name: 'code', label: 'Code', required: true, hint: 'Unique. Letters, numbers and - _ / . only.' },
+      { name: 'name', label: 'Name', required: true },
+      { name: 'item_category_id', label: 'Category', type: 'select', optionsFrom: refOptions('item_categories') },
+      { name: 'default_unit_id', label: 'Default unit', type: 'select', optionsFrom: refOptions('units') },
+      { name: 'default_hazard_class_id', label: 'Default hazard class', type: 'select', optionsFrom: refOptions('hazard_classes') },
+      { name: 'description', label: 'Description', type: 'textarea' },
+      { name: 'active', label: 'Active', type: 'checkbox', initial: true },
+    ],
+    panels: (row, can) => <TemplateFieldsPanel id={row.id} canEdit={can('item_templates.update')} />,
+  },
+  {
+    key: 'items',
+    path: '/items',
+    title: 'Items',
+    noun: 'Item',
+    endpoint: '/v1/items',
+    search: true,
+    csv: { export: true },
+    attachments: 'item',
+    rowLabel: (r) => `${r.code} ${r.name}`,
+    filters: [
+      { name: 'active', label: 'Status', options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
+    ],
+    columns: [
+      { key: 'code', header: 'Code', sortable: true },
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'template', header: 'Template', render: (r) => (r.template as { name: string } | null)?.name ?? '' },
+      { key: 'principal', header: 'Principal', render: (r) => (r.principal as { name: string } | null)?.name ?? '' },
+      { key: 'unit', header: 'Unit', render: (r) => (r.unit as { code: string } | null)?.code ?? '' },
+      { key: 'active', header: 'Active', render: (r) => (r.active ? 'Yes' : 'No') },
+    ],
+    fields: [
+      { name: 'code', label: 'Code', required: true, hint: 'Unique. Letters, numbers and - _ / . only.' },
+      { name: 'name', label: 'Name', required: true },
+      { name: 'item_template_id', label: 'Template', type: 'select', hint: 'Decides which spec fields the item has. Changing it clears the specs.', optionsFrom: { endpoint: '/v1/item-templates?per_page=100', map: templateOption } },
+      { name: 'item_category_id', label: 'Category', type: 'select', optionsFrom: refOptions('item_categories') },
+      { name: 'principal_id', label: 'Principal', type: 'select', optionsFrom: { endpoint: '/v1/principals?per_page=100', map: principalOption } },
+      { name: 'unit_id', label: 'Unit', type: 'select', optionsFrom: refOptions('units') },
+      { name: 'hazard_class_id', label: 'Hazard class', type: 'select', optionsFrom: refOptions('hazard_classes') },
+      { name: 'packing_type_id', label: 'Packing type', type: 'select', optionsFrom: refOptions('packing_types') },
+      { name: 'warranty_period_id', label: 'Warranty', type: 'select', optionsFrom: refOptions('warranty_periods') },
+      { name: 'hs_code', label: 'HS code', hint: 'Digits and dots, e.g. 8445.10.' },
+      { name: 'description', label: 'Description', type: 'textarea' },
+      { name: 'active', label: 'Active', type: 'checkbox', initial: true },
+    ],
+    panels: (row, can) => (
+      <>
+        <ItemSpecsPanel key={`${row.id}-${String(row.item_template_id)}`} row={row} canEdit={can('items.update')} />
+        <ItemPricesPanel id={row.id} />
+      </>
+    ),
+  },
+  {
+    key: 'price_lists',
+    path: '/price-lists',
+    title: 'Price lists',
+    noun: 'Price list',
+    endpoint: '/v1/price-lists',
+    search: true,
+    rowLabel: (r) => `${r.code} ${r.name}`,
+    rowCanEdit: (r) => r.status === 'draft',
+    rowCanDelete: (r) => r.status === 'draft',
+    filters: [
+      { name: 'type', label: 'Type', options: [{ value: 'purchase', label: 'Purchase' }, { value: 'sales', label: 'Sales' }] },
+      { name: 'status', label: 'Status', options: status(['draft', 'active', 'archived']) },
+      { name: 'current', label: 'Today', options: [{ value: '1', label: 'In force today' }] },
+    ],
+    columns: [
+      { key: 'code', header: 'Code', sortable: true },
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'type', header: 'Type' },
+      { key: 'principal', header: 'Principal', render: (r) => (r.principal as { name: string } | null)?.name ?? '' },
+      { key: 'currency', header: 'Currency', render: (r) => (r.currency as { code: string }).code },
+      { key: 'valid_from', header: 'Valid from', sortable: true },
+      { key: 'valid_to', header: 'Valid to', sortable: true, render: (r) => String(r.valid_to ?? 'Open') },
+      { key: 'status', header: 'Status', sortable: true, render: (r) => `${String(r.status)}${r.current ? ' (in force)' : ''}` },
+      { key: 'lines_count', header: 'Prices' },
+    ],
+    fields: [
+      { name: 'code', label: 'Code', required: true, hint: 'Unique. Letters, numbers and - _ / . only.' },
+      { name: 'name', label: 'Name', required: true },
+      { name: 'type', label: 'Type', type: 'select', required: true, initial: 'purchase', options: [{ value: 'purchase', label: 'Purchase (from a principal)' }, { value: 'sales', label: 'Sales (to buyers)' }] },
+      { name: 'principal_id', label: 'Principal', type: 'select', when: (v) => v.type === 'purchase', optionsFrom: { endpoint: '/v1/principals?per_page=100', map: principalOption } },
+      { name: 'currency_id', label: 'Currency', type: 'select', required: true, optionsFrom: refOptions('currencies') },
+      { name: 'valid_from', label: 'Valid from', type: 'date', required: true },
+      { name: 'valid_to', label: 'Valid to', type: 'date', hint: 'Leave empty for no end date.' },
+      { name: 'notes', label: 'Notes', type: 'textarea' },
+    ],
+    rowActions: [
+      {
+        label: 'Activate',
+        icon: 'check',
+        permission: 'price_lists.update',
+        show: (r) => r.status === 'draft',
+        confirm: (r) => `Activate ${String(r.code)}? Its prices become current and it can no longer be edited.`,
+        run: (r) => api.request('POST', `/v1/price-lists/${r.id}/activate`),
+        done: 'Price list activated',
+      },
+      {
+        label: 'Archive',
+        icon: 'x',
+        permission: 'price_lists.update',
+        show: (r) => r.status === 'active',
+        confirm: (r) => `Archive ${String(r.code)}? Its prices are no longer offered.`,
+        run: (r) => api.request('POST', `/v1/price-lists/${r.id}/archive`),
+        done: 'Price list archived',
+      },
+      {
+        label: 'Duplicate as a new draft',
+        icon: 'plus',
+        permission: 'price_lists.create',
+        run: (r) => api.request('POST', `/v1/price-lists/${r.id}/duplicate`),
+        done: 'Draft created',
+      },
+    ],
+    panels: (row, can) => <PriceLinesPanel row={row} canEdit={can('price_lists.update')} />,
   },
   {
     key: 'users',
