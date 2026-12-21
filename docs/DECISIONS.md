@@ -108,3 +108,17 @@ price list of the quotation's currency (right quantity tier); the internal cost 
 currency's decimals; the editor shows a preview that mirrors the rule, the server stores the real figures. The PDF is the print layout (company header, buyer, lines, totals, terms, the bank account of the quotation's
 currency, header and footer from settings) saved as PDF from the browser's print dialog; no PDF library was added. A server-side PDF file would need one listed in VERSIONS.md first.
 Licence module `quotations`; permissions `quotations.view|create|update|delete|send|view_cost`.
+
+## 016 - Approvals and inspections (FI7)
+2026-12-21. Approvals are an internal second look before a risky quotation is sent. An approval rule names a trigger and a threshold: a discount over a percentage (the largest line discount, or
+the quotation discount as a share of the subtotal), a margin under a percentage (only judged when every line has a cost that can be converted; a quotation without cost data does not trip it), or a
+total over an amount in the base currency (converted with the stored rates; with no usable rate the rule trips, to be safe). A draft that trips an active rule cannot be sent until the latest request is
+approved. A request is tied to a fingerprint of the buyer, currency, lines (item, text, quantity, price, discount, cost), discount and tax: changing any of these after approval makes the approval
+stale and it has to be asked for again. One request can wait per quotation (a partial unique index); the requester can withdraw it; a rejection needs a note, which the requester sees on the quotation.
+Nobody but the superadmin decides their own request. Users with `approvals.decide` are notified of a new request and the requester of the answer. Rules are held in their own table so a manager
+can change thresholds without a release; requests keep the rule names they were made under, so deleting a rule does not rewrite history. Approvals are written against a document type and id so
+purchase orders can use them in FI8. The licence module `approvals` switches rules, requests and inspections off together; with it off, quotations are not held back.
+Inspections (pre-shipment, factory acceptance, incoming, site) belong to a buyer and usually a quotation, take the "inspection" number series (INS-), an optional checklist (what was checked, quantity
+inspected, accepted and rejected; accepted plus rejected cannot exceed inspected) and files (report, photo, certificate). They are planned until completed with a result (passed, failed, passed with
+conditions) or cancelled; only a planned inspection can be edited, and a completed one cannot be deleted. A failed result needs findings and creates a task for the quotation's sales person, due the
+next day, so it shows in the activity list and the calendar. Planned inspections also appear in the calendar. Permissions: `approval_rules.*`, `approvals.view|request|decide`, `inspections.*`.

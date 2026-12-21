@@ -211,3 +211,24 @@ describe('quotations screen', () => {
     expect(m.rowCanDelete!({ id: 1, status: 'sent' })).toBe(false)
   })
 })
+
+describe('inspections and approval rules screens', () => {
+  it('uses the permission module of its key, so the menu and the API agree', () => {
+    expect(byKey('inspections')).toMatchObject({ path: '/inspections', endpoint: '/v1/inspections', attachments: 'inspection' })
+    expect(byKey('approval_rules')).toMatchObject({ path: '/approval-rules', endpoint: '/v1/approval-rules' })
+  })
+
+  it('keeps a completed inspection as a record', () => {
+    const m = byKey('inspections')
+
+    expect(m.rowCanDelete!({ id: 1, status: 'planned' })).toBe(true)
+    expect(m.rowCanDelete!({ id: 1, status: 'cancelled' })).toBe(true)
+    expect(m.rowCanDelete!({ id: 1, status: 'done' })).toBe(false)
+  })
+
+  it('offers the three triggers the API accepts', () => {
+    const trigger = byKey('approval_rules').fields.find((f) => f.name === 'trigger')
+
+    expect(trigger?.options?.map((o) => o.value)).toEqual(['discount_percent_over', 'margin_percent_under', 'total_over'])
+  })
+})

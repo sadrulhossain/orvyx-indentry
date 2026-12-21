@@ -5,13 +5,13 @@ import { api } from '../api'
 import { IconButton } from '../components/IconButton'
 
 export interface CalendarEvent {
-  kind: 'activity' | 'lead_close' | 'expiry'
+  kind: 'activity' | 'lead_close' | 'expiry' | 'inspection'
   date: string
   at: string | null
   title: string
   type: string | null
   state: string | null
-  link: { type: 'lead' | 'buyer' | 'principal'; id: number }
+  link: { type: 'lead' | 'buyer' | 'principal' | 'inspection'; id: number }
   with: string | null
 }
 
@@ -29,11 +29,12 @@ export function monthGrid(year: number, month: number): (string | null)[][] {
   return Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7))
 }
 
-const paths = { lead: '/leads', buyer: '/buyers', principal: '/principals' }
+const paths = { lead: '/leads', buyer: '/buyers', principal: '/principals', inspection: '/inspections' }
 const tone: Record<string, string> = {
   activity: 'bg-primary-100 text-primary-800',
   lead_close: 'bg-surface-muted text-ink',
   expiry: 'bg-danger/10 text-danger',
+  inspection: 'bg-warning/10 text-ink',
 }
 
 /** Where an event is shown: its colour class and a short label. Overdue and done activities stand out. */

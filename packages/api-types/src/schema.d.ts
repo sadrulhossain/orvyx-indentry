@@ -62,6 +62,117 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List approval requests
+         * @description `?status=` (pending, approved, rejected, withdrawn), `?mine=1` (asked by me), `?quotation_id=`, `?sort=`, `?per_page=` (max 100). Newest first.
+         */
+        get: operations["approval.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quotations/{quotation}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for approval of a draft quotation that trips a rule; the people who may decide are notified */
+        post: operations["approval.request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/approvals/{approval}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or reject a pending request (not your own); the requester is told */
+        post: operations["approval.decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/approvals/{approval}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take back a pending request */
+        post: operations["approval.withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/approval-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List approval rules
+         * @description `?search=` (name), `?sort=`, `?trigger=`, `?active=1|0`, `?per_page=` (max 100). The trigger and unit options are in `config/approvals.php`.
+         */
+        get: operations["approval-rules.index"];
+        put?: never;
+        /** Create an approval rule */
+        post: operations["approval-rules.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/approval-rules/{approvalRule}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show an approval rule */
+        get: operations["approval-rules.show"];
+        /** Update an approval rule */
+        put: operations["approval-rules.update"];
+        post?: never;
+        /** Delete an approval rule (requests already made keep the rule names they were made under) */
+        delete: operations["approval-rules.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/attachments/{type}/{id}": {
         parameters: {
             query?: never;
@@ -362,6 +473,81 @@ export interface paths {
         get: operations["v1.health"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List inspections
+         * @description `?search=` (code, inspector, location), `?sort=`, `?status=`, `?type=`, `?result=`, `?buyer_id=`, `?quotation_id=`,
+         *     `?upcoming=1` (planned within the next 14 days, or overdue), `?per_page=` (max 100).
+         */
+        get: operations["inspections.index"];
+        put?: never;
+        /** Plan an inspection (its code comes from the "inspection" series; `lines` is the optional checklist) */
+        post: operations["inspections.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inspections/{inspection}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show an inspection with its checklist */
+        get: operations["inspections.show"];
+        /** Update a planned inspection (sending `lines` replaces the checklist) */
+        put: operations["inspections.update"];
+        post?: never;
+        /** Delete a planned or cancelled inspection */
+        delete: operations["inspections.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inspections/{inspection}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the result of a planned inspection; a failed one creates a follow-up task for the quotation's sales person */
+        post: operations["inspection.complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/inspections/{inspection}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a planned inspection */
+        post: operations["inspection.cancel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1925,6 +2111,81 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
+        /**
+         * ApprovalDecisionRequest
+         * @description Approve or reject a pending request; rejecting needs a note so the requester knows what to change.
+         */
+        ApprovalDecisionRequest: {
+            /** @enum {string} */
+            outcome: "approved" | "rejected";
+            note?: string | null;
+        };
+        /**
+         * ApprovalRequestRequest
+         * @description Ask for approval of a quotation.
+         */
+        ApprovalRequestRequest: {
+            note?: string | null;
+        };
+        /** ApprovalResource */
+        ApprovalResource: {
+            id: number;
+            approvable_type: string;
+            approvable_id: number;
+            status: string;
+            reasons: unknown[];
+            request_note: string | null;
+            decision_note: string | null;
+            requested_by: number;
+            requester?: {
+                id: number;
+                name: string;
+            };
+            decided_by: number | null;
+            decider?: {
+                id: number;
+                name: string;
+            } | null;
+            /** Format: date-time */
+            decided_at: string | null;
+            quotation?: {
+                id: number;
+                label: string;
+                total: string;
+                status: string;
+                currency: string;
+                buyer: string;
+            } | null;
+            /** Format: date-time */
+            created_at: string | null;
+        };
+        /**
+         * ApprovalRuleRequest
+         * @description Create (POST) and update (PATCH) of an approval rule; update takes only the fields sent.
+         */
+        ApprovalRuleRequest: {
+            name: string;
+            /** @enum {string} */
+            document_type: "quotation";
+            /** @enum {string} */
+            trigger: "discount_percent_over" | "margin_percent_under" | "total_over";
+            threshold: number;
+            active?: boolean;
+        };
+        /** ApprovalRuleResource */
+        ApprovalRuleResource: {
+            id: number;
+            name: string;
+            document_type: string;
+            trigger: string;
+            trigger_label: string;
+            threshold: string;
+            active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** AttachmentResource */
         AttachmentResource: {
             id: number;
@@ -2062,6 +2323,92 @@ export interface components {
             phone: string | null;
             email: string | null;
             is_primary: boolean;
+        };
+        /**
+         * InspectionCompleteRequest
+         * @description Record the result of a planned inspection.
+         */
+        InspectionCompleteRequest: {
+            /** @enum {string} */
+            result: "passed" | "failed" | "conditional";
+            /** Format: date */
+            completed_on?: string | null;
+            findings: string;
+        };
+        /** InspectionLineResource */
+        InspectionLineResource: {
+            id: number;
+            description: string;
+            qty_inspected: string | null;
+            qty_accepted: string | null;
+            qty_rejected: string | null;
+            remark: string | null;
+        };
+        /**
+         * InspectionRequest
+         * @description Create (POST) and update (PATCH) of an inspection. The code and the status are not set here; use the complete and cancel actions.
+         *     `lines` (the checklist), when sent, replaces the existing ones. A finished or cancelled inspection is read-only.
+         */
+        InspectionRequest: {
+            /** @enum {string} */
+            type: "pre_shipment" | "factory_acceptance" | "incoming" | "site";
+            quotation_id?: number | null;
+            buyer_id: number;
+            principal_id?: number | null;
+            buyer_factory_id?: number | null;
+            inspector_name?: string | null;
+            /** Format: date */
+            scheduled_on: string;
+            location?: string | null;
+            findings?: string | null;
+            notes?: string | null;
+            lines?: {
+                description: string;
+                qty_inspected?: number | null;
+                qty_accepted?: number | null;
+                qty_rejected?: number | null;
+                remark?: string | null;
+            }[];
+        };
+        /** InspectionResource */
+        InspectionResource: {
+            id: number;
+            code: string;
+            type: string;
+            status: string;
+            result: string | null;
+            editable: boolean;
+            quotation_id: number | null;
+            quotation?: {
+                id: number;
+                label: string;
+            } | null;
+            buyer_id: number;
+            buyer?: {
+                id: number;
+                name: string;
+            };
+            principal_id: number | null;
+            principal?: {
+                id: number;
+                name: string;
+            } | null;
+            buyer_factory_id: number | null;
+            factory?: {
+                id: number;
+                name: string;
+            } | null;
+            inspector_name: string | null;
+            scheduled_on: string;
+            location: string | null;
+            completed_on: string | null;
+            findings: string | null;
+            notes: string | null;
+            lines?: components["schemas"]["InspectionLineResource"][];
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
         };
         /**
          * ItemRequest
@@ -2613,6 +2960,13 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
             margin_percent: string | null;
+            approval: {
+                required: boolean;
+                reasons: string[];
+                state: string;
+                request_id: number | null;
+                decision_note: string | null;
+            };
         };
         /** ReorderMenusRequest */
         ReorderMenusRequest: {
@@ -2670,7 +3024,7 @@ export interface components {
             icon?: string | null;
             active?: boolean;
             /** @enum {string|null} */
-            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | "leads.view" | "leads.create" | "leads.update" | "leads.delete" | "leads.convert" | "activities.view" | "activities.create" | "activities.update" | "activities.delete" | "calendar.view" | "quotations.view" | "quotations.create" | "quotations.update" | "quotations.delete" | "quotations.send" | "quotations.view_cost" | null;
+            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | "leads.view" | "leads.create" | "leads.update" | "leads.delete" | "leads.convert" | "activities.view" | "activities.create" | "activities.update" | "activities.delete" | "calendar.view" | "quotations.view" | "quotations.create" | "quotations.update" | "quotations.delete" | "quotations.send" | "quotations.view_cost" | "approval_rules.view" | "approval_rules.create" | "approval_rules.update" | "approval_rules.delete" | "approvals.view" | "approvals.request" | "approvals.decide" | "inspections.view" | "inspections.create" | "inspections.update" | "inspections.delete" | null;
             path?: string | null;
         };
         /** StoreRoleRequest */
@@ -3038,6 +3392,312 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "approval.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ApprovalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ApprovalResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "approval.request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The quotation ID */
+                quotation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ApprovalRequestRequest"];
+            };
+        };
+        responses: {
+            /** @description `ApprovalResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ApprovalResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "approval.decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The approval ID */
+                approval: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovalDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description `ApprovalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ApprovalResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "approval.withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The approval ID */
+                approval: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ApprovalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ApprovalResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "approval-rules.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ApprovalRuleResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ApprovalRuleResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "approval-rules.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovalRuleRequest"];
+            };
+        };
+        responses: {
+            /** @description `ApprovalRuleResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ApprovalRuleResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "approval-rules.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The approval rule ID */
+                approvalRule: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ApprovalRuleResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ApprovalRuleResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "approval-rules.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The approval rule ID */
+                approvalRule: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovalRuleRequest"];
+            };
+        };
+        responses: {
+            /** @description `ApprovalRuleResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ApprovalRuleResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "approval-rules.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The approval rule ID */
+                approvalRule: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "attachment.index": {
@@ -3722,6 +4382,19 @@ export interface operations {
                                 id: string;
                             };
                             with: string;
+                        } | {
+                            /** @constant */
+                            kind: "inspection";
+                            date: string;
+                            at: null;
+                            title: string;
+                            type: string;
+                            link: {
+                                /** @constant */
+                                type: "inspection";
+                                id: string;
+                            };
+                            with: string;
                         })[];
                     };
                 };
@@ -3891,6 +4564,230 @@ export interface operations {
                     "application/json": string;
                 };
             };
+        };
+    };
+    "inspections.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `InspectionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InspectionResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "inspections.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectionRequest"];
+            };
+        };
+        responses: {
+            /** @description `InspectionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InspectionResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "inspections.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The inspection ID */
+                inspection: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `InspectionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InspectionResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "inspections.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The inspection ID */
+                inspection: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectionRequest"];
+            };
+        };
+        responses: {
+            /** @description `InspectionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InspectionResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "inspections.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The inspection ID */
+                inspection: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "inspection.complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The inspection ID */
+                inspection: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectionCompleteRequest"];
+            };
+        };
+        responses: {
+            /** @description `InspectionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InspectionResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "inspection.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The inspection ID */
+                inspection: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `InspectionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InspectionResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "item.export": {

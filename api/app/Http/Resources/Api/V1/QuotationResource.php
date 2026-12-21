@@ -3,9 +3,9 @@
 namespace App\Http\Resources\Api\V1;
 
 use App\Models\Quotation;
-use App\Services\CurrencyConverter;
-use Brick\Math\BigDecimal;
-use Brick\Math\RoundingMode;
+use App\Services\ApprovalService;
+use App\Services\QuotationMargin;
+use App\Support\Licence;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
@@ -61,31 +61,17 @@ class QuotationResource extends JsonResource
         ];
 
         if (Gate::allows('viewCost', $this->resource) && $this->relationLoaded('lines')) {
-            $data['margin_percent'] = $this->margin();
+            $data['margin_percent'] = QuotationMargin::overall($this->resource);
+        }
+
+        if (Licence::enabled('approvals') && $this->relationLoaded('lines')) {
+            $status = ApprovalService::status($this->resource);
+            $data['approval'] = [
+                'required' => $status['required'], 'reasons' => $status['reasons'], 'state' => $status['state'],
+                'request_id' => $status['approval']?->id, 'decision_note' => $status['approval']?->decision_note,
+            ];
         }
 
         return $data;
-    }
-
-    /** Margin of the whole quotation (before tax) from the line costs; null unless every priced line has a cost that can be converted. */
-    private function margin(): ?string
-    {
-        $date = $this->quote_date->toDateString();
-        $revenue = BigDecimal::zero();
-        $cost = BigDecimal::zero();
-
-        foreach ($this->lines as $line) {
-            $converted = $line->cost_price === null || $line->cost_currency_id === null ? null
-                : CurrencyConverter::convert($line->cost_price, $line->cost_currency_id, $this->currency_id, $date, 6);
-
-            if ($converted === null) {
-                return null;
-            }
-
-            $revenue = $revenue->plus((string) $line->line_total);
-            $cost = $cost->plus(BigDecimal::of($converted)->multipliedBy((string) $line->qty));
-        }
-
-        return $revenue->isZero() ? null : $revenue->minus($cost)->multipliedBy(100)->dividedBy($revenue, 1, RoundingMode::HalfUp)->toString();
     }
 }

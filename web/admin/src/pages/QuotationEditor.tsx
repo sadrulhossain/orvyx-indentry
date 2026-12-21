@@ -5,6 +5,7 @@ import { ApiError } from '@indentry/api-client'
 import { api } from '../api'
 import { useAuth } from '../auth/store'
 import { FormField, type FieldOption } from '../components/FormField'
+import { ApprovalBanner, approvalAllowsSend, type ApprovalState } from '../components/ApprovalBanner'
 import { IconButton } from '../components/IconButton'
 import { QuotationPrint } from '../components/QuotationDocument'
 import { toast } from '../components/Toast'
@@ -35,6 +36,7 @@ interface Quote {
   is_current: boolean
   currency: { code: string; decimals: number | null }
   margin_percent?: string | null
+  approval?: ApprovalState
   lines: { id: number; item_id: number | null; description: string; qty: string; unit_id: number | null; unit: { code: string } | null; unit_price: string; discount_percent: string; lead_time_days: number | null; cost_price?: string | null; cost_currency_id?: number | null; margin_percent?: string | null }[]
   [field: string]: unknown
 }
@@ -130,6 +132,14 @@ export function QuotationEditorPage() {
     },
     onError: (e) => fail(e, 'That did not work'),
   })
+  const ask = useMutation({
+    mutationFn: () => api.request('POST', `/v1/quotations/${param}/approval`, { body: {} }),
+    onSuccess: () => {
+      toast.success('Approval requested')
+      refresh()
+    },
+    onError: (e) => fail(e, 'Could not ask for approval'),
+  })
 
   async function addItem() {
     const item = (items.data as { id: number; name?: string }[] | undefined)?.find((i) => i.id === Number(pick))
@@ -162,7 +172,7 @@ export function QuotationEditorPage() {
         </h1>
         <div className="flex flex-wrap gap-2">
           {editable && (isNew ? can('quotations.create') : can('quotations.update')) && <IconButton showText variant="primary" icon="check" label="Save" disabled={save.isPending} onClick={() => save.mutate()} />}
-          {!isNew && status === 'draft' && can('quotations.send') && <IconButton showText variant="secondary" icon="mail" label="Send" onClick={() => window.confirm('Send this quotation? It is locked once sent.') && act.mutate({ path: 'send' })} />}
+          {!isNew && status === 'draft' && can('quotations.send') && <IconButton showText variant="secondary" icon="mail" label="Send" disabled={!approvalAllowsSend(q?.approval)} onClick={() => window.confirm('Send this quotation? It is locked once sent.') && act.mutate({ path: 'send' })} />}
           {!isNew && ['sent', 'rejected', 'expired'].includes(status) && q?.is_current && can('quotations.create') && <IconButton showText variant="secondary" icon="history" label="Revise" onClick={() => act.mutate({ path: 'revise' })} />}
           {!isNew && status === 'sent' && can('quotations.update') && (
             <>
@@ -176,6 +186,8 @@ export function QuotationEditorPage() {
         </div>
       </header>
       {errors.status && <p role="alert" className="text-danger">{errors.status}</p>}
+      {errors.approval && <p role="alert" className="text-danger">{errors.approval}</p>}
+      <ApprovalBanner approval={q?.approval} status={status} canRequest={can('approvals.request')} busy={ask.isPending} onRequest={() => ask.mutate()} />
 
       <div className="card grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3">
         {field('buyer_id', 'Buyer', 'select', options(buyers.data), true)}

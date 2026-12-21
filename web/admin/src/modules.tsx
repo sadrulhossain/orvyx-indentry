@@ -1,6 +1,7 @@
 import { api } from './api'
 import type { CrudConfig } from './components/CrudPage'
 import { masterData } from './masterData'
+import { InspectionPanel, BuyerInspectionsPanel, inspectionResults, inspectionTypes } from './components/ApprovalPanels'
 import { ActivitiesPanel, BuyerQuotationsPanel, LeadItemsPanel, LeadStagePanel, activityTypes, stages } from './components/CrmPanels'
 import { ItemPricesPanel, ItemSpecsPanel, PriceLinesPanel, TemplateFieldsPanel } from './components/CataloguePanels'
 import { AssignmentPanel, ContactsPanel, FactoriesPanel, PrincipalImages } from './components/PartyPanels'
@@ -19,6 +20,11 @@ export function permissionOption(name: string) {
 const refOptions = (list: string) => ({ endpoint: `/v1/master/${list}?all=1`, map: (r: { id: number; label: string }) => ({ value: r.id, label: r.label }) })
 const status = (values: string[]) => values.map((v) => ({ value: v, label: v[0]!.toUpperCase() + v.slice(1) }))
 const templateOption = (r: { id: number; code: string; name: string }) => ({ value: r.id, label: `${r.code} ${r.name}` })
+const approvalTriggers = [
+  { value: 'discount_percent_over', label: 'Discount over (%)' },
+  { value: 'margin_percent_under', label: 'Margin under (%)' },
+  { value: 'total_over', label: 'Total over (base currency)' },
+]
 const leadSources = [
   { value: 'referral', label: 'Referral' },
   { value: 'visit', label: 'Visit' },
@@ -69,6 +75,7 @@ export const modules: CrudConfig[] = [
         <AssignmentPanel id={row.id} canAssign={can('buyers.assign')} />
         {can('activities.view') && <ActivitiesPanel owner="buyer" id={row.id} can={can} />}
         {can('quotations.view') && <BuyerQuotationsPanel id={row.id} />}
+        {can('inspections.view') && <BuyerInspectionsPanel id={row.id} />}
       </>
     ),
   },
@@ -400,6 +407,69 @@ export const modules: CrudConfig[] = [
       { key: 'status', header: 'Status', sortable: true },
     ],
     fields: [{ name: 'code', label: 'Code' }],
+  },
+  {
+    key: 'inspections',
+    path: '/inspections',
+    title: 'Inspections',
+    noun: 'Inspection',
+    endpoint: '/v1/inspections',
+    search: true,
+    attachments: 'inspection',
+    rowLabel: (r) => String(r.code),
+    rowCanDelete: (r) => r.status !== 'done',
+    filters: [
+      { name: 'status', label: 'Status', options: status(['planned', 'done', 'cancelled']) },
+      { name: 'type', label: 'Type', options: inspectionTypes },
+      { name: 'result', label: 'Result', options: inspectionResults },
+      { name: 'upcoming', label: 'When', options: [{ value: '1', label: 'Coming up or overdue' }] },
+    ],
+    columns: [
+      { key: 'code', header: 'Code', sortable: true },
+      { key: 'type', header: 'Type', sortable: true, render: (r) => inspectionTypes.find((t) => t.value === r.type)?.label ?? String(r.type) },
+      { key: 'buyer', header: 'Buyer', render: (r) => (r.buyer as { name: string } | null)?.name ?? '' },
+      { key: 'quotation', header: 'Quotation', render: (r) => (r.quotation as { label: string } | null)?.label ?? '' },
+      { key: 'scheduled_on', header: 'Scheduled', sortable: true },
+      { key: 'status', header: 'Status', sortable: true },
+      { key: 'result', header: 'Result', sortable: true, render: (r) => inspectionResults.find((x) => x.value === r.result)?.label ?? '' },
+    ],
+    fields: [
+      { name: 'type', label: 'Type', type: 'select', required: true, initial: 'pre_shipment', options: inspectionTypes },
+      { name: 'buyer_id', label: 'Buyer', type: 'select', required: true, optionsFrom: { endpoint: '/v1/buyers?per_page=100', map: templateOption } },
+      { name: 'quotation_id', label: 'Quotation', type: 'select', optionsFrom: { endpoint: '/v1/quotations?per_page=100&current=1', map: (r: { id: number; label: string }) => ({ value: r.id, label: r.label }) } },
+      { name: 'principal_id', label: 'Principal', type: 'select', optionsFrom: { endpoint: '/v1/principals?per_page=100', map: templateOption } },
+      { name: 'scheduled_on', label: 'Scheduled on', type: 'date', required: true },
+      { name: 'inspector_name', label: 'Inspector' },
+      { name: 'location', label: 'Location' },
+      { name: 'notes', label: 'Notes', type: 'textarea' },
+    ],
+    panels: (row, can) => <InspectionPanel key={`${row.id}-${String(row.status)}`} id={row.id} can={can} />,
+  },
+  {
+    key: 'approval_rules',
+    path: '/approval-rules',
+    title: 'Approval rules',
+    noun: 'Approval rule',
+    endpoint: '/v1/approval-rules',
+    search: true,
+    rowLabel: (r) => String(r.name),
+    filters: [
+      { name: 'trigger', label: 'Trigger', options: approvalTriggers },
+      { name: 'active', label: 'Active', options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Off' }] },
+    ],
+    columns: [
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'trigger', header: 'Holds a quotation when', sortable: true, render: (r) => String(r.trigger_label) },
+      { key: 'threshold', header: 'Threshold', sortable: true, render: (r) => Number(r.threshold).toLocaleString() },
+      { key: 'active', header: 'Active', sortable: true, render: (r) => (r.active ? 'Yes' : 'No') },
+    ],
+    fields: [
+      { name: 'name', label: 'Name', required: true },
+      { name: 'document_type', label: 'Applies to', type: 'select', required: true, initial: 'quotation', options: [{ value: 'quotation', label: 'Quotation' }] },
+      { name: 'trigger', label: 'Holds it when', type: 'select', required: true, initial: 'discount_percent_over', options: approvalTriggers },
+      { name: 'threshold', label: 'Threshold', type: 'number', required: true, hint: 'A percentage for discount and margin; an amount in the base currency for the total.' },
+      { name: 'active', label: 'Active', type: 'checkbox', initial: true },
+    ],
   },
   {
     key: 'users',
