@@ -1,16 +1,20 @@
 <?php
 
+use App\Http\Controllers\Api\V1\ActivityController;
 use App\Http\Controllers\Api\V1\AttachmentController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\BuyerAssignmentController;
 use App\Http\Controllers\Api\V1\BuyerController;
 use App\Http\Controllers\Api\V1\BuyerFactoryController;
+use App\Http\Controllers\Api\V1\CalendarController;
 use App\Http\Controllers\Api\V1\ContactPersonController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\ItemTemplateAttributeController;
 use App\Http\Controllers\Api\V1\ItemTemplateController;
+use App\Http\Controllers\Api\V1\LeadController;
+use App\Http\Controllers\Api\V1\LeadItemController;
 use App\Http\Controllers\Api\V1\LocalesController;
 use App\Http\Controllers\Api\V1\LogoutController;
 use App\Http\Controllers\Api\V1\MasterDataController;
@@ -160,6 +164,23 @@ Route::prefix('v1')->group(function (): void {
             Route::post('price-lists/{priceList}/lines/import', [PriceListLineController::class, 'import']);
             Route::patch('price-list-lines/{line}', [PriceListLineController::class, 'update']);
             Route::delete('price-list-lines/{line}', [PriceListLineController::class, 'destroy']);
+        });
+
+        // CRM: leads, activities, calendar (licence module "crm")
+        Route::middleware('licence:crm')->group(function (): void {
+            Route::get('leads/export', [LeadController::class, 'export']);
+            Route::apiResource('leads', LeadController::class);
+            Route::post('leads/{lead}/stage', [LeadController::class, 'stage']);
+            Route::post('leads/{lead}/convert', [LeadController::class, 'convert']);
+            Route::get('leads/{lead}/items', [LeadItemController::class, 'index']);
+            Route::post('leads/{lead}/items', [LeadItemController::class, 'store']);
+            Route::patch('lead-items/{leadItem}', [LeadItemController::class, 'update']);
+            Route::delete('lead-items/{leadItem}', [LeadItemController::class, 'destroy']);
+
+            Route::apiResource('activities', ActivityController::class);
+            Route::post('activities/{activity}/done', [ActivityController::class, 'done']);
+
+            Route::get('calendar', CalendarController::class)->middleware('can:calendar.view');
         });
 
         // <make:module routes> new modules register their routes above this line

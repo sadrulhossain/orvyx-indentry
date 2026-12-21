@@ -9,6 +9,7 @@
 return [
 
     'types' => [
+        'lead' => ['label' => 'Lead', 'prefix' => 'LD-'],
         'quotation' => ['label' => 'Quotation', 'prefix' => 'QT-'],
         'proforma_invoice' => ['label' => 'Proforma invoice', 'prefix' => 'PI-'],
         'purchase_order' => ['label' => 'Purchase order', 'prefix' => 'PO-'],

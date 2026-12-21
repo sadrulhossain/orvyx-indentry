@@ -6,6 +6,8 @@ import { AppShell } from './layout/AppShell'
 import { masterDataHome } from './masterData'
 import { modules } from './modules'
 import { AuditLogPage } from './pages/AuditLog'
+import { CalendarPage } from './pages/Calendar'
+import { PipelinePage } from './pages/Pipeline'
 import { MasterDataPage } from './pages/MasterData'
 import { Callback, SignedOut } from './pages/auth'
 import { Home } from './pages/Home'
@@ -59,6 +61,22 @@ export const router = createBrowserRouter([
       // The menu entries land on the first list of the module.
       { path: 'master-data', element: <Navigate to={masterDataHome.master_data} replace /> },
       { path: 'currencies', element: <Navigate to={masterDataHome.currencies} replace /> },
+      {
+        path: 'pipeline',
+        element: (
+          <RequirePermission permission="leads.view">
+            <PipelinePage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'calendar',
+        element: (
+          <RequirePermission permission="calendar.view">
+            <CalendarPage />
+          </RequirePermission>
+        ),
+      },
       {
         path: 'audit-log',
         element: (

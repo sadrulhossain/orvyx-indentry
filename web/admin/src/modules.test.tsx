@@ -178,3 +178,24 @@ describe('catalogue screens', () => {
     expect(duplicate!.permission).toBe('price_lists.create')
   })
 })
+
+describe('crm screens', () => {
+  it('registers leads and activities with their endpoints', () => {
+    expect(byKey('leads')).toMatchObject({ path: '/leads', endpoint: '/v1/leads', attachments: 'lead' })
+    expect(byKey('activities')).toMatchObject({ path: '/activities', endpoint: '/v1/activities' })
+  })
+
+  it('leads: the code and the stage are not form fields (the API sets them)', () => {
+    const names = byKey('leads').fields.map((f) => f.name)
+    expect(names).not.toContain('code')
+    expect(names).not.toContain('stage')
+    expect(names).toContain('company_name')
+  })
+
+  it('activities: mark done shows on open and overdue rows only', () => {
+    const [done] = byKey('activities').rowActions!
+    expect(done!.show!({ id: 1, state: 'open' })).toBe(true)
+    expect(done!.show!({ id: 1, state: 'overdue' })).toBe(true)
+    expect(done!.show!({ id: 1, state: 'done' })).toBe(false)
+  })
+})

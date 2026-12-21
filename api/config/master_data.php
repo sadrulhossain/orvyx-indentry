@@ -89,7 +89,7 @@ return [
                 'decimals' => ['type' => 'int', 'required' => false, 'rules' => ['integer', 'between:0,4']],
                 'active' => $active,
             ],
-            'used_by' => [['exchange_rates', 'from_currency_id'], ['exchange_rates', 'to_currency_id'], ['price_lists', 'currency_id']],
+            'used_by' => [['exchange_rates', 'from_currency_id'], ['exchange_rates', 'to_currency_id'], ['price_lists', 'currency_id'], ['leads', 'currency_id']],
         ],
         'exchange_rates' => [
             'label' => 'Exchange rates', 'module' => 'currencies', 'model' => ExchangeRate::class, 'search' => [],

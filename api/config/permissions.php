@@ -99,6 +99,22 @@ return [
             'update' => 'Edit draft price lists and their lines, import lines, activate and archive',
             'delete' => 'Delete draft price lists',
         ],
+        'leads' => [
+            'view' => 'View leads, their items and files',
+            'create' => 'Create leads',
+            'update' => 'Edit leads, move them between stages, and manage their items and files',
+            'delete' => 'Delete leads',
+            'convert' => 'Convert a lead into a buyer',
+        ],
+        'activities' => [
+            'view' => 'View activities',
+            'create' => 'Create activities',
+            'update' => 'Edit activities and mark them done',
+            'delete' => 'Delete activities',
+        ],
+        'calendar' => [
+            'view' => 'View the calendar',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -118,6 +134,7 @@ return [
             'item_templates.view', 'item_templates.create', 'item_templates.update', 'item_templates.delete',
             'items.view', 'items.create', 'items.update', 'items.delete',
             'price_lists.view', 'price_lists.create', 'price_lists.update', 'price_lists.delete',
+            'leads.view', 'leads.create', 'leads.update', 'leads.delete', 'leads.convert', 'activities.view', 'activities.create', 'activities.update', 'activities.delete', 'calendar.view',
         ],
         'manager' => [
             'dashboard.view', 'settings.view', 'number_series.view', 'users.view', 'audit.view',
@@ -128,10 +145,11 @@ return [
             'item_templates.view', 'item_templates.create', 'item_templates.update',
             'items.view', 'items.create', 'items.update',
             'price_lists.view', 'price_lists.create', 'price_lists.update',
+            'leads.view', 'leads.create', 'leads.update', 'leads.convert', 'activities.view', 'activities.create', 'activities.update', 'calendar.view',
         ],
-        'sales' => ['dashboard.view', 'master_data.view', 'currencies.view', 'buyers.view', 'buyers.create', 'buyers.update', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'items.create', 'items.update', 'price_lists.view'],
+        'sales' => ['dashboard.view', 'master_data.view', 'currencies.view', 'buyers.view', 'buyers.create', 'buyers.update', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'items.create', 'items.update', 'price_lists.view', 'leads.view', 'leads.create', 'leads.update', 'leads.convert', 'activities.view', 'activities.create', 'activities.update', 'activities.delete', 'calendar.view'],
         'accounts' => ['dashboard.view', 'number_series.view', 'master_data.view', 'currencies.view', 'currencies.create', 'currencies.update', 'buyers.view', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'price_lists.view', 'price_lists.create', 'price_lists.update'],
-        'viewer' => ['dashboard.view', 'master_data.view', 'currencies.view', 'buyers.view', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'price_lists.view'],
+        'viewer' => ['dashboard.view', 'master_data.view', 'currencies.view', 'buyers.view', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'price_lists.view', 'leads.view', 'activities.view', 'calendar.view'],
     ],
 
     /* Seeded roles that cannot be renamed or deleted (the superadmin role is always protected). */
