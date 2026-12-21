@@ -122,3 +122,20 @@ Inspections (pre-shipment, factory acceptance, incoming, site) belong to a buyer
 inspected, accepted and rejected; accepted plus rejected cannot exceed inspected) and files (report, photo, certificate). They are planned until completed with a result (passed, failed, passed with
 conditions) or cancelled; only a planned inspection can be edited, and a completed one cannot be deleted. A failed result needs findings and creates a task for the quotation's sales person, due the
 next day, so it shows in the activity list and the calendar. Planned inspections also appear in the calendar. Permissions: `approval_rules.*`, `approvals.view|request|decide`, `inspections.*`.
+
+## 017 - Proforma invoices, purchase orders, orders and letters of credit (FI8)
+2026-12-21. An order is the confirmed deal with a buyer. It is made from the current revision of an accepted quotation (header, terms and lines with their cost are copied; one live order per
+quotation, a cancelled one frees it) or keyed in by hand. It is draft, confirmed, in progress (the first purchase order is issued) or cancelled; "completed" is set by shipments (FI9). A draft or confirmed
+order can be edited; changing a confirmed one refreshes its draft proforma invoice and cancels an issued one, because what the buyer holds no longer matches. Once in progress it is fixed. Cost on order
+lines follows the quotation rule: only users with `orders.view_cost` see or enter it, it is never printed, and saving without that permission never wipes it. Lines carry `qty_shipped`, left at 0 for FI9.
+A proforma invoice is made from a confirmed order (one live invoice per order, a partial unique index), copies its lines and figures, is edited only while draft (dates, payment term, terms), and is
+fixed once issued, taking the bank account for its currency from settings at that moment so later settings changes do not alter it. A purchase order is made from a confirmed order for a principal, in
+the principal's currency (the request's `currency_id`, else the currency the costs are in, else the order's), with each price the order line's cost converted by `CurrencyConverter`; a line with no cost
+or no rate starts at 0 and the order cannot be issued until every line has a price. A purchase order is draft, issued (the order moves to in progress; needs `purchase_orders.issue`), acknowledged by the
+principal, or cancelled (an acknowledged one cannot be). A letter of credit records the buyer's credit for an order: number, banks, amount and currency, issue, expiry and latest shipment dates (expiry not
+before issue, latest shipment not after expiry), tolerance and whether partial shipment and transhipment are allowed. It is received, accepted by its bank, amendment requested, amended, expired or closed;
+only the steps in `config/orders.php` are allowed by hand, and a daily `letters-of-credit:expire` marks open ones past expiry. After acceptance a change is an amendment: it gets the next number, keeps its
+description and applies its new amount or dates; an expired credit can be revived by an amendment with a future expiry. A payment term whose code starts with `LC` (config `orders.lc_payment_prefix`)
+means the order cannot be confirmed until an accepted or amended letter of credit exists. LC expiry and latest-shipment dates show in the calendar. Printed proforma invoices and purchase orders use the same
+browser-print layer as quotations (no PDF library). Permissions: `orders.view|create|update|delete|confirm|view_cost`, `proforma_invoices.view|create|update`, `purchase_orders.view|create|update|issue`,
+`letters_of_credit.view|create|update`; all belong to the licence module `orders`.

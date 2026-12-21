@@ -4,6 +4,8 @@ use App\Models\Buyer;
 use App\Models\Inspection;
 use App\Models\Item;
 use App\Models\Lead;
+use App\Models\LetterOfCredit;
+use App\Models\Order;
 use App\Models\Principal;
 use App\Models\User;
 
@@ -28,6 +30,8 @@ return [
         'item' => Item::class,
         'lead' => Lead::class,
         'inspection' => Inspection::class,
+        'order' => Order::class,
+        'letter_of_credit' => LetterOfCredit::class,
     ],
 
     /*
@@ -40,6 +44,8 @@ return [
         'item' => ['datasheet' => 'Datasheet', 'image' => 'Image', 'catalogue' => 'Catalogue', 'other' => 'Other'],
         'lead' => ['enquiry' => 'Enquiry', 'specification' => 'Specification', 'other' => 'Other'],
         'inspection' => ['report' => 'Inspection report', 'photo' => 'Photo', 'certificate' => 'Certificate', 'other' => 'Other'],
+        'order' => ['buyer_po' => 'Buyer purchase order', 'contract' => 'Contract', 'other' => 'Other'],
+        'letter_of_credit' => ['lc_copy' => 'LC copy', 'amendment' => 'Amendment', 'other' => 'Other'],
     ],
 
     'kind_extensions' => ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'docx', 'xlsx'],

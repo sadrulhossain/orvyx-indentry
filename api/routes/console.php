@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('quotations:expire')->dailyAt('01:00');
+Schedule::command('letters-of-credit:expire')->dailyAt('01:10');

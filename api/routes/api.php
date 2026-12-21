@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\ItemTemplateAttributeController;
 use App\Http\Controllers\Api\V1\ItemTemplateController;
 use App\Http\Controllers\Api\V1\LeadController;
 use App\Http\Controllers\Api\V1\LeadItemController;
+use App\Http\Controllers\Api\V1\LetterOfCreditController;
 use App\Http\Controllers\Api\V1\LocalesController;
 use App\Http\Controllers\Api\V1\LogoutController;
 use App\Http\Controllers\Api\V1\MasterDataController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\MeSessionController;
 use App\Http\Controllers\Api\V1\NotificationTemplateController;
 use App\Http\Controllers\Api\V1\NumberSeriesController;
+use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PartyExpiryController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\PriceListController;
@@ -36,6 +38,8 @@ use App\Http\Controllers\Api\V1\PriceListLineController;
 use App\Http\Controllers\Api\V1\PrincipalController;
 use App\Http\Controllers\Api\V1\PrincipalImageController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\ProformaInvoiceController;
+use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\QuotationController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SalesPersonController;
@@ -210,6 +214,33 @@ Route::prefix('v1')->group(function (): void {
             Route::apiResource('inspections', InspectionController::class);
             Route::post('inspections/{inspection}/complete', [InspectionController::class, 'complete']);
             Route::post('inspections/{inspection}/cancel', [InspectionController::class, 'cancel']);
+        });
+
+        // Orders, proforma invoices, purchase orders and letters of credit (licence module "orders")
+        Route::middleware('licence:orders')->group(function (): void {
+            Route::get('orders/export', [OrderController::class, 'export']);
+            Route::apiResource('orders', OrderController::class);
+            Route::post('orders/{order}/confirm', [OrderController::class, 'confirm']);
+            Route::post('orders/{order}/cancel', [OrderController::class, 'cancel']);
+            Route::post('quotations/{quotation}/order', [OrderController::class, 'fromQuotation']);
+
+            Route::post('orders/{order}/proforma-invoice', [ProformaInvoiceController::class, 'store']);
+            Route::apiResource('proforma-invoices', ProformaInvoiceController::class)->only(['index', 'show', 'update', 'destroy'])->parameters(['proforma-invoices' => 'proforma_invoice']);
+            Route::post('proforma-invoices/{proforma_invoice}/issue', [ProformaInvoiceController::class, 'issue']);
+            Route::post('proforma-invoices/{proforma_invoice}/cancel', [ProformaInvoiceController::class, 'cancel']);
+            Route::get('proforma-invoices/{proforma_invoice}/document', [ProformaInvoiceController::class, 'document']);
+
+            Route::post('orders/{order}/purchase-order', [PurchaseOrderController::class, 'store']);
+            Route::apiResource('purchase-orders', PurchaseOrderController::class)->only(['index', 'show', 'update', 'destroy'])->parameters(['purchase-orders' => 'purchase_order']);
+            Route::post('purchase-orders/{purchase_order}/issue', [PurchaseOrderController::class, 'issue']);
+            Route::post('purchase-orders/{purchase_order}/acknowledge', [PurchaseOrderController::class, 'acknowledge']);
+            Route::post('purchase-orders/{purchase_order}/cancel', [PurchaseOrderController::class, 'cancel']);
+            Route::get('purchase-orders/{purchase_order}/document', [PurchaseOrderController::class, 'document']);
+
+            Route::post('orders/{order}/letter-of-credit', [LetterOfCreditController::class, 'store']);
+            Route::apiResource('letters-of-credit', LetterOfCreditController::class)->only(['index', 'show', 'update', 'destroy'])->parameters(['letters-of-credit' => 'letter_of_credit']);
+            Route::post('letters-of-credit/{letter_of_credit}/status', [LetterOfCreditController::class, 'status']);
+            Route::post('letters-of-credit/{letter_of_credit}/amendments', [LetterOfCreditController::class, 'amend']);
         });
 
         // <make:module routes> new modules register their routes above this line

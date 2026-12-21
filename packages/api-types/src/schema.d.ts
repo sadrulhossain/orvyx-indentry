@@ -850,6 +850,96 @@ export interface paths {
         patch: operations["leadItem.update"];
         trace?: never;
     };
+    "/v1/orders/{order}/letter-of-credit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the buyer's letter of credit against an order (it starts as "received") */
+        post: operations["letterOfCredit.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/letters-of-credit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List letters of credit
+         * @description `?search=` (LC number, issuing bank), `?sort=`, `?status=`, `?order_id=`, `?expiring=1` (open and expiring within 14 days), `?per_page=` (max 100).
+         */
+        get: operations["letters-of-credit.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/letters-of-credit/{letterOfCredit}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a letter of credit with its amendments */
+        get: operations["letters-of-credit.show"];
+        /** Correct a letter of credit that has not been accepted yet */
+        put: operations["letters-of-credit.update"];
+        post?: never;
+        /** Delete a letter of credit that has not been accepted yet */
+        delete: operations["letters-of-credit.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/letters-of-credit/{letterOfCredit}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a letter of credit accepted by its bank, amendment requested, or closed */
+        post: operations["letterOfCredit.status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/letters-of-credit/{letterOfCredit}/amendments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record an amendment: it gets the next number and its new amount or dates replace the current ones (the letter of credit becomes "amended") */
+        post: operations["letterOfCredit.amend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/meta/locales": {
         parameters: {
             query?: never;
@@ -1235,6 +1325,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export orders as CSV (same search and filters as the list) */
+        get: operations["order.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List orders
+         * @description `?search=` (code, buyer's PO reference), `?sort=`, `?status=`, `?buyer_id=`, `?sales_person_id=`, `?quotation_id=`, `?per_page=` (max 100).
+         */
+        get: operations["orders.index"];
+        put?: never;
+        /** Create a draft order by hand (the code comes from the "order" series); most orders are made from an accepted quotation */
+        post: operations["orders.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show an order with its lines, proforma invoices, purchase orders and letters of credit */
+        get: operations["orders.show"];
+        /**
+         * Update a draft or confirmed order (sending `lines` replaces them)
+         * @description A draft proforma invoice is refreshed to match; an issued one is cancelled, because what the buyer holds no longer matches.
+         *     `meta.proforma_invoices_cancelled` says how many.
+         */
+        put: operations["orders.update"];
+        post?: never;
+        /** Delete a draft order */
+        delete: operations["orders.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a draft order: it needs lines, and for a letter-of-credit payment term an accepted letter of credit */
+        post: operations["order.confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a draft or confirmed order and its proforma invoices (purchase orders already issued must be cancelled first) */
+        post: operations["order.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/quotations/{quotation}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a draft order from an accepted quotation: its buyer, terms and lines (with their cost) are copied and the two stay linked */
+        post: operations["order.fromQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/party-expiries": {
         parameters: {
             query?: never;
@@ -1512,6 +1714,241 @@ export interface paths {
         post: operations["principalImage.store"];
         /** Remove the image */
         delete: operations["principalImage.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/proforma-invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make a draft proforma invoice from a confirmed order (one live invoice per order; the lines and figures are copied from the order) */
+        post: operations["proformaInvoice.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/proforma-invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List proforma invoices
+         * @description `?search=` (code), `?sort=`, `?status=`, `?order_id=`, `?per_page=` (max 100). Newest first.
+         */
+        get: operations["proforma-invoices.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/proforma-invoices/{proformaInvoice}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a proforma invoice with its lines */
+        get: operations["proforma-invoices.show"];
+        /** Update a draft proforma invoice */
+        put: operations["proforma-invoices.update"];
+        post?: never;
+        /** Delete a draft proforma invoice */
+        delete: operations["proforma-invoices.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/proforma-invoices/{proformaInvoice}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a draft: it takes the bank account for its currency and is fixed from then on */
+        post: operations["proformaInvoice.issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/proforma-invoices/{proformaInvoice}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a draft or issued proforma invoice (a new one can then be made) */
+        post: operations["proformaInvoice.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/proforma-invoices/{proformaInvoice}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The data of the printable document: company, the bank account it was issued with, buyer, lines and totals (never the cost) */
+        get: operations["proformaInvoice.document"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{order}/purchase-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make a draft purchase order from a confirmed order
+         * @description The lines are the order's. Each price is the order line's cost converted into the purchase order's currency (`currency_id`, else the
+         *     currency the costs are in, else the order's); a line with no cost, or no rate to convert it, starts at 0 and has to be filled in before issuing.
+         */
+        post: operations["purchaseOrder.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/purchase-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List purchase orders
+         * @description `?search=` (code), `?sort=`, `?status=`, `?order_id=`, `?principal_id=`, `?per_page=` (max 100). Newest first.
+         */
+        get: operations["purchase-orders.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/purchase-orders/{purchaseOrder}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a purchase order with its lines */
+        get: operations["purchase-orders.show"];
+        /** Update a draft purchase order (sending `lines` changes the quantity, price, text and delivery time of those lines) */
+        put: operations["purchase-orders.update"];
+        post?: never;
+        /** Delete a draft purchase order */
+        delete: operations["purchase-orders.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/purchase-orders/{purchaseOrder}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a draft to the principal: every line needs a price, and the order moves to "in progress" */
+        post: operations["purchaseOrder.issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/purchase-orders/{purchaseOrder}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that the principal confirmed an issued purchase order */
+        post: operations["purchaseOrder.acknowledge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/purchase-orders/{purchaseOrder}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a draft or issued purchase order (one the principal has acknowledged stays) */
+        post: operations["purchaseOrder.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/purchase-orders/{purchaseOrder}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The data of the printable document: company, the principal, our order reference, lines and total */
+        get: operations["purchaseOrder.document"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2545,6 +2982,28 @@ export interface components {
             updated_at: string | null;
         };
         /**
+         * LcAmendmentRequest
+         * @description Record an amendment: what changed, and any new amount or dates, which are applied to the letter of credit.
+         */
+        LcAmendmentRequest: {
+            /** Format: date */
+            amended_on?: string;
+            description: string;
+            new_amount?: number | null;
+            /** Format: date */
+            new_expiry_date?: string | null;
+            /** Format: date */
+            new_latest_shipment_date?: string | null;
+        };
+        /**
+         * LcStatusRequest
+         * @description Move a letter of credit on: accepted by its bank, an amendment asked for, or closed. Expiry is set by the daily command, not by hand.
+         */
+        LcStatusRequest: {
+            /** @enum {string} */
+            status: "accepted" | "amendment_requested" | "closed";
+        };
+        /**
          * LeadConvertRequest
          * @description Turn a lead's prospect into a buyer. Needs both leads.convert and buyers.create.
          */
@@ -2648,6 +3107,69 @@ export interface components {
             stage: "new" | "contacted" | "qualified" | "quoted" | "won" | "lost";
             lost_reason?: string | null;
         };
+        /**
+         * LetterOfCreditRequest
+         * @description Record (POST, against an order) and correct (PATCH) a letter of credit. After its bank accepts it, changes are recorded as amendments instead.
+         */
+        LetterOfCreditRequest: {
+            lc_number: string;
+            issuing_bank: string;
+            advising_bank?: string | null;
+            amount: number;
+            currency_id: number;
+            /** Format: date */
+            issue_date: string;
+            /** Format: date */
+            expiry_date: string;
+            /** Format: date */
+            latest_shipment_date?: string | null;
+            tolerance_percent?: number;
+            partial_shipment_allowed?: boolean;
+            transshipment_allowed?: boolean;
+            notes?: string | null;
+        };
+        /** LetterOfCreditResource */
+        LetterOfCreditResource: {
+            id: number;
+            lc_number: string;
+            status: string;
+            editable: boolean;
+            order_id: number;
+            order?: {
+                id: number;
+                code: string;
+                buyer: string;
+            };
+            issuing_bank: string;
+            advising_bank: string | null;
+            amount: string;
+            currency_id: number;
+            currency?: {
+                code: string;
+                decimals: number;
+            };
+            issue_date: string;
+            expiry_date: string;
+            latest_shipment_date: string | null;
+            days_to_expiry: number | null;
+            tolerance_percent: string;
+            partial_shipment_allowed: boolean;
+            transshipment_allowed: boolean;
+            notes: string | null;
+            amendments?: {
+                id: number;
+                amendment_no: number;
+                amended_on: string;
+                description: string;
+                new_amount: string | null;
+                new_expiry_date: string | null;
+                new_latest_shipment_date: string | null;
+            }[];
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** MasterRecordResource */
         MasterRecordResource: {
             [key: string]: unknown;
@@ -2687,6 +3209,150 @@ export interface components {
             next_preview: string;
             /** Format: date-time */
             updated_at: string | null;
+        };
+        /** OrderLineResource */
+        OrderLineResource: {
+            id: number;
+            sort: number;
+            item_id: number | null;
+            item?: {
+                id: number;
+                code: string;
+            } | null;
+            description: string;
+            qty: string;
+            qty_shipped: string;
+            unit_id: number | null;
+            unit?: {
+                id: number;
+                code: string;
+            } | null;
+            unit_price: string;
+            discount_percent: string;
+            line_total: string;
+            lead_time_days: number | null;
+            cost_price: string | null;
+            cost_currency_id: number | null;
+        };
+        /**
+         * OrderRequest
+         * @description Create (POST) and update (PATCH) of an order with its lines. When `lines` is sent it replaces the lines: a line with an `id` of this order
+         *     is updated, one without is added, one left out is removed. A draft or confirmed order changes; later ones are fixed. Code, status and totals are not set here.
+         */
+        OrderRequest: {
+            buyer_id: number;
+            buyer_factory_id?: number | null;
+            principal_id?: number | null;
+            sales_person_id?: number | null;
+            /** Format: date */
+            order_date?: string;
+            buyer_po_ref?: string | null;
+            currency_id: number;
+            payment_term_id?: number | null;
+            shipping_term_id?: number | null;
+            port_id?: number | null;
+            delivery_note?: string | null;
+            terms?: string | null;
+            notes?: string | null;
+            discount_amount?: number;
+            tax_percent?: number;
+            lines?: {
+                id?: number | null;
+                item_id?: number | null;
+                description: string;
+                qty: number;
+                unit_id?: number | null;
+                unit_price: number;
+                discount_percent?: number | null;
+                lead_time_days?: number | null;
+                cost_price?: number | null;
+                cost_currency_id?: number | null;
+            }[];
+        };
+        /** OrderResource */
+        OrderResource: {
+            id: number;
+            code: string;
+            status: string;
+            editable: boolean;
+            quotation_id: number | null;
+            quotation?: {
+                id: number;
+                label: string;
+            } | null;
+            buyer_id: number;
+            buyer?: ({
+                id: string;
+            } & {
+                [key: string]: unknown;
+            }) | null;
+            buyer_factory_id: number | null;
+            principal_id: number | null;
+            principal?: ({
+                id: string;
+            } & {
+                [key: string]: unknown;
+            }) | null;
+            sales_person_id: number | null;
+            sales_person?: ({
+                id: string;
+            } & {
+                [key: string]: unknown;
+            }) | null;
+            order_date: string;
+            buyer_po_ref: string | null;
+            currency_id: number;
+            currency?: ({
+                id: string;
+            } & {
+                [key: string]: unknown;
+            }) | null;
+            payment_term_id: number | null;
+            payment_term?: ({
+                id: string;
+            } & {
+                [key: string]: unknown;
+            }) | null;
+            shipping_term_id: number | null;
+            port_id: number | null;
+            delivery_note: string | null;
+            terms: string | null;
+            notes: string | null;
+            discount_amount: string;
+            tax_percent: string;
+            subtotal: string;
+            tax_amount: string;
+            total: string;
+            /** Format: date-time */
+            confirmed_at: string | null;
+            lines_count?: number;
+            lines?: components["schemas"]["OrderLineResource"][];
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+            needs_lc: boolean;
+            lc_ready: boolean;
+            letters_of_credit: {
+                id: number;
+                lc_number: string;
+                status: string;
+                expiry_date: string;
+            }[];
+            proforma_invoices: {
+                id: number;
+                code: string;
+                status: string;
+                total: string;
+            }[];
+            purchase_orders: {
+                id: number;
+                code: string;
+                status: string;
+                total: string;
+                currency: string;
+                principal: string;
+            }[];
         };
         /**
          * PriceListLineRequest
@@ -2821,6 +3487,135 @@ export interface components {
                 phone: string | null;
                 email: string | null;
             } | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /**
+         * ProformaInvoiceRequest
+         * @description Update of a draft proforma invoice: its dates, payment term and terms. The lines and figures come from the order.
+         */
+        ProformaInvoiceRequest: {
+            /** Format: date */
+            pi_date?: string;
+            /** Format: date */
+            valid_until?: string;
+            payment_term_id?: number | null;
+            terms?: string | null;
+        };
+        /** ProformaInvoiceResource */
+        ProformaInvoiceResource: {
+            id: number;
+            code: string;
+            status: string;
+            editable: boolean;
+            order_id: number;
+            order?: {
+                id: number;
+                code: string;
+                buyer: string;
+            };
+            pi_date: string;
+            valid_until: string;
+            currency_id: number;
+            currency?: {
+                code: string;
+                decimals: number;
+            };
+            payment_term_id: number | null;
+            bank: unknown[] | null;
+            terms: string | null;
+            discount_amount: string;
+            tax_percent: string;
+            subtotal: string;
+            tax_amount: string;
+            total: string;
+            /** Format: date-time */
+            issued_at: string | null;
+            lines?: {
+                id: number;
+                sort: number;
+                item_id: number | null;
+                description: string;
+                qty: string;
+                unit_price: string;
+                discount_percent: string;
+                line_total: string;
+            }[];
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /**
+         * PurchaseOrderRequest
+         * @description Create (POST, from an order) and update (PATCH) of a purchase order. `lines` on update changes the quantity, price, text and delivery
+         *     time of existing lines by `id`; lines are not added or removed, they come from the order. Only a draft changes.
+         */
+        PurchaseOrderRequest: {
+            principal_id: number;
+            currency_id?: number | null;
+            /** Format: date */
+            po_date?: string;
+            payment_term_id?: number | null;
+            shipping_term_id?: number | null;
+            terms?: string | null;
+            notes?: string | null;
+            lines?: {
+                id: number;
+                description?: string;
+                qty?: number;
+                unit_price?: number;
+                lead_time_days?: number | null;
+            }[];
+        };
+        /** PurchaseOrderResource */
+        PurchaseOrderResource: {
+            id: number;
+            code: string;
+            status: string;
+            editable: boolean;
+            order_id: number;
+            order?: {
+                id: number;
+                code: string;
+                buyer: string;
+                total: string;
+                currency: string;
+            };
+            principal_id: number;
+            principal?: {
+                id: number;
+                code: string;
+                name: string;
+            };
+            po_date: string;
+            currency_id: number;
+            currency?: {
+                code: string;
+                decimals: number;
+            };
+            payment_term_id: number | null;
+            shipping_term_id: number | null;
+            terms: string | null;
+            notes: string | null;
+            total: string;
+            /** Format: date-time */
+            issued_at: string | null;
+            /** Format: date-time */
+            acknowledged_at: string | null;
+            lines?: {
+                id: number;
+                sort: number;
+                item_id: number | null;
+                description: string;
+                qty: string;
+                unit_id: number | null;
+                unit_price: string;
+                line_total: string;
+                lead_time_days: number | null;
+            }[];
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
@@ -3024,7 +3819,7 @@ export interface components {
             icon?: string | null;
             active?: boolean;
             /** @enum {string|null} */
-            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | "leads.view" | "leads.create" | "leads.update" | "leads.delete" | "leads.convert" | "activities.view" | "activities.create" | "activities.update" | "activities.delete" | "calendar.view" | "quotations.view" | "quotations.create" | "quotations.update" | "quotations.delete" | "quotations.send" | "quotations.view_cost" | "approval_rules.view" | "approval_rules.create" | "approval_rules.update" | "approval_rules.delete" | "approvals.view" | "approvals.request" | "approvals.decide" | "inspections.view" | "inspections.create" | "inspections.update" | "inspections.delete" | null;
+            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | "leads.view" | "leads.create" | "leads.update" | "leads.delete" | "leads.convert" | "activities.view" | "activities.create" | "activities.update" | "activities.delete" | "calendar.view" | "quotations.view" | "quotations.create" | "quotations.update" | "quotations.delete" | "quotations.send" | "quotations.view_cost" | "approval_rules.view" | "approval_rules.create" | "approval_rules.update" | "approval_rules.delete" | "approvals.view" | "approvals.request" | "approvals.decide" | "inspections.view" | "inspections.create" | "inspections.update" | "inspections.delete" | "orders.view" | "orders.create" | "orders.update" | "orders.delete" | "orders.confirm" | "orders.view_cost" | "proforma_invoices.view" | "proforma_invoices.create" | "proforma_invoices.update" | "purchase_orders.view" | "purchase_orders.create" | "purchase_orders.update" | "purchase_orders.issue" | "letters_of_credit.view" | "letters_of_credit.create" | "letters_of_credit.update" | null;
             path?: string | null;
         };
         /** StoreRoleRequest */
@@ -4395,6 +5190,34 @@ export interface operations {
                                 id: string;
                             };
                             with: string;
+                        } | {
+                            /** @constant */
+                            kind: "lc";
+                            date: string;
+                            at: null;
+                            title: string;
+                            /** @constant */
+                            type: "expiry";
+                            link: {
+                                /** @constant */
+                                type: "order";
+                                id: string;
+                            };
+                            with: string;
+                        } | {
+                            /** @constant */
+                            kind: "lc";
+                            date: string;
+                            at: null;
+                            title: string;
+                            /** @constant */
+                            type: "shipment";
+                            link: {
+                                /** @constant */
+                                type: "order";
+                                id: string;
+                            };
+                            with: string;
                         })[];
                     };
                 };
@@ -5686,6 +6509,239 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "letterOfCredit.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LetterOfCreditRequest"];
+            };
+        };
+        responses: {
+            /** @description `LetterOfCreditResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LetterOfCreditResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "letters-of-credit.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `LetterOfCreditResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LetterOfCreditResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "letters-of-credit.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The letter of credit ID */
+                letterOfCredit: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `LetterOfCreditResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LetterOfCreditResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "letters-of-credit.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The letter of credit ID */
+                letterOfCredit: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LetterOfCreditRequest"];
+            };
+        };
+        responses: {
+            /** @description `LetterOfCreditResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LetterOfCreditResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "letters-of-credit.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The letter of credit ID */
+                letterOfCredit: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "letterOfCredit.status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The letter of credit ID */
+                letterOfCredit: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LcStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description `LetterOfCreditResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LetterOfCreditResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "letterOfCredit.amend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The letter of credit ID */
+                letterOfCredit: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LcAmendmentRequest"];
+            };
+        };
+        responses: {
+            /** @description `LetterOfCreditResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LetterOfCreditResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "v1.locales": {
         parameters: {
             query?: never;
@@ -6491,6 +7547,278 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "order.export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "orders.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "orders.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderRequest"];
+            };
+        };
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "orders.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "orders.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderRequest"];
+            };
+        };
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                        meta: {
+                            proforma_invoices_cancelled: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "orders.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "order.confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "order.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `OrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "order.fromQuotation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The quotation ID */
+                quotation: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `OrderResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "v1.partyExpiry": {
         parameters: {
             query?: never;
@@ -7259,6 +8587,529 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["PrincipalResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "proformaInvoice.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ProformaInvoiceResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProformaInvoiceResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "proforma-invoices.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ProformaInvoiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProformaInvoiceResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "proforma-invoices.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The proforma invoice ID */
+                proformaInvoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ProformaInvoiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProformaInvoiceResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "proforma-invoices.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The proforma invoice ID */
+                proformaInvoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ProformaInvoiceRequest"];
+            };
+        };
+        responses: {
+            /** @description `ProformaInvoiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProformaInvoiceResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "proforma-invoices.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The proforma invoice ID */
+                proformaInvoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "proformaInvoice.issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The proforma invoice ID */
+                proformaInvoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ProformaInvoiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProformaInvoiceResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "proformaInvoice.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The proforma invoice ID */
+                proformaInvoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ProformaInvoiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProformaInvoiceResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "proformaInvoice.document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The proforma invoice ID */
+                proformaInvoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "purchaseOrder.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description `PurchaseOrderResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PurchaseOrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "purchase-orders.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `PurchaseOrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PurchaseOrderResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "purchase-orders.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The purchase order ID */
+                purchaseOrder: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PurchaseOrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PurchaseOrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "purchase-orders.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The purchase order ID */
+                purchaseOrder: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description `PurchaseOrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PurchaseOrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "purchase-orders.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The purchase order ID */
+                purchaseOrder: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "purchaseOrder.issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The purchase order ID */
+                purchaseOrder: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PurchaseOrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PurchaseOrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "purchaseOrder.acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The purchase order ID */
+                purchaseOrder: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PurchaseOrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PurchaseOrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "purchaseOrder.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The purchase order ID */
+                purchaseOrder: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PurchaseOrderResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PurchaseOrderResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "purchaseOrder.document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The purchase order ID */
+                purchaseOrder: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
                     };
                 };
             };

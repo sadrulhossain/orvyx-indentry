@@ -232,3 +232,25 @@ describe('inspections and approval rules screens', () => {
     expect(trigger?.options?.map((o) => o.value)).toEqual(['discount_percent_over', 'margin_percent_under', 'total_over'])
   })
 })
+
+describe('orders and their document lists', () => {
+  it('opens the order page instead of a dialog, and only a draft can be deleted', () => {
+    const m = byKey('orders')
+
+    expect(m).toMatchObject({ path: '/orders', endpoint: '/v1/orders' })
+    expect(m.openPath!('new')).toBe('/orders/new')
+    expect(m.openPath!(4)).toBe('/orders/4')
+    expect(m.rowCanDelete!({ id: 1, status: 'draft' })).toBe(true)
+    expect(m.rowCanDelete!({ id: 1, status: 'confirmed' })).toBe(false)
+  })
+
+  it('keeps the proforma invoice, purchase order and letter of credit lists read-only (they are made from an order)', () => {
+    for (const key of ['proforma_invoices', 'purchase_orders', 'letters_of_credit']) {
+      const m = byKey(key)
+
+      expect(m.canCreate).toBe(false)
+      expect(m.canDelete).toBe(false)
+      expect(m.rowCanEdit!({ id: 1 })).toBe(false)
+    }
+  })
+})
