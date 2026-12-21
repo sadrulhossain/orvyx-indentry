@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState, type ReactNode } from 'react'
 import { ApiError } from '@indentry/api-client'
+import { useNavigate } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth/store'
 import { blank, fieldErrors, payload } from '../lib/crud'
@@ -91,6 +92,8 @@ export interface CrudConfig {
   attachments?: string
   /** Extra sections in the edit form of a saved row (contacts, history...). `can` answers permission checks. */
   panels?: (row: Row, can: (permission: string) => boolean) => ReactNode
+  /** New and Edit open this page instead of the dialog (a record too big for a form: quotations). */
+  openPath?: (id: number | 'new') => string
   /** QR labels for the rows on screen. */
   labels?: (row: Row) => Label
 }
@@ -104,6 +107,7 @@ function formSize(fields: CrudField[]): 'md' | 'lg' | 'xl' {
 
 export function CrudPage({ config }: { config: CrudConfig }) {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const can = useAuth((s) => s.can)
   const [page, setPage] = useState(1)
   const [query, setQuery] = useState<Record<string, string>>({})
@@ -182,7 +186,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
         <IconButton key={a.label} variant="row" icon={a.icon} label={a.label} onClick={() => runAction(a, row)} />
       ))}
       {canUpdate && (config.rowCanEdit?.(row) ?? true) && (
-        <IconButton variant="row" icon="pencil" label="Edit" onClick={() => setEditing(row)} />
+        <IconButton variant="row" icon="pencil" label="Edit" onClick={() => (config.openPath ? navigate(config.openPath(row.id)) : setEditing(row))} />
       )}
       {canDelete && (config.rowCanDelete?.(row) ?? true) && (
         <IconButton variant="row-danger" icon="trash" label="Delete" onClick={() => setDeleting(row)} />
@@ -195,7 +199,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">{config.title}</h1>
         {canCreate && (
-          <IconButton showText variant="primary" icon="plus" label={`New ${config.noun.toLowerCase()}`} onClick={() => setEditing('new')} />
+          <IconButton showText variant="primary" icon="plus" label={`New ${config.noun.toLowerCase()}`} onClick={() => (config.openPath ? navigate(config.openPath('new')) : setEditing('new'))} />
         )}
       </header>
 

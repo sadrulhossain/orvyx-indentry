@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../api'
+import { Link, useNavigate } from 'react-router'
 import { fieldErrors } from '../lib/crud'
 import type { Row } from './CrudPage'
 import type { FieldOption } from './FormField'
@@ -34,6 +35,7 @@ export async function changeStage(leadId: number, stage: string, lostReason?: st
 
 /** The stage of a lead, and "Convert to buyer" while it has none. */
 export function LeadStagePanel({ row, can }: { row: Row; can: (permission: string) => boolean }) {
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [stage, setStage] = useState(String(row.stage))
   const [reason, setReason] = useState(String(row.lost_reason ?? ''))
@@ -47,6 +49,11 @@ export function LeadStagePanel({ row, can }: { row: Row; can: (permission: strin
       refresh()
     },
     onError: (e) => toast.error(message(e, 'Could not change the stage')),
+  })
+  const quote = useMutation({
+    mutationFn: () => api.request('POST', `/v1/leads/${row.id}/quotation`) as Promise<{ data: { id: number } }>,
+    onSuccess: (r) => navigate(`/quotations/${r.data.id}`),
+    onError: (e) => toast.error(message(e, 'Could not start a quotation')),
   })
   const convert = useMutation({
     mutationFn: () => api.request('POST', `/v1/leads/${row.id}/convert`) as Promise<{ data: { buyer: { code: string; name: string } } }>,
@@ -88,6 +95,9 @@ export function LeadStagePanel({ row, can }: { row: Row; can: (permission: strin
             onClick={() => window.confirm('Create a buyer from this lead\'s company and contact?') && convert.mutate()}
           />
         )
+      )}
+      {can('quotations.create') && !!buyer && (
+        <IconButton showText type="button" variant="secondary" icon="file-text" label="Create quotation" disabled={quote.isPending} onClick={() => quote.mutate()} />
       )}
     </fieldset>
   )
@@ -237,6 +247,39 @@ export function ActivitiesPanel({ owner, id, can }: { owner: 'lead' | 'buyer'; i
           </div>
         </div>
       )}
+    </fieldset>
+  )
+}
+
+interface QuoteRow {
+  id: number
+  label: string
+  status: string
+  valid_until: string
+  total: string
+  currency: { code: string } | null
+}
+
+/** The quotations of a buyer, newest first; each opens the editor. */
+export function BuyerQuotationsPanel({ id }: { id: number }) {
+  const list = useQuery({ queryKey: ['buyer-quotations', id], queryFn: async () => ((await api.request('GET', `/v1/quotations?buyer_id=${id}&per_page=20&sort=-created_at`)) as { data: QuoteRow[] }).data })
+
+  return (
+    <fieldset className="space-y-2">
+      <legend className="font-semibold">Quotations</legend>
+      {list.data?.length === 0 && <p className="text-sm text-ink-muted">No quotations yet.</p>}
+      <ul>
+        {list.data?.map((q) => (
+          <li key={q.id}>
+            <Link to={`/quotations/${q.id}`} className="underline">
+              {q.label}
+            </Link>{' '}
+            <span className="text-sm text-ink-muted">
+              {q.status} · {q.currency?.code} {Number(q.total).toLocaleString(undefined, { minimumFractionDigits: 2 })} · valid until {q.valid_until}
+            </span>
+          </li>
+        ))}
+      </ul>
     </fieldset>
   )
 }

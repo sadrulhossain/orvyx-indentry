@@ -199,3 +199,15 @@ describe('crm screens', () => {
     expect(done!.show!({ id: 1, state: 'done' })).toBe(false)
   })
 })
+
+describe('quotations screen', () => {
+  it('opens a page instead of the dialog, and only a draft can be deleted', () => {
+    const m = byKey('quotations')
+
+    expect(m).toMatchObject({ path: '/quotations', endpoint: '/v1/quotations' })
+    expect(m.openPath!('new')).toBe('/quotations/new')
+    expect(m.openPath!(7)).toBe('/quotations/7')
+    expect(m.rowCanDelete!({ id: 1, status: 'draft' })).toBe(true)
+    expect(m.rowCanDelete!({ id: 1, status: 'sent' })).toBe(false)
+  })
+})
