@@ -7,6 +7,7 @@ import { masterDataHome } from './masterData'
 import { modules } from './modules'
 import { AuditLogPage } from './pages/AuditLog'
 import { CalendarPage } from './pages/Calendar'
+import { ApprovalsPage } from './pages/Approvals'
 import { QuotationEditorPage } from './pages/QuotationEditor'
 import { PipelinePage } from './pages/Pipeline'
 import { MasterDataPage } from './pages/MasterData'
@@ -62,6 +63,14 @@ export const router = createBrowserRouter([
       // The menu entries land on the first list of the module.
       { path: 'master-data', element: <Navigate to={masterDataHome.master_data} replace /> },
       { path: 'currencies', element: <Navigate to={masterDataHome.currencies} replace /> },
+      {
+        path: 'approvals',
+        element: (
+          <RequirePermission permission="approvals.view">
+            <ApprovalsPage />
+          </RequirePermission>
+        ),
+      },
       {
         path: 'quotations/:id',
         element: (

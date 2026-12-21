@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Buyer;
+use App\Models\Inspection;
 use App\Models\Item;
 use App\Models\Lead;
 use App\Models\Principal;
@@ -26,6 +27,7 @@ return [
         'principal' => Principal::class,
         'item' => Item::class,
         'lead' => Lead::class,
+        'inspection' => Inspection::class,
     ],
 
     /*
@@ -37,6 +39,7 @@ return [
         'principal' => ['bb_permission' => 'Bangladesh Bank permission copy', 'certificate' => 'Certificate', 'agreement' => 'Agreement', 'other' => 'Other'],
         'item' => ['datasheet' => 'Datasheet', 'image' => 'Image', 'catalogue' => 'Catalogue', 'other' => 'Other'],
         'lead' => ['enquiry' => 'Enquiry', 'specification' => 'Specification', 'other' => 'Other'],
+        'inspection' => ['report' => 'Inspection report', 'photo' => 'Photo', 'certificate' => 'Certificate', 'other' => 'Other'],
     ],
 
     'kind_extensions' => ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'docx', 'xlsx'],

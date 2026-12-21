@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\Attachment;
 use App\Models\Buyer;
+use App\Models\Inspection;
 use App\Models\Lead;
 use App\Models\Principal;
+use App\Support\Licence;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -76,6 +78,15 @@ class CalendarController extends Controller
 
                 $events[] = ['kind' => 'expiry', 'date' => $file->expires_on->toDateString(), 'at' => null, 'title' => "{$file->name} expires: {$owner->name}", 'type' => null, 'state' => null,
                     'link' => ['type' => $owners[$file->attachable_type], 'id' => $file->attachable_id], 'with' => $owner->code];
+            }
+        }
+
+        if (Licence::enabled('approvals') && Gate::allows('viewAny', Inspection::class)) {
+            $rows = Inspection::query()->with(['buyer', 'quotation'])->where('status', 'planned')->whereDate('scheduled_on', '>=', $from)->whereDate('scheduled_on', '<=', $to)->get();
+
+            foreach ($rows as $i) {
+                $events[] = ['kind' => 'inspection', 'date' => $i->scheduled_on->toDateString(), 'at' => null, 'title' => "Inspection {$i->code}: ".(config("approvals.inspection_types.{$i->type}") ?? $i->type),
+                    'type' => $i->type, 'link' => ['type' => 'inspection', 'id' => $i->id], 'with' => $i->buyer->name];
             }
         }
 

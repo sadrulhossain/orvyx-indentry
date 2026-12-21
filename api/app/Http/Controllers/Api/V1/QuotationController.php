@@ -12,10 +12,12 @@ use App\Models\Currency;
 use App\Models\Item;
 use App\Models\Lead;
 use App\Models\Quotation;
+use App\Services\ApprovalService;
 use App\Services\NumberSeriesService;
 use App\Services\QuotationCalculator;
 use App\Services\QuotationPricing;
 use App\Support\Csv;
+use App\Support\Licence;
 use App\Support\ListQuery;
 use App\Support\Settings;
 use Illuminate\Database\Eloquent\Builder;
@@ -106,6 +108,12 @@ class QuotationController extends Controller
 
         if ($quotation->valid_until->lt(today())) {
             throw ValidationException::withMessages(['valid_until' => 'The validity date has passed. Set a later date first.']);
+        }
+
+        if (Licence::enabled('approvals') && ! ApprovalService::clearToSend($quotation)) {
+            $why = implode(', ', ApprovalService::reasons($quotation));
+
+            throw ValidationException::withMessages(['approval' => "This quotation needs approval before it is sent ({$why}). Ask for approval first."]);
         }
 
         DB::transaction(function () use ($quotation): void {

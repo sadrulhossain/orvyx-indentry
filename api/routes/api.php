@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\V1\ActivityController;
+use App\Http\Controllers\Api\V1\ApprovalController;
+use App\Http\Controllers\Api\V1\ApprovalRuleController;
 use App\Http\Controllers\Api\V1\AttachmentController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\BuyerAssignmentController;
@@ -10,6 +12,7 @@ use App\Http\Controllers\Api\V1\CalendarController;
 use App\Http\Controllers\Api\V1\ContactPersonController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\InspectionController;
 use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\ItemTemplateAttributeController;
 use App\Http\Controllers\Api\V1\ItemTemplateController;
@@ -195,6 +198,18 @@ Route::prefix('v1')->group(function (): void {
             Route::post('quotations/{quotation}/decision', [QuotationController::class, 'decide']);
             Route::post('quotations/{quotation}/cancel', [QuotationController::class, 'cancel']);
             Route::post('leads/{lead}/quotation', [QuotationController::class, 'fromLead']);
+        });
+
+        // Approvals and inspections (licence module "approvals")
+        Route::middleware('licence:approvals')->group(function (): void {
+            Route::apiResource('approval-rules', ApprovalRuleController::class)->parameters(['approval-rules' => 'approval_rule']);
+            Route::get('approvals', [ApprovalController::class, 'index']);
+            Route::post('quotations/{quotation}/approval', [ApprovalController::class, 'request']);
+            Route::post('approvals/{approval}/decision', [ApprovalController::class, 'decide']);
+            Route::post('approvals/{approval}/withdraw', [ApprovalController::class, 'withdraw']);
+            Route::apiResource('inspections', InspectionController::class);
+            Route::post('inspections/{inspection}/complete', [InspectionController::class, 'complete']);
+            Route::post('inspections/{inspection}/cancel', [InspectionController::class, 'cancel']);
         });
 
         // <make:module routes> new modules register their routes above this line

@@ -34,4 +34,18 @@ return [
         'email' => false,
     ],
 
+    'approval.requested' => [
+        'subject' => 'Approval needed: {code}',
+        'body' => 'Hello {name}, {requester} asks you to approve quotation {code} ({reasons}).',
+        'in_app' => true,
+        'email' => false,
+    ],
+
+    'approval.decided' => [
+        'subject' => 'Quotation {code} was {outcome}',
+        'body' => 'Hello {name}, your request for quotation {code} was {outcome} by {decider}. {note}',
+        'in_app' => true,
+        'email' => false,
+    ],
+
 ];
