@@ -6,12 +6,22 @@ use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['path', 'name', 'mime', 'size', 'user_id'])]
+/**
+ * @property Carbon|null $expires_on
+ */
+#[Fillable(['path', 'name', 'type', 'expires_on', 'mime', 'size', 'user_id'])]
 class Attachment extends Model
 {
     use Auditable;
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['expires_on' => 'date'];
+    }
 
     protected static function booted(): void
     {

@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Buyer;
+use App\Models\Principal;
 use App\Models\User;
 
 /*
@@ -18,7 +20,20 @@ return [
 
     'types' => [
         'user' => User::class,
+        'buyer' => Buyer::class,
+        'principal' => Principal::class,
     ],
+
+    /*
+    | Record types whose files carry a kind (and an optional expiry date): type => [kind => label].
+    | Only these extensions are accepted for them; the size limit is uploads.max_mb.
+    */
+    'kinds' => [
+        'buyer' => ['trade_licence' => 'Trade licence', 'certificate' => 'Certificate', 'agreement' => 'Agreement', 'other' => 'Other'],
+        'principal' => ['bb_permission' => 'Bangladesh Bank permission copy', 'certificate' => 'Certificate', 'agreement' => 'Agreement', 'other' => 'Other'],
+    ],
+
+    'kind_extensions' => ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'docx', 'xlsx'],
 
     'extensions' => ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'csv', 'txt', 'docx', 'xlsx'],
 

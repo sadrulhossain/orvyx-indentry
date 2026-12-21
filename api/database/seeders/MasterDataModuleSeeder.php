@@ -29,6 +29,7 @@ class MasterDataModuleSeeder extends ModuleSeeder
                 ['LC-SIGHT', 'Letter of credit at sight', 0], ['LC-90', 'Letter of credit, 90 days usance', 90],
             ], ['code', 'name', 'days']);
             $this->rows('shipping_terms', [['EXW', 'Ex works'], ['FOB', 'Free on board'], ['CFR', 'Cost and freight'], ['CIF', 'Cost, insurance and freight'], ['CIP', 'Carriage and insurance paid to'], ['DAP', 'Delivered at place']]);
+            $this->rows('buyer_categories', [['SPINNING', 'Spinning mill'], ['WEAVING', 'Weaving factory'], ['KNITTING', 'Knitting factory'], ['DYEING', 'Dyeing and finishing'], ['TRADER', 'Trader or distributor']]);
             $this->rows('packing_types', [['DRUM', 'Steel drum'], ['CARTON', 'Carton'], ['PALLET', 'Pallet'], ['BAG', 'Bag'], ['IBC', 'Intermediate bulk container'], ['WOOD', 'Wooden case']]);
             $this->rows('hazard_classes', [
                 ['3', 'Flammable liquids'], ['5.1', 'Oxidizing substances'], ['6.1', 'Toxic substances'], ['8', 'Corrosive substances'], ['9', 'Miscellaneous dangerous goods'], ['NONE', 'Not dangerous'],

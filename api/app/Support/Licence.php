@@ -13,7 +13,13 @@ final class Licence
     /** The module a permission such as "quotations.view" belongs to. */
     public static function enabledForPermission(?string $permission): bool
     {
-        return $permission === null || self::enabled(explode('.', $permission, 2)[0]);
+        if ($permission === null) {
+            return true;
+        }
+
+        $module = explode('.', $permission, 2)[0];
+
+        return self::enabled(config("licence.permission_modules.{$module}", $module));
     }
 
     /** @return list<string> */

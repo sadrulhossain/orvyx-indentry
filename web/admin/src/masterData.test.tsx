@@ -4,9 +4,9 @@ import { modules } from './modules'
 
 describe('master data screens', () => {
   it('has the thirteen lists of the plan, each with a unique path and slug', () => {
-    expect(masterData).toHaveLength(13)
-    expect(new Set(masterData.map((c) => c.path)).size).toBe(13)
-    expect(new Set(masterData.map((c) => c.slug)).size).toBe(13)
+    expect(masterData).toHaveLength(14)
+    expect(new Set(masterData.map((c) => c.path)).size).toBe(14)
+    expect(new Set(masterData.map((c) => c.slug)).size).toBe(14)
     expect(masterData.map((c) => c.slug)).toEqual(
       expect.arrayContaining(['item_categories', 'packing_types', 'hazard_classes', 'warranty_periods', 'units', 'currencies', 'exchange_rates', 'countries', 'ports', 'payment_terms', 'shipping_terms', 'banks', 'hs_codes']),
     )
@@ -44,7 +44,7 @@ describe('master data screens', () => {
   })
 
   it('is part of the routed modules and each menu entry lands on a real list', () => {
-    expect(modules.filter((m) => m.slug)).toHaveLength(13)
+    expect(modules.filter((m) => m.slug)).toHaveLength(14)
     for (const home of Object.values(masterDataHome)) expect(masterData.map((c) => c.path)).toContain(home)
   })
 

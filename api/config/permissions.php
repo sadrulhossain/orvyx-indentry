@@ -62,6 +62,25 @@ return [
             'update' => 'Edit currencies and exchange rates',
             'delete' => 'Delete currencies and exchange rates',
         ],
+        'buyers' => [
+            'view' => 'View buyers, their factories, contacts and files',
+            'create' => 'Create buyers',
+            'update' => 'Edit buyers, factories, contacts and files',
+            'delete' => 'Delete buyers',
+            'assign' => 'Assign buyers to sales persons and transfer them',
+        ],
+        'principals' => [
+            'view' => 'View principals, their contacts, certificates and permissions',
+            'create' => 'Create principals',
+            'update' => 'Edit principals, contacts, certificates, permissions and PI images',
+            'delete' => 'Delete principals',
+        ],
+        'sales_persons' => [
+            'view' => 'View sales persons',
+            'create' => 'Create sales persons',
+            'update' => 'Edit sales persons',
+            'delete' => 'Delete sales persons',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -73,16 +92,22 @@ return [
         'admin' => [
             'dashboard.view', 'settings.view', 'settings.update', 'number_series.view', 'number_series.update',
             'users.view', 'users.create', 'users.update', 'roles.view', 'audit.view', 'notification_templates.view',
+            'buyers.view', 'buyers.create', 'buyers.update', 'buyers.delete', 'buyers.assign',
+            'principals.view', 'principals.create', 'principals.update', 'principals.delete',
+            'sales_persons.view', 'sales_persons.create', 'sales_persons.update', 'sales_persons.delete',
             'master_data.view', 'master_data.create', 'master_data.update', 'master_data.delete',
             'currencies.view', 'currencies.create', 'currencies.update', 'currencies.delete',
         ],
         'manager' => [
             'dashboard.view', 'settings.view', 'number_series.view', 'users.view', 'audit.view',
             'master_data.view', 'master_data.create', 'master_data.update', 'currencies.view', 'currencies.create', 'currencies.update',
+            'buyers.view', 'buyers.create', 'buyers.update', 'buyers.assign',
+            'principals.view', 'principals.create', 'principals.update',
+            'sales_persons.view', 'sales_persons.create', 'sales_persons.update',
         ],
-        'sales' => ['dashboard.view', 'master_data.view', 'currencies.view'],
-        'accounts' => ['dashboard.view', 'number_series.view', 'master_data.view', 'currencies.view', 'currencies.create', 'currencies.update'],
-        'viewer' => ['dashboard.view', 'master_data.view', 'currencies.view'],
+        'sales' => ['dashboard.view', 'master_data.view', 'currencies.view', 'buyers.view', 'buyers.create', 'buyers.update', 'principals.view', 'sales_persons.view'],
+        'accounts' => ['dashboard.view', 'number_series.view', 'master_data.view', 'currencies.view', 'currencies.create', 'currencies.update', 'buyers.view', 'principals.view', 'sales_persons.view'],
+        'viewer' => ['dashboard.view', 'master_data.view', 'currencies.view', 'buyers.view', 'principals.view', 'sales_persons.view'],
     ],
 
     /* Seeded roles that cannot be renamed or deleted (the superadmin role is always protected). */

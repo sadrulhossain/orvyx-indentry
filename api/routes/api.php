@@ -2,6 +2,10 @@
 
 use App\Http\Controllers\Api\V1\AttachmentController;
 use App\Http\Controllers\Api\V1\AuditLogController;
+use App\Http\Controllers\Api\V1\BuyerAssignmentController;
+use App\Http\Controllers\Api\V1\BuyerController;
+use App\Http\Controllers\Api\V1\BuyerFactoryController;
+use App\Http\Controllers\Api\V1\ContactPersonController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\LocalesController;
@@ -15,9 +19,13 @@ use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\MeSessionController;
 use App\Http\Controllers\Api\V1\NotificationTemplateController;
 use App\Http\Controllers\Api\V1\NumberSeriesController;
+use App\Http\Controllers\Api\V1\PartyExpiryController;
 use App\Http\Controllers\Api\V1\PermissionController;
+use App\Http\Controllers\Api\V1\PrincipalController;
+use App\Http\Controllers\Api\V1\PrincipalImageController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\SalesPersonController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
 use App\Http\Controllers\Api\V1\UnitConversionController;
@@ -93,6 +101,35 @@ Route::prefix('v1')->group(function (): void {
             Route::get('{record}', [MasterDataController::class, 'show']);
             Route::patch('{record}', [MasterDataController::class, 'update']);
             Route::delete('{record}', [MasterDataController::class, 'destroy']);
+        });
+
+        // Parties: buyers, principals, sales persons (licence module "parties")
+        Route::middleware('licence:parties')->group(function (): void {
+            Route::get('buyers/export', [BuyerController::class, 'export']);
+            Route::apiResource('buyers', BuyerController::class);
+            Route::get('buyers/{buyer}/factories', [BuyerFactoryController::class, 'index']);
+            Route::post('buyers/{buyer}/factories', [BuyerFactoryController::class, 'store']);
+            Route::patch('factories/{factory}', [BuyerFactoryController::class, 'update']);
+            Route::delete('factories/{factory}', [BuyerFactoryController::class, 'destroy']);
+            Route::get('buyers/{buyer}/assignments', [BuyerAssignmentController::class, 'index']);
+            Route::post('buyers/{buyer}/assignments', [BuyerAssignmentController::class, 'store']);
+            Route::post('buyers/{buyer}/transfer', [BuyerAssignmentController::class, 'transfer']);
+
+            Route::get('principals/export', [PrincipalController::class, 'export']);
+            Route::apiResource('principals', PrincipalController::class);
+            Route::get('principals/{principal}/{image}', [PrincipalImageController::class, 'show'])->whereIn('image', ['pi-header', 'pi-signature']);
+            Route::post('principals/{principal}/{image}', [PrincipalImageController::class, 'store'])->whereIn('image', ['pi-header', 'pi-signature']);
+            Route::delete('principals/{principal}/{image}', [PrincipalImageController::class, 'destroy'])->whereIn('image', ['pi-header', 'pi-signature']);
+            Route::get('party-expiries', PartyExpiryController::class);
+
+            Route::get('{party}/{id}/contacts', [ContactPersonController::class, 'index'])->whereIn('party', ['buyers', 'principals'])->whereNumber('id');
+            Route::post('{party}/{id}/contacts', [ContactPersonController::class, 'store'])->whereIn('party', ['buyers', 'principals'])->whereNumber('id');
+            Route::patch('contacts/{contact}', [ContactPersonController::class, 'update']);
+            Route::delete('contacts/{contact}', [ContactPersonController::class, 'destroy']);
+
+            Route::get('sales-persons/export', [SalesPersonController::class, 'export']);
+            Route::get('sales-persons/{salesPerson}/buyers', [SalesPersonController::class, 'buyers']);
+            Route::apiResource('sales-persons', SalesPersonController::class)->parameters(['sales-persons' => 'salesPerson']);
         });
 
         // <make:module routes> new modules register their routes above this line

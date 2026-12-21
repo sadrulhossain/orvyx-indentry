@@ -33,7 +33,7 @@ export function uploadFile(
   path: string,
   file: File,
   onProgress: (fraction: number) => void,
-  { field = 'image', deps = defaults, retried = false }: { field?: string; deps?: UploadDeps; retried?: boolean } = {},
+  { field = 'image', deps = defaults, retried = false, extra }: { field?: string; deps?: UploadDeps; retried?: boolean; extra?: Record<string, string> } = {},
 ): Promise<unknown> {
   return new Promise((resolve, reject) => {
     void deps.token().then((token) => {
@@ -50,7 +50,7 @@ export function uploadFile(
         if (xhr.status === 401 && !retried) {
           void deps.refresh().then((renewed) => {
             if (!renewed) return reject(new ApiError(401, 'unauthenticated', 'Unauthenticated'))
-            uploadFile(path, file, onProgress, { field, deps, retried: true }).then(resolve, reject)
+            uploadFile(path, file, onProgress, { field, deps, retried: true, extra }).then(resolve, reject)
           })
           return
         }
@@ -73,6 +73,7 @@ export function uploadFile(
 
       const form = new FormData()
       form.append(field, file)
+      for (const [k, v] of Object.entries(extra ?? {})) form.append(k, v)
       xhr.send(form)
     }, reject)
   })

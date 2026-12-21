@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Bank;
+use App\Models\BuyerCategory;
 use App\Models\Country;
 use App\Models\Currency;
 use App\Models\ExchangeRate;
@@ -50,6 +51,11 @@ return [
             ],
             'used_by' => [['item_categories', 'parent_id']],
         ],
+        'buyer_categories' => [
+            'label' => 'Buyer categories', 'module' => 'master_data', 'model' => BuyerCategory::class, 'search' => ['code', 'name'],
+            'columns' => ['code' => $code(30), 'name' => $name(), 'active' => $active],
+            'used_by' => [['buyers', 'buyer_category_id']],
+        ],
         'packing_types' => [
             'label' => 'Packing types', 'module' => 'master_data', 'model' => PackingType::class, 'search' => ['code', 'name'],
             'columns' => ['code' => $code(30), 'name' => $name(), 'active' => $active],
@@ -97,7 +103,7 @@ return [
                 'code' => ['type' => 'string', 'required' => true, 'unique' => true, 'rules' => ['string', 'size:2', 'regex:/^[A-Z]{2}$/']],
                 'name' => $name(100), 'active' => $active,
             ],
-            'used_by' => [['ports', 'country_id'], ['banks', 'country_id']],
+            'used_by' => [['ports', 'country_id'], ['banks', 'country_id'], ['buyers', 'country_id'], ['principals', 'country_id']],
         ],
         'ports' => [
             'label' => 'Ports', 'module' => 'master_data', 'model' => Port::class, 'search' => ['code', 'name'],

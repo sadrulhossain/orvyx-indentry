@@ -89,6 +89,8 @@ export interface CrudConfig {
   csv?: { export?: boolean; import?: string[] }
   /** Key in the API's config/attachments.php: the edit form lists and uploads the record's files. */
   attachments?: string
+  /** Extra sections in the edit form of a saved row (contacts, history...). `can` answers permission checks. */
+  panels?: (row: Row, can: (permission: string) => boolean) => ReactNode
   /** QR labels for the rows on screen. */
   labels?: (row: Row) => Label
 }
@@ -294,6 +296,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
 
 function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: Row | null; onDone: () => void; onCancel: () => void }) {
   const queryClient = useQueryClient()
+  const can = useAuth((s) => s.can)
   const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...blank(config.fields), ...(row ?? {}) }))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const set = (name: string, value: unknown) => setValues((v) => ({ ...v, [name]: value }))
@@ -346,6 +349,7 @@ function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: 
         ) : (
           <p className="text-sm text-ink-muted">Save first, then add an image.</p>
         ))}
+      {row && config.panels?.(row, can)}
       {config.attachments && row && <AttachmentPanel type={config.attachments} id={row.id} canEdit />}
       <div className="flex justify-end gap-2 pt-2">
         <IconButton showText variant="secondary" icon="x" label="Cancel" onClick={onCancel} />
