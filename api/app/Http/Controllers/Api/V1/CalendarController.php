@@ -8,6 +8,7 @@ use App\Models\Attachment;
 use App\Models\Buyer;
 use App\Models\Inspection;
 use App\Models\Lead;
+use App\Models\LetterOfCredit;
 use App\Models\Principal;
 use App\Support\Licence;
 use Carbon\Carbon;
@@ -87,6 +88,20 @@ class CalendarController extends Controller
             foreach ($rows as $i) {
                 $events[] = ['kind' => 'inspection', 'date' => $i->scheduled_on->toDateString(), 'at' => null, 'title' => "Inspection {$i->code}: ".(config("approvals.inspection_types.{$i->type}") ?? $i->type),
                     'type' => $i->type, 'link' => ['type' => 'inspection', 'id' => $i->id], 'with' => $i->buyer->name];
+            }
+        }
+
+        if (Licence::enabled('orders') && Gate::allows('viewAny', LetterOfCredit::class)) {
+            $open = LetterOfCredit::query()->with('order')->whereNotIn('status', ['expired', 'closed']);
+
+            foreach ((clone $open)->whereDate('expiry_date', '>=', $from)->whereDate('expiry_date', '<=', $to)->get() as $lc) {
+                $events[] = ['kind' => 'lc', 'date' => $lc->expiry_date->toDateString(), 'at' => null, 'title' => "LC {$lc->lc_number} expires", 'type' => 'expiry',
+                    'link' => ['type' => 'order', 'id' => $lc->order_id], 'with' => $lc->order->code];
+            }
+
+            foreach ((clone $open)->whereDate('latest_shipment_date', '>=', $from)->whereDate('latest_shipment_date', '<=', $to)->get() as $lc) {
+                $events[] = ['kind' => 'lc', 'date' => $lc->latest_shipment_date->toDateString(), 'at' => null, 'title' => "Latest shipment under LC {$lc->lc_number}", 'type' => 'shipment',
+                    'link' => ['type' => 'order', 'id' => $lc->order_id], 'with' => $lc->order->code];
             }
         }
 

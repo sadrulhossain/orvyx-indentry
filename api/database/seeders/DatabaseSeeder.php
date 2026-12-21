@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             CrmModuleSeeder::class,
             QuotationsModuleSeeder::class,
             ApprovalsModuleSeeder::class,
+            OrdersModuleSeeder::class,
             NumberSeriesModuleSeeder::class,
             // <make:module seeders> new module seeders are added above this line
             SuperadminSeeder::class,

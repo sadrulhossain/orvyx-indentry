@@ -132,6 +132,14 @@ export function QuotationEditorPage() {
     },
     onError: (e) => fail(e, 'That did not work'),
   })
+  const makeOrder = useMutation({
+    mutationFn: () => api.request('POST', `/v1/quotations/${param}/order`) as Promise<{ data: { id: number } }>,
+    onSuccess: (r) => {
+      toast.success('Order created')
+      navigate(`/orders/${r.data.id}`)
+    },
+    onError: (e) => fail(e, 'Could not create the order'),
+  })
   const ask = useMutation({
     mutationFn: () => api.request('POST', `/v1/quotations/${param}/approval`, { body: {} }),
     onSuccess: () => {
@@ -181,6 +189,7 @@ export function QuotationEditorPage() {
             </>
           )}
           {!isNew && ['draft', 'sent'].includes(status) && can('quotations.update') && <IconButton showText variant="secondary" icon="x" label="Cancel quotation" onClick={() => window.confirm('Cancel this quotation?') && act.mutate({ path: 'cancel' })} />}
+          {!isNew && status === 'accepted' && q?.is_current && can('orders.create') && <IconButton showText variant="primary" icon="plus" label="Create order" disabled={makeOrder.isPending} onClick={() => makeOrder.mutate()} />}
           {!isNew && <IconButton showText variant="secondary" icon="printer" label="Preview and print" onClick={() => setPrinting(true)} />}
           <IconButton showText variant="secondary" icon="chevron-left" label="Back to list" onClick={() => navigate('/quotations')} />
         </div>

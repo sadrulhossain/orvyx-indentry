@@ -89,7 +89,7 @@ return [
                 'decimals' => ['type' => 'int', 'required' => false, 'rules' => ['integer', 'between:0,4']],
                 'active' => $active,
             ],
-            'used_by' => [['exchange_rates', 'from_currency_id'], ['exchange_rates', 'to_currency_id'], ['price_lists', 'currency_id'], ['leads', 'currency_id'], ['quotations', 'currency_id']],
+            'used_by' => [['exchange_rates', 'from_currency_id'], ['exchange_rates', 'to_currency_id'], ['price_lists', 'currency_id'], ['leads', 'currency_id'], ['quotations', 'currency_id'], ['orders', 'currency_id'], ['proforma_invoices', 'currency_id'], ['purchase_orders', 'currency_id'], ['letters_of_credit', 'currency_id']],
         ],
         'exchange_rates' => [
             'label' => 'Exchange rates', 'module' => 'currencies', 'model' => ExchangeRate::class, 'search' => [],
@@ -117,7 +117,7 @@ return [
                 'mode' => ['type' => 'string', 'required' => false, 'rules' => ['in:sea,air,land']],
                 'active' => $active,
             ],
-            'used_by' => [['quotations', 'port_id']],
+            'used_by' => [['quotations', 'port_id'], ['orders', 'port_id']],
         ],
         'payment_terms' => [
             'label' => 'Payment terms', 'module' => 'master_data', 'model' => PaymentTerm::class, 'search' => ['code', 'name'],
@@ -127,7 +127,7 @@ return [
                 'description' => ['type' => 'text', 'required' => false, 'rules' => ['string', 'max:500']],
                 'active' => $active,
             ],
-            'used_by' => [['quotations', 'payment_term_id']],
+            'used_by' => [['quotations', 'payment_term_id'], ['orders', 'payment_term_id'], ['proforma_invoices', 'payment_term_id'], ['purchase_orders', 'payment_term_id']],
         ],
         'shipping_terms' => [
             'label' => 'Shipping terms', 'module' => 'master_data', 'model' => ShippingTerm::class, 'search' => ['code', 'name'],
@@ -136,7 +136,7 @@ return [
                 'description' => ['type' => 'text', 'required' => false, 'rules' => ['string', 'max:500']],
                 'active' => $active,
             ],
-            'used_by' => [['quotations', 'shipping_term_id']],
+            'used_by' => [['quotations', 'shipping_term_id'], ['orders', 'shipping_term_id'], ['purchase_orders', 'shipping_term_id']],
         ],
         'banks' => [
             'label' => 'Banks', 'module' => 'master_data', 'model' => Bank::class, 'search' => ['code', 'name', 'swift'],

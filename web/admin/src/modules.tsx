@@ -1,6 +1,7 @@
 import { api } from './api'
 import type { CrudConfig } from './components/CrudPage'
 import { masterData } from './masterData'
+import { BuyerOrdersPanel, OrderLink } from './components/OrderPanels'
 import { InspectionPanel, BuyerInspectionsPanel, inspectionResults, inspectionTypes } from './components/ApprovalPanels'
 import { ActivitiesPanel, BuyerQuotationsPanel, LeadItemsPanel, LeadStagePanel, activityTypes, stages } from './components/CrmPanels'
 import { ItemPricesPanel, ItemSpecsPanel, PriceLinesPanel, TemplateFieldsPanel } from './components/CataloguePanels'
@@ -76,6 +77,7 @@ export const modules: CrudConfig[] = [
         {can('activities.view') && <ActivitiesPanel owner="buyer" id={row.id} can={can} />}
         {can('quotations.view') && <BuyerQuotationsPanel id={row.id} />}
         {can('inspections.view') && <BuyerInspectionsPanel id={row.id} />}
+        {can('orders.view') && <BuyerOrdersPanel id={row.id} />}
       </>
     ),
   },
@@ -470,6 +472,99 @@ export const modules: CrudConfig[] = [
       { name: 'threshold', label: 'Threshold', type: 'number', required: true, hint: 'A percentage for discount and margin; an amount in the base currency for the total.' },
       { name: 'active', label: 'Active', type: 'checkbox', initial: true },
     ],
+  },
+  {
+    key: 'orders',
+    path: '/orders',
+    title: 'Orders',
+    noun: 'Order',
+    endpoint: '/v1/orders',
+    search: true,
+    csv: { export: true },
+    openPath: (id) => `/orders/${id}`,
+    rowLabel: (r) => String(r.code),
+    rowCanDelete: (r) => r.status === 'draft',
+    filters: [{ name: 'status', label: 'Status', options: status(['draft', 'confirmed', 'in_progress', 'completed', 'cancelled']) }],
+    columns: [
+      { key: 'code', header: 'Order', sortable: true },
+      { key: 'buyer', header: 'Buyer', render: (r) => (r.buyer as { name: string } | null)?.name ?? '' },
+      { key: 'buyer_po_ref', header: "Buyer's PO" },
+      { key: 'order_date', header: 'Date', sortable: true },
+      { key: 'total', header: 'Total', sortable: true, render: (r) => `${(r.currency as { code: string } | null)?.code ?? ''} ${Number(r.total).toLocaleString(undefined, { minimumFractionDigits: 2 })}` },
+      { key: 'sales_person', header: 'Sales person', render: (r) => (r.sales_person as { name: string } | null)?.name ?? '' },
+      { key: 'status', header: 'Status', sortable: true, render: (r) => String(r.status).replace('_', ' ') },
+    ],
+    fields: [{ name: 'code', label: 'Code' }],
+  },
+  {
+    key: 'proforma_invoices',
+    path: '/proforma-invoices',
+    title: 'Proforma invoices',
+    noun: 'Proforma invoice',
+    endpoint: '/v1/proforma-invoices',
+    search: true,
+    canCreate: false,
+    canDelete: false,
+    rowCanEdit: () => false,
+    rowLabel: (r) => String(r.code),
+    filters: [{ name: 'status', label: 'Status', options: status(['draft', 'issued', 'cancelled']) }],
+    columns: [
+      { key: 'code', header: 'Code', sortable: true },
+      { key: 'order', header: 'Order', render: (r) => <OrderLink order={r.order as { id: number; code: string } | null} /> },
+      { key: 'buyer', header: 'Buyer', render: (r) => (r.order as { buyer: string | null } | null)?.buyer ?? '' },
+      { key: 'pi_date', header: 'Date', sortable: true },
+      { key: 'total', header: 'Total', sortable: true, render: (r) => `${(r.currency as { code: string } | null)?.code ?? ''} ${Number(r.total).toLocaleString(undefined, { minimumFractionDigits: 2 })}` },
+      { key: 'status', header: 'Status', sortable: true },
+    ],
+    fields: [{ name: 'code', label: 'Code' }],
+  },
+  {
+    key: 'purchase_orders',
+    path: '/purchase-orders',
+    title: 'Purchase orders',
+    noun: 'Purchase order',
+    endpoint: '/v1/purchase-orders',
+    search: true,
+    canCreate: false,
+    canDelete: false,
+    rowCanEdit: () => false,
+    rowLabel: (r) => String(r.code),
+    filters: [{ name: 'status', label: 'Status', options: status(['draft', 'issued', 'acknowledged', 'cancelled']) }],
+    columns: [
+      { key: 'code', header: 'Code', sortable: true },
+      { key: 'order', header: 'Order', render: (r) => <OrderLink order={r.order as { id: number; code: string } | null} /> },
+      { key: 'principal', header: 'Principal', render: (r) => (r.principal as { name: string } | null)?.name ?? '' },
+      { key: 'po_date', header: 'Date', sortable: true },
+      { key: 'total', header: 'Total', sortable: true, render: (r) => `${(r.currency as { code: string } | null)?.code ?? ''} ${Number(r.total).toLocaleString(undefined, { minimumFractionDigits: 2 })}` },
+      { key: 'status', header: 'Status', sortable: true },
+    ],
+    fields: [{ name: 'code', label: 'Code' }],
+  },
+  {
+    key: 'letters_of_credit',
+    path: '/letters-of-credit',
+    title: 'Letters of credit',
+    noun: 'Letter of credit',
+    endpoint: '/v1/letters-of-credit',
+    search: true,
+    canCreate: false,
+    canDelete: false,
+    rowCanEdit: () => false,
+    rowLabel: (r) => String(r.lc_number),
+    filters: [
+      { name: 'status', label: 'Status', options: status(['received', 'accepted', 'amendment_requested', 'amended', 'expired', 'closed']) },
+      { name: 'expiring', label: 'Expiry', options: [{ value: '1', label: 'Within 14 days' }] },
+    ],
+    columns: [
+      { key: 'lc_number', header: 'LC number', sortable: true },
+      { key: 'order', header: 'Order', render: (r) => <OrderLink order={r.order as { id: number; code: string } | null} /> },
+      { key: 'issuing_bank', header: 'Issuing bank' },
+      { key: 'amount', header: 'Amount', sortable: true, render: (r) => `${(r.currency as { code: string } | null)?.code ?? ''} ${Number(r.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}` },
+      { key: 'expiry_date', header: 'Expires', sortable: true },
+      { key: 'latest_shipment_date', header: 'Ship by', sortable: true },
+      { key: 'status', header: 'Status', sortable: true, render: (r) => String(r.status).replace('_', ' ') },
+    ],
+    fields: [{ name: 'lc_number', label: 'LC number' }],
   },
   {
     key: 'users',
