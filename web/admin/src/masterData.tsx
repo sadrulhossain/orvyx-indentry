@@ -46,6 +46,11 @@ const defs: ListDef[] = [
     fields: [code(30), nameField(), ref('item_categories', 'parent_id', 'Parent category', false, 'Leave empty for a top-level category.'), active],
   },
   {
+    list: 'buyer_categories', module: 'master_data', title: 'Buyer categories', noun: 'Buyer category', csv: ['code', 'name', 'active'],
+    columns: [text('code', 'Code'), text('name', 'Name'), activeColumn],
+    fields: [code(30), nameField(), active],
+  },
+  {
     list: 'packing_types', module: 'master_data', title: 'Packing types', noun: 'Packing type', csv: ['code', 'name', 'active'],
     columns: [text('code', 'Code'), text('name', 'Name'), activeColumn],
     fields: [code(30), nameField(), active],

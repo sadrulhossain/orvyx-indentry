@@ -12,7 +12,7 @@ const MD_ALL = ['master_data.view', 'master_data.create', 'master_data.update', 
 
 function mdLists(): array
 {
-    return array_map(fn ($k) => [$k], ['item_categories', 'packing_types', 'hazard_classes', 'warranty_periods', 'units', 'currencies', 'exchange_rates', 'countries', 'ports', 'payment_terms', 'shipping_terms', 'banks', 'hs_codes']);
+    return array_map(fn ($k) => [$k], ['item_categories', 'buyer_categories', 'packing_types', 'hazard_classes', 'warranty_periods', 'units', 'currencies', 'exchange_rates', 'countries', 'ports', 'payment_terms', 'shipping_terms', 'banks', 'hs_codes']);
 }
 
 it('requires authentication on every list', function (string $list) {

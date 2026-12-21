@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             NotificationsModuleSeeder::class,
             NumberSeriesModuleSeeder::class,
             MasterDataModuleSeeder::class,
+            PartiesModuleSeeder::class,
             NumberSeriesModuleSeeder::class,
             // <make:module seeders> new module seeders are added above this line
             SuperadminSeeder::class,

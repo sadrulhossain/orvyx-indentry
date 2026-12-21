@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -96,13 +97,12 @@ class MasterDataController extends Controller
         Gate::authorize('delete', $record);
         $spec = MasterData::spec($list);
 
-        foreach ($spec['used_by'] ?? [] as [$otherList, $column]) {
-            $other = MasterData::model($otherList);
-
+        // used_by names a table (a master list or a party table); soft-deleted rows do not count.
+        foreach ($spec['used_by'] ?? [] as [$other, $column]) {
             abort_if(
-                $other::query()->where($column, $record->getKey())->exists(),
+                DB::table($other)->where($column, $record->getKey())->whereNull('deleted_at')->exists(),
                 422,
-                'This record is still used by '.strtolower(config("master_data.lists.{$otherList}.label")).'.',
+                'This record is still used by '.strtolower(config("master_data.lists.{$other}.label", str_replace('_', ' ', $other))).'.',
             );
         }
 

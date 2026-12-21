@@ -78,6 +78,175 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/buyers/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export buyers as CSV (same search and filters as the list) */
+        get: operations["buyer.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/buyers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List buyers
+         * @description `?search=` (code, name), `?sort=`, `?status=`, `?country_id=`, `?buyer_category_id=`, `?sales_person_id=`
+         *     (current assignment), `?assigned=no` (buyers nobody looks after), `?per_page=` (max 100).
+         */
+        get: operations["buyers.index"];
+        put?: never;
+        /** Create a buyer */
+        post: operations["buyers.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/buyers/{buyer}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a buyer */
+        get: operations["buyers.show"];
+        /** Update a buyer */
+        put: operations["buyers.update"];
+        post?: never;
+        /** Delete a buyer (soft delete; its history and files stay) */
+        delete: operations["buyers.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/buyers/{buyer}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A buyer's assignment history, newest first (the open row is the current sales person) */
+        get: operations["buyerAssignment.index"];
+        put?: never;
+        /** Assign a buyer to a sales person (only while nobody has it; otherwise use transfer) */
+        post: operations["buyerAssignment.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/buyers/{buyer}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transfer a buyer to another sales person
+         * @description Closes the current assignment on `date` (today by default) and opens the new one the same day; the old row stays in the history.
+         *     A reason is required.
+         */
+        post: operations["buyerAssignment.transfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/buyers/{buyer}/factories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List a buyer's factories */
+        get: operations["buyerFactory.index"];
+        put?: never;
+        /** Add a factory to a buyer */
+        post: operations["buyerFactory.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/factories/{factory}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a factory */
+        delete: operations["buyerFactory.destroy"];
+        options?: never;
+        head?: never;
+        /** Update a factory */
+        patch: operations["buyerFactory.update"];
+        trace?: never;
+    };
+    "/v1/{party}/{id}/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List a party's contact persons (primary first) */
+        get: operations["contactPerson.index"];
+        put?: never;
+        /** Add a contact person (the first one becomes primary) */
+        post: operations["contactPerson.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/contacts/{contact}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a contact person (when it was the primary, the next one by name takes over) */
+        delete: operations["contactPerson.destroy"];
+        options?: never;
+        head?: never;
+        /** Update a contact person (making it primary demotes the previous primary) */
+        patch: operations["contactPerson.update"];
+        trace?: never;
+    };
     "/v1/dashboard": {
         parameters: {
             query?: never;
@@ -504,6 +673,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/party-expiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Expiring documents
+         * @description Bangladesh Bank permissions and party files (certificates...) that have expired or expire inside the warning window
+         *     (`PARTY_EXPIRY_WARNING_DAYS`, 60 by default), soonest first. Buyer files are listed only to users who may view buyers.
+         */
+        get: operations["v1.partyExpiry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/permissions": {
         parameters: {
             query?: never;
@@ -520,6 +710,82 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/principals/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export principals as CSV (same search and filters as the list) */
+        get: operations["principal.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/principals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List principals
+         * @description `?search=` (code, name), `?sort=`, `?status=`, `?country_id=`, `?pi_required=1|0`, `?per_page=` (max 100).
+         */
+        get: operations["principals.index"];
+        put?: never;
+        /** Create a principal */
+        post: operations["principals.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/principals/{principal}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a principal */
+        get: operations["principals.show"];
+        /** Update a principal */
+        put: operations["principals.update"];
+        post?: never;
+        /** Delete a principal (soft delete; its files stay) */
+        delete: operations["principals.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/principals/{principal}/{image}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the PI header image or the signature image (`pi-header` or `pi-signature`) */
+        get: operations["principalImage.show"];
+        put?: never;
+        /** Upload or replace the image: multipart field `image` (jpeg, png or webp) */
+        post: operations["principalImage.store"];
+        /** Remove the image */
+        delete: operations["principalImage.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -567,6 +833,77 @@ export interface paths {
          * @description Refused (409) while users still hold the role; a seeded system role is never deletable (403).
          */
         delete: operations["roles.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sales-persons/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export sales persons as CSV */
+        get: operations["salesPerson.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sales-persons/{salesPerson}/buyers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The buyers a sales person looks after now */
+        get: operations["salesPerson.buyers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sales-persons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List sales persons (`?search=` code, name, email; `?active=1|0`; `?sort=`; `?per_page=`; `?all=1` for pick lists) */
+        get: operations["sales-persons.index"];
+        put?: never;
+        /** Create a sales person */
+        post: operations["sales-persons.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sales-persons/{salesPerson}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a sales person */
+        get: operations["sales-persons.show"];
+        /** Update a sales person */
+        put: operations["sales-persons.update"];
+        post?: never;
+        /** Delete a sales person (refused while buyers are still assigned; past assignments stay as history) */
+        delete: operations["sales-persons.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -811,6 +1148,10 @@ export interface components {
         AttachmentResource: {
             id: number;
             name: string;
+            type: string | null;
+            expires_on: string | null;
+            /** @enum {string|null} */
+            expiry: "expired" | "expiring" | null;
             mime: string;
             size: number;
             /** Format: date-time */
@@ -830,6 +1171,116 @@ export interface components {
             ip: string | null;
             /** Format: date-time */
             created_at: string;
+        };
+        /**
+         * BuyerAssignmentRequest
+         * @description Assign a buyer to a sales person (POST buyers/{buyer}/assignments) or transfer it (POST buyers/{buyer}/transfer).
+         */
+        BuyerAssignmentRequest: {
+            sales_person_id: number;
+            /** Format: date */
+            date?: string;
+            reason?: string | null;
+        };
+        /** BuyerAssignmentResource */
+        BuyerAssignmentResource: {
+            id: number;
+            sales_person?: {
+                id: number;
+                name: string;
+            };
+            assigned_on: string;
+            ended_on: string | null;
+            reason: string | null;
+            assigned_by?: string | null;
+            current: boolean;
+        };
+        /**
+         * BuyerFactoryRequest
+         * @description A factory of a buyer: allowed to whoever may update the buyer (403 comes before validation).
+         */
+        BuyerFactoryRequest: {
+            name: string;
+            address?: string | null;
+            contact_name?: string | null;
+            contact_phone?: string | null;
+        };
+        /** BuyerFactoryResource */
+        BuyerFactoryResource: {
+            id: number;
+            name: string;
+            address: string | null;
+            contact_name: string | null;
+            contact_phone: string | null;
+        };
+        /**
+         * BuyerRequest
+         * @description Create (POST) and update (PATCH) of a buyer; update takes only the fields sent.
+         */
+        BuyerRequest: {
+            code: string;
+            name: string;
+            buyer_category_id?: number | null;
+            country_id?: number | null;
+            address?: string | null;
+            /** @enum {string} */
+            status: "prospect" | "active" | "inactive";
+            notes?: string | null;
+        };
+        /** BuyerResource */
+        BuyerResource: {
+            id: number;
+            code: string;
+            name: string;
+            buyer_category_id: number | null;
+            category?: {
+                id: number;
+                name: string;
+            } | null;
+            country_id: number | null;
+            country?: {
+                id: number;
+                code: string;
+                name: string;
+            } | null;
+            address: string | null;
+            status: string;
+            notes: string | null;
+            sales_person: {
+                id: number;
+                name: string;
+                since: string;
+            } | null;
+            primary_contact: {
+                name: string;
+                phone: string | null;
+                email: string | null;
+            } | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /**
+         * ContactPersonRequest
+         * @description A contact person of a buyer or a principal: allowed to whoever may update that party (403 comes before validation).
+         */
+        ContactPersonRequest: {
+            name: string;
+            designation?: string | null;
+            phone?: string | null;
+            /** Format: email */
+            email?: string | null;
+            is_primary?: boolean;
+        };
+        /** ContactPersonResource */
+        ContactPersonResource: {
+            id: number;
+            name: string;
+            designation: string | null;
+            phone: string | null;
+            email: string | null;
+            is_primary: boolean;
         };
         /** MasterRecordResource */
         MasterRecordResource: {
@@ -871,6 +1322,59 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
+        /**
+         * PrincipalRequest
+         * @description Create (POST) and update (PATCH) of a principal; update takes only the fields sent.
+         */
+        PrincipalRequest: {
+            code: string;
+            name: string;
+            country_id?: number | null;
+            address?: string | null;
+            rating?: number | null;
+            /** @enum {string} */
+            status: "active" | "inactive";
+            pi_required: boolean;
+            /** @enum {string} */
+            default_pi_format: "standard" | "compact" | "detailed";
+            bb_permission_number?: string | null;
+            /** Format: date */
+            bb_permission_expires_on?: string | null;
+            notes?: string | null;
+        };
+        /** PrincipalResource */
+        PrincipalResource: {
+            id: number;
+            code: string;
+            name: string;
+            country_id: number | null;
+            country?: {
+                id: number;
+                code: string;
+                name: string;
+            } | null;
+            address: string | null;
+            rating: number | null;
+            status: string;
+            pi_required: boolean;
+            default_pi_format: string;
+            pi_header_set: boolean;
+            pi_signature_set: boolean;
+            bb_permission_number: string | null;
+            bb_permission_expires_on: string | null;
+            /** @enum {string|null} */
+            bb_permission_expiry: "expired" | "expiring" | null;
+            notes: string | null;
+            primary_contact: {
+                name: string;
+                phone: string | null;
+                email: string | null;
+            } | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** ReorderMenusRequest */
         ReorderMenusRequest: {
             ids: number[];
@@ -883,6 +1387,39 @@ export interface components {
             users_count?: number;
             permissions: unknown[];
         };
+        /**
+         * SalesPersonRequest
+         * @description Create (POST) and update (PATCH) of a sales person, optionally linked to a user account.
+         */
+        SalesPersonRequest: {
+            code: string;
+            name: string;
+            user_id?: number | null;
+            phone?: string | null;
+            /** Format: email */
+            email?: string | null;
+            active?: boolean;
+        };
+        /** SalesPersonResource */
+        SalesPersonResource: {
+            id: number;
+            code: string;
+            name: string;
+            user_id: number | null;
+            user?: {
+                id: number;
+                name: string;
+                email: string;
+            } | null;
+            phone: string | null;
+            email: string | null;
+            active: boolean;
+            buyers_count?: number;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** SettingResource */
         SettingResource: {
             [key: string]: unknown;
@@ -894,7 +1431,7 @@ export interface components {
             icon?: string | null;
             active?: boolean;
             /** @enum {string|null} */
-            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | null;
+            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | null;
             path?: string | null;
         };
         /** StoreRoleRequest */
@@ -1085,6 +1622,9 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["AttachmentResource"][];
+                        meta: {
+                            kinds: string;
+                        };
                     };
                 };
             };
@@ -1110,6 +1650,9 @@ export interface operations {
                      * @description Maximum file size: 5120 kilobytes.
                      */
                     file: string;
+                    type?: string;
+                    /** Format: date */
+                    expires_on?: string | null;
                 };
             };
         };
@@ -1264,6 +1807,519 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "buyer.export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "buyers.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `BuyerResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuyerResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "buyers.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuyerRequest"];
+            };
+        };
+        responses: {
+            /** @description `BuyerResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuyerResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "buyers.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The buyer ID */
+                buyer: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `BuyerResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuyerResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "buyers.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The buyer ID */
+                buyer: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuyerRequest"];
+            };
+        };
+        responses: {
+            /** @description `BuyerResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuyerResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "buyers.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The buyer ID */
+                buyer: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "buyerAssignment.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The buyer ID */
+                buyer: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `BuyerAssignmentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: (components["schemas"]["BuyerAssignmentResource"] & Record<string, never>)[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "buyerAssignment.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The buyer ID */
+                buyer: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuyerAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description `BuyerAssignmentResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuyerAssignmentResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "buyerAssignment.transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The buyer ID */
+                buyer: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuyerAssignmentRequest"];
+            };
+        };
+        responses: {
+            /** @description `BuyerAssignmentResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuyerAssignmentResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "buyerFactory.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The buyer ID */
+                buyer: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `BuyerFactoryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuyerFactoryResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "buyerFactory.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The buyer ID */
+                buyer: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuyerFactoryRequest"];
+            };
+        };
+        responses: {
+            /** @description `BuyerFactoryResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuyerFactoryResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "buyerFactory.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The factory ID */
+                factory: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "buyerFactory.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The factory ID */
+                factory: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuyerFactoryRequest"];
+            };
+        };
+        responses: {
+            /** @description `BuyerFactoryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BuyerFactoryResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "contactPerson.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                party: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `ContactPersonResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContactPersonResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "contactPerson.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                party: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactPersonRequest"];
+            };
+        };
+        responses: {
+            /** @description `ContactPersonResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContactPersonResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "contactPerson.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The contact ID */
+                contact: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "contactPerson.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The contact ID */
+                contact: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactPersonRequest"];
+            };
+        };
+        responses: {
+            /** @description `ContactPersonResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContactPersonResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "v1.dashboard": {
@@ -2117,6 +3173,50 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "v1.partyExpiry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            /** @constant */
+                            kind: "bb_permission";
+                            label: string;
+                            /** @constant */
+                            party_type: "principal";
+                            party_id: string;
+                            party_name: string;
+                            expires_on: string;
+                            /** @enum {string|null} */
+                            status: "expired" | "expiring" | null;
+                        } | {
+                            /** @constant */
+                            kind: "file";
+                            label: string;
+                            party_type: string | number | Record<string, never>;
+                            party_id: string;
+                            party_name: string;
+                            expires_on: string;
+                            /** @enum {string|null} */
+                            status: "expired" | "expiring" | null;
+                        })[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
     "v1.permission": {
         parameters: {
             query?: never;
@@ -2139,6 +3239,287 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "principal.export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "principals.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `PrincipalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PrincipalResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "principals.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrincipalRequest"];
+            };
+        };
+        responses: {
+            /** @description `PrincipalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PrincipalResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "principals.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The principal ID */
+                principal: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PrincipalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PrincipalResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "principals.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The principal ID */
+                principal: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrincipalRequest"];
+            };
+        };
+        responses: {
+            /** @description `PrincipalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PrincipalResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "principals.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The principal ID */
+                principal: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "principalImage.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The principal ID */
+                principal: number;
+                image: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "principalImage.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The principal ID */
+                principal: number;
+                image: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 5120 kilobytes.
+                     */
+                    image: string;
+                };
+            };
+        };
+        responses: {
+            /** @description `PrincipalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PrincipalResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "principalImage.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The principal ID */
+                principal: number;
+                image: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PrincipalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PrincipalResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "roles.index": {
@@ -2287,6 +3668,234 @@ export interface operations {
                         /**
                          * @description Error overview.
                          * @example This role is still assigned to users.
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "salesPerson.export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "salesPerson.buyers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The sales person ID */
+                salesPerson: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `BuyerResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: (components["schemas"]["BuyerResource"] & Record<string, never>)[];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "sales-persons.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `SalesPersonResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SalesPersonResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "sales-persons.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalesPersonRequest"];
+            };
+        };
+        responses: {
+            /** @description `SalesPersonResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SalesPersonResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sales-persons.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The sales person ID */
+                salesPerson: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `SalesPersonResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SalesPersonResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "sales-persons.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The sales person ID */
+                salesPerson: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalesPersonRequest"];
+            };
+        };
+        responses: {
+            /** @description `SalesPersonResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SalesPersonResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sales-persons.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The sales person ID */
+                salesPerson: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example This sales person still has buyers. Transfer them first.
                          */
                         message: string;
                     };

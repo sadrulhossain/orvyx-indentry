@@ -1,6 +1,7 @@
 import { api } from './api'
 import type { CrudConfig } from './components/CrudPage'
 import { masterData } from './masterData'
+import { AssignmentPanel, ContactsPanel, FactoriesPanel, PrincipalImages } from './components/PartyPanels'
 
 /** "faqs.view" -> row "faqs", column "view". */
 export function permissionOption(name: string) {
@@ -13,8 +14,128 @@ export function permissionOption(name: string) {
  * Admin modules are data. Each entry becomes a route (`path`, gated by `${key}.view`) and a CrudPage.
  * Sidebar entries come from the API (/me/menus), so a module also needs its menu row seeded.
  */
+const refOptions = (list: string) => ({ endpoint: `/v1/master/${list}?all=1`, map: (r: { id: number; label: string }) => ({ value: r.id, label: r.label }) })
+const status = (values: string[]) => values.map((v) => ({ value: v, label: v[0]!.toUpperCase() + v.slice(1) }))
+
 export const modules: CrudConfig[] = [
   ...masterData,
+  {
+    key: 'buyers',
+    path: '/buyers',
+    title: 'Buyers',
+    noun: 'Buyer',
+    endpoint: '/v1/buyers',
+    search: true,
+    csv: { export: true },
+    attachments: 'buyer',
+    rowLabel: (r) => `${r.code} ${r.name}`,
+    filters: [
+      { name: 'status', label: 'Status', options: status(['prospect', 'active', 'inactive']) },
+      { name: 'assigned', label: 'Sales person', options: [{ value: 'no', label: 'Not assigned' }, { value: 'yes', label: 'Assigned' }] },
+    ],
+    columns: [
+      { key: 'code', header: 'Code', sortable: true },
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'category', header: 'Category', render: (r) => (r.category as { name: string } | null)?.name ?? '' },
+      { key: 'country', header: 'Country', render: (r) => (r.country as { code: string } | null)?.code ?? '' },
+      { key: 'sales_person', header: 'Sales person', render: (r) => (r.sales_person as { name: string } | null)?.name ?? '' },
+      { key: 'status', header: 'Status', sortable: true },
+    ],
+    fields: [
+      { name: 'code', label: 'Code', required: true, hint: 'Unique. Letters, numbers and - _ / . only.' },
+      { name: 'name', label: 'Name', required: true },
+      { name: 'buyer_category_id', label: 'Category', type: 'select', optionsFrom: refOptions('buyer_categories') },
+      { name: 'country_id', label: 'Country', type: 'select', optionsFrom: refOptions('countries') },
+      { name: 'status', label: 'Status', type: 'select', required: true, initial: 'active', options: status(['prospect', 'active', 'inactive']) },
+      { name: 'address', label: 'Address', type: 'textarea' },
+      { name: 'notes', label: 'Notes', type: 'textarea' },
+    ],
+    panels: (row, can) => (
+      <>
+        <ContactsPanel party="buyers" id={row.id} canEdit={can('buyers.update')} />
+        <FactoriesPanel id={row.id} canEdit={can('buyers.update')} />
+        <AssignmentPanel id={row.id} canAssign={can('buyers.assign')} />
+      </>
+    ),
+  },
+  {
+    key: 'principals',
+    path: '/principals',
+    title: 'Principals',
+    noun: 'Principal',
+    endpoint: '/v1/principals',
+    search: true,
+    csv: { export: true },
+    attachments: 'principal',
+    rowLabel: (r) => `${r.code} ${r.name}`,
+    filters: [
+      { name: 'status', label: 'Status', options: status(['active', 'inactive']) },
+      { name: 'pi_required', label: 'PI', options: [{ value: '1', label: 'PI required' }, { value: '0', label: 'No PI' }] },
+    ],
+    columns: [
+      { key: 'code', header: 'Code', sortable: true },
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'country', header: 'Country', render: (r) => (r.country as { code: string } | null)?.code ?? '' },
+      { key: 'rating', header: 'Rating', sortable: true },
+      { key: 'pi_required', header: 'PI', render: (r) => (r.pi_required ? 'Required' : 'No') },
+      {
+        key: 'bb_permission_expires_on',
+        header: 'BB permission expires',
+        sortable: true,
+        render: (r) => (
+          <span className={r.bb_permission_expiry ? 'font-semibold text-danger' : ''}>
+            {String(r.bb_permission_expires_on ?? '')}
+            {r.bb_permission_expiry === 'expired' ? ' (expired)' : r.bb_permission_expiry === 'expiring' ? ' (expires soon)' : ''}
+          </span>
+        ),
+      },
+    ],
+    fields: [
+      { name: 'code', label: 'Code', required: true, hint: 'Unique. Letters, numbers and - _ / . only.' },
+      { name: 'name', label: 'Name', required: true },
+      { name: 'country_id', label: 'Country', type: 'select', optionsFrom: refOptions('countries') },
+      { name: 'rating', label: 'Rating (1 to 5)', type: 'number' },
+      { name: 'status', label: 'Status', type: 'select', required: true, initial: 'active', options: status(['active', 'inactive']) },
+      { name: 'address', label: 'Address', type: 'textarea' },
+      { name: 'pi_required', label: 'A proforma invoice is required', type: 'checkbox', initial: true },
+      { name: 'default_pi_format', label: 'Default PI format', type: 'select', initial: 'standard', options: status(['standard', 'compact', 'detailed']) },
+      { name: 'bb_permission_number', label: 'Bangladesh Bank permission number' },
+      { name: 'bb_permission_expires_on', label: 'Permission expires on', type: 'date', hint: 'A warning shows before this date.' },
+      { name: 'notes', label: 'Notes', type: 'textarea' },
+    ],
+    panels: (row, can) => (
+      <>
+        <ContactsPanel party="principals" id={row.id} canEdit={can('principals.update')} />
+        <PrincipalImages row={row} canEdit={can('principals.update')} />
+      </>
+    ),
+  },
+  {
+    key: 'sales_persons',
+    path: '/sales-persons',
+    title: 'Sales persons',
+    noun: 'Sales person',
+    endpoint: '/v1/sales-persons',
+    search: true,
+    csv: { export: true },
+    rowLabel: (r) => `${r.code} ${r.name}`,
+    filters: [{ name: 'active', label: 'Status', options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] }],
+    columns: [
+      { key: 'code', header: 'Code', sortable: true },
+      { key: 'name', header: 'Name', sortable: true },
+      { key: 'user', header: 'User', render: (r) => (r.user as { email: string } | null)?.email ?? '' },
+      { key: 'buyers_count', header: 'Buyers' },
+      { key: 'active', header: 'Active', render: (r) => (r.active ? 'Yes' : 'No') },
+    ],
+    fields: [
+      { name: 'code', label: 'Code', required: true, hint: 'Unique.' },
+      { name: 'name', label: 'Name', required: true },
+      { name: 'user_id', label: 'Login user', type: 'select', hint: 'Optional. One user can be one sales person.', optionsFrom: { endpoint: '/v1/users?per_page=100', map: (u: { id: number; name: string; email: string }) => ({ value: u.id, label: `${u.name} (${u.email})` }) } },
+      { name: 'phone', label: 'Phone' },
+      { name: 'email', label: 'Email' },
+      { name: 'active', label: 'Active', type: 'checkbox', initial: true },
+    ],
+  },
   {
     key: 'users',
     path: '/users',

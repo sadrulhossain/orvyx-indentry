@@ -17,6 +17,9 @@ return [
         'sales_targets', 'buyer_portal', 'notifications', 'claims',
     ],
 
+    // Permission modules that belong to a licensed module under another name (buyers.view is part of 'parties').
+    'permission_modules' => ['buyers' => 'parties', 'principals' => 'parties', 'sales_persons' => 'parties'],
+
     'disabled' => array_values(array_filter(array_map('trim', explode(',', (string) env('LICENCE_DISABLED', ''))))),
 
 ];

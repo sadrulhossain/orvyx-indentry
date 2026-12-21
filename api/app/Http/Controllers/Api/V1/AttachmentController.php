@@ -14,6 +14,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -25,7 +26,8 @@ class AttachmentController extends Controller
         $record = $this->record($type, $id);
         Gate::authorize('view', $record);
 
-        return AttachmentResource::collection($record->attachments()->orderByDesc('id')->get());
+        return AttachmentResource::collection($record->attachments()->orderByDesc('id')->get())
+            ->additional(['meta' => ['kinds' => config("attachments.kinds.{$type}", (object) [])]]);
     }
 
     /** Add a file to a record */
@@ -34,10 +36,15 @@ class AttachmentController extends Controller
         $record = $this->record($type, $id);
         Gate::authorize('update', $record);
 
-        $extensions = config('attachments.extensions');
-        $file = $request->validate([
+        // Parties (buyers, principals) take a kind and an optional expiry date, and a narrower list of file types.
+        $kinds = config("attachments.kinds.{$type}");
+        $extensions = $kinds === null ? config('attachments.extensions') : config('attachments.kind_extensions');
+        $input = $request->validate([
             'file' => ['required', File::types($extensions)->extensions($extensions)->max(config('uploads.max_mb') * 1024)],
-        ])['file'];
+            'type' => $kinds === null ? ['prohibited'] : ['required', Rule::in(array_keys($kinds))],
+            'expires_on' => ['nullable', 'date_format:Y-m-d', $kinds === null ? 'prohibited' : 'sometimes'],
+        ]);
+        $file = $input['file'];
 
         $path = $file->storeAs(
             config('attachments.directory'),
@@ -48,6 +55,8 @@ class AttachmentController extends Controller
         $attachment = $record->attachments()->create([
             'path' => $path,
             'name' => Str::limit(basename($file->getClientOriginalName()), 200, ''),
+            'type' => $input['type'] ?? null,
+            'expires_on' => $input['expires_on'] ?? null,
             'mime' => (string) $file->getMimeType(),
             'size' => $file->getSize(),
             'user_id' => $request->user()?->getAuthIdentifier(),
