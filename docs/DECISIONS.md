@@ -89,3 +89,11 @@ active list, duplicate it as a new draft and archive the old one. Prices stay in
 Licence module `items` covers `item_templates`, `items` and `price_lists` permissions.
 
 Update (FI4, 2026-12-21): phpseclib 4.0.5 (4.0.4 and below are affected by two advisories published that day).
+
+## 014 - Leads, activities and calendar (FI5)
+2026-12-21. A lead is a sales enquiry with a stage (new, contacted, qualified, quoted, won, lost); its code comes from the "lead" number series and it is never typed. The stage moves only
+through `POST leads/{id}/stage`; losing needs a reason. A lead may start from a prospect (company and contact fields) and "convert to buyer" creates the buyer (status prospect), its primary
+contact and the sales person assignment, once; it needs both `leads.convert` and `buyers.create`. Activities (call, visit, email, meeting, task) belong to a lead, a buyer or both (two foreign keys,
+not a polymorphic pair); open, overdue and done are derived from `due_at` and `done_at`. Every sales user sees all leads, as with buyers. The calendar has no table: `GET calendar?from&to` merges
+activities, lead expected close dates and expiring permissions and files, each source only for users who may view it, at most 62 days at a time. The month view is a plain grid (no calendar package).
+Licence module `crm` covers `leads`, `activities` and `calendar` permissions. Assigning a lead or an activity notifies the sales person's linked user.

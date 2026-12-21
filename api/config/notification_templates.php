@@ -20,4 +20,18 @@ return [
         'email' => true,
     ],
 
+    'lead.assigned' => [
+        'subject' => 'Lead {code} assigned to you',
+        'body' => 'Hello {name}, the lead {code} "{title}" is now yours to follow up.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
+    'activity.assigned' => [
+        'subject' => 'New task: {subject}',
+        'body' => 'Hello {name}, you have a new {type} due {due}: {subject}.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
 ];

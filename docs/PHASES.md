@@ -10,7 +10,7 @@ Starter history (W and U phases) is in the starter repository; see docs/SYNC.md.
 | [x] | FI2 | Master data, units and conversion, currencies | M |
 | [x] | FI3 | Buyers, principals, sales persons, files | M |
 | [x] | FI4 | Item templates, items and price lists | L |
-| [ ] | FI5 | Leads, activities and calendar | M |
+| [x] | FI5 | Leads, activities and calendar | M |
 | [ ] | FI6 | Quotations and PDF | L |
 | [ ] | FI7 | Approvals and inspections | M |
 | [ ] | FI8 | PI, PO, orders and LC | L |

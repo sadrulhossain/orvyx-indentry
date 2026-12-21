@@ -1,6 +1,7 @@
 import { api } from './api'
 import type { CrudConfig } from './components/CrudPage'
 import { masterData } from './masterData'
+import { ActivitiesPanel, LeadItemsPanel, LeadStagePanel, activityTypes, stages } from './components/CrmPanels'
 import { ItemPricesPanel, ItemSpecsPanel, PriceLinesPanel, TemplateFieldsPanel } from './components/CataloguePanels'
 import { AssignmentPanel, ContactsPanel, FactoriesPanel, PrincipalImages } from './components/PartyPanels'
 
@@ -18,6 +19,14 @@ export function permissionOption(name: string) {
 const refOptions = (list: string) => ({ endpoint: `/v1/master/${list}?all=1`, map: (r: { id: number; label: string }) => ({ value: r.id, label: r.label }) })
 const status = (values: string[]) => values.map((v) => ({ value: v, label: v[0]!.toUpperCase() + v.slice(1) }))
 const templateOption = (r: { id: number; code: string; name: string }) => ({ value: r.id, label: `${r.code} ${r.name}` })
+const leadSources = [
+  { value: 'referral', label: 'Referral' },
+  { value: 'visit', label: 'Visit' },
+  { value: 'phone', label: 'Phone' },
+  { value: 'email', label: 'Email' },
+  { value: 'web', label: 'Web' },
+  { value: 'other', label: 'Other' },
+]
 const principalOption = (r: { id: number; code: string; name: string }) => ({ value: r.id, label: `${r.code} ${r.name}` })
 
 export const modules: CrudConfig[] = [
@@ -58,6 +67,7 @@ export const modules: CrudConfig[] = [
         <ContactsPanel party="buyers" id={row.id} canEdit={can('buyers.update')} />
         <FactoriesPanel id={row.id} canEdit={can('buyers.update')} />
         <AssignmentPanel id={row.id} canAssign={can('buyers.assign')} />
+        {can('activities.view') && <ActivitiesPanel owner="buyer" id={row.id} can={can} />}
       </>
     ),
   },
@@ -273,6 +283,94 @@ export const modules: CrudConfig[] = [
       },
     ],
     panels: (row, can) => <PriceLinesPanel row={row} canEdit={can('price_lists.update')} />,
+  },
+  {
+    key: 'leads',
+    path: '/leads',
+    title: 'Leads',
+    noun: 'Lead',
+    endpoint: '/v1/leads',
+    search: true,
+    csv: { export: true },
+    attachments: 'lead',
+    rowLabel: (r) => `${r.code} ${r.title}`,
+    filters: [
+      { name: 'stage', label: 'Stage', options: stages },
+      { name: 'source', label: 'Source', options: leadSources },
+      { name: 'open', label: 'Open', options: [{ value: '1', label: 'Not won or lost' }] },
+      { name: 'overdue', label: 'Follow-up', options: [{ value: '1', label: 'Overdue' }] },
+    ],
+    columns: [
+      { key: 'code', header: 'Code', sortable: true },
+      { key: 'title', header: 'Title', sortable: true },
+      { key: 'company', header: 'Company', render: (r) => String((r.buyer as { name: string } | null)?.name ?? r.company_name ?? '') },
+      { key: 'sales_person', header: 'Sales person', render: (r) => (r.sales_person as { name: string } | null)?.name ?? '' },
+      { key: 'stage', header: 'Stage', sortable: true, render: (r) => `${String(r.stage)}${r.overdue_follow_up ? ' (follow-up overdue)' : ''}` },
+      { key: 'expected_close_on', header: 'Expected close', sortable: true },
+    ],
+    fields: [
+      { name: 'title', label: 'Title', required: true },
+      { name: 'source', label: 'Source', type: 'select', initial: 'other', options: leadSources },
+      { name: 'buyer_id', label: 'Existing buyer', type: 'select', hint: 'Leave empty for a new prospect.', optionsFrom: { endpoint: '/v1/buyers?per_page=100', map: templateOption } },
+      { name: 'company_name', label: 'Company', hint: 'Used when the lead is converted to a buyer.' },
+      { name: 'contact_name', label: 'Contact person' },
+      { name: 'phone', label: 'Phone' },
+      { name: 'email', label: 'Email' },
+      { name: 'sales_person_id', label: 'Sales person', type: 'select', optionsFrom: { endpoint: '/v1/sales-persons?per_page=100', map: (r: { id: number; name: string }) => ({ value: r.id, label: r.name }) } },
+      { name: 'expected_value', label: 'Expected value', type: 'number' },
+      { name: 'currency_id', label: 'Currency', type: 'select', optionsFrom: refOptions('currencies') },
+      { name: 'expected_close_on', label: 'Expected close', type: 'date' },
+      { name: 'notes', label: 'Notes', type: 'textarea' },
+    ],
+    panels: (row, can) => (
+      <>
+        <LeadStagePanel key={`${row.id}-${String(row.stage)}`} row={row} can={can} />
+        <LeadItemsPanel id={row.id} canEdit={can('leads.update')} />
+        <ActivitiesPanel owner="lead" id={row.id} can={can} />
+      </>
+    ),
+  },
+  {
+    key: 'activities',
+    path: '/activities',
+    title: 'Activities',
+    noun: 'Activity',
+    endpoint: '/v1/activities',
+    search: true,
+    rowLabel: (r) => String(r.subject),
+    filters: [
+      { name: 'state', label: 'State', options: [{ value: 'open', label: 'Open' }, { value: 'overdue', label: 'Overdue' }, { value: 'done', label: 'Done' }] },
+      { name: 'type', label: 'Type', options: activityTypes },
+      { name: 'mine', label: 'Assigned to', options: [{ value: '1', label: 'Me' }] },
+    ],
+    columns: [
+      { key: 'due_at', header: 'Due', sortable: true, render: (r) => new Date(String(r.due_at)).toLocaleString() },
+      { key: 'type', header: 'Type', sortable: true },
+      { key: 'subject', header: 'Subject', sortable: true },
+      { key: 'with', header: 'For', render: (r) => String((r.lead as { title: string } | null)?.title ?? (r.buyer as { name: string } | null)?.name ?? '') },
+      { key: 'sales_person', header: 'Assigned to', render: (r) => (r.sales_person as { name: string } | null)?.name ?? '' },
+      { key: 'state', header: 'State', render: (r) => <span className={r.state === 'overdue' ? 'font-semibold text-danger' : ''}>{String(r.state)}</span> },
+    ],
+    fields: [
+      { name: 'type', label: 'Type', type: 'select', required: true, initial: 'call', options: activityTypes },
+      { name: 'subject', label: 'Subject', required: true },
+      { name: 'due_at', label: 'Due', type: 'datetime', required: true },
+      { name: 'lead_id', label: 'Lead', type: 'select', hint: 'A lead, a buyer or both.', optionsFrom: { endpoint: '/v1/leads?per_page=100', map: (r: { id: number; code: string; title: string }) => ({ value: r.id, label: `${r.code} ${r.title}` }) } },
+      { name: 'buyer_id', label: 'Buyer', type: 'select', optionsFrom: { endpoint: '/v1/buyers?per_page=100', map: templateOption } },
+      { name: 'sales_person_id', label: 'Assigned to', type: 'select', optionsFrom: { endpoint: '/v1/sales-persons?per_page=100', map: (r: { id: number; name: string }) => ({ value: r.id, label: r.name }) } },
+      { name: 'outcome', label: 'Outcome', type: 'textarea' },
+      { name: 'notes', label: 'Notes', type: 'textarea' },
+    ],
+    rowActions: [
+      {
+        label: 'Mark done',
+        icon: 'check',
+        permission: 'activities.update',
+        show: (r) => r.state !== 'done',
+        run: (r) => api.request('POST', `/v1/activities/${r.id}/done`),
+        done: 'Marked done',
+      },
+    ],
   },
   {
     key: 'users',

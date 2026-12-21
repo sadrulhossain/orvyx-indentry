@@ -4,6 +4,64 @@
  */
 
 export interface paths {
+    "/v1/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List activities
+         * @description `?search=` (subject), `?sort=` (default: soonest due first), `?state=open|overdue|done`, `?type=`, `?lead_id=`, `?buyer_id=`,
+         *     `?sales_person_id=`, `?mine=1` (assigned to the signed-in user's sales person), `?per_page=` (max 100).
+         */
+        get: operations["activities.index"];
+        put?: never;
+        /** Create an activity (the assigned sales person is notified) */
+        post: operations["activities.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/activities/{activity}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show an activity */
+        get: operations["activities.show"];
+        /** Update an activity */
+        put: operations["activities.update"];
+        post?: never;
+        /** Delete an activity */
+        delete: operations["activities.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/activities/{activity}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark an activity done; `follow_up_at` plans the next one on the same lead or buyer */
+        post: operations["activity.done"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/attachments/{type}/{id}": {
         parameters: {
             query?: never;
@@ -209,6 +267,28 @@ export interface paths {
         head?: never;
         /** Update a factory */
         patch: operations["buyerFactory.update"];
+        trace?: never;
+    };
+    "/v1/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar feed
+         * @description One list of dated events between `from` and `to` (at most 62 days): activities by due date, lead expected close dates and
+         *     expiring Bangladesh Bank permissions and party files. Each source is included only if the user may view it.
+         *     `?sales_person_id=` narrows activities and leads to one sales person.
+         */
+        get: operations["v1.calendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/{party}/{id}/contacts": {
@@ -454,6 +534,134 @@ export interface paths {
         head?: never;
         /** Update a spec field (values already on items stay as they are) */
         patch: operations["itemTemplateAttribute.update"];
+        trace?: never;
+    };
+    "/v1/leads/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export leads as CSV (same search and filters as the list) */
+        get: operations["lead.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List leads
+         * @description `?search=` (code, title, company), `?sort=`, `?stage=`, `?source=`, `?sales_person_id=`, `?buyer_id=`, `?open=1` (not won or lost),
+         *     `?overdue=1` (an activity is overdue), `?per_page=` (max 100). Each row says whether it has an overdue follow-up.
+         */
+        get: operations["leads.index"];
+        put?: never;
+        /** Create a lead (its code comes from the "lead" number series; it starts at stage "new") */
+        post: operations["leads.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/leads/{lead}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a lead */
+        get: operations["leads.show"];
+        /** Update a lead */
+        put: operations["leads.update"];
+        post?: never;
+        /** Delete a lead (soft delete; its activities and files stay) */
+        delete: operations["leads.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/leads/{lead}/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move a lead to another stage (a lost lead needs a reason; any other stage clears it) */
+        post: operations["lead.stage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/leads/{lead}/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Convert a lead's prospect into a buyer (once): the buyer gets the company, the contact and the lead's sales person */
+        post: operations["lead.convert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/leads/{lead}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the items a lead asks for */
+        get: operations["leadItem.index"];
+        put?: never;
+        /** Add an item to a lead */
+        post: operations["leadItem.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lead-items/{leadItem}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove an item from a lead */
+        delete: operations["leadItem.destroy"];
+        options?: never;
+        head?: never;
+        /** Update an item of a lead */
+        patch: operations["leadItem.update"];
         trace?: never;
     };
     "/v1/meta/locales": {
@@ -1476,6 +1684,66 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ActivityDoneRequest
+         * @description Mark an activity done, with an outcome, and optionally plan the follow-up.
+         */
+        ActivityDoneRequest: {
+            outcome?: string | null;
+            /** Format: date-time */
+            follow_up_at?: string | null;
+            follow_up_subject?: string | null;
+        };
+        /**
+         * ActivityRequest
+         * @description Create (POST) and update (PATCH) of an activity; it belongs to a lead, a buyer or both.
+         */
+        ActivityRequest: {
+            /** @enum {string} */
+            type: "call" | "visit" | "email" | "meeting" | "task";
+            subject: string;
+            lead_id?: number | null;
+            buyer_id?: number | null;
+            sales_person_id?: number | null;
+            /** Format: date-time */
+            due_at: string;
+            outcome?: string | null;
+            notes?: string | null;
+        };
+        /** ActivityResource */
+        ActivityResource: {
+            id: number;
+            type: string;
+            subject: string;
+            lead_id: number | null;
+            lead?: {
+                id: number;
+                code: string;
+                title: string;
+            } | null;
+            buyer_id: number | null;
+            buyer?: {
+                id: number;
+                code: string;
+                name: string;
+            } | null;
+            sales_person_id: number | null;
+            sales_person?: {
+                id: number;
+                name: string;
+            } | null;
+            /** Format: date-time */
+            due_at: string;
+            /** Format: date-time */
+            done_at: string | null;
+            state: string;
+            outcome: string | null;
+            notes: string | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** AttachmentResource */
         AttachmentResource: {
             id: number;
@@ -1748,6 +2016,110 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
+        /**
+         * LeadConvertRequest
+         * @description Turn a lead's prospect into a buyer. Needs both leads.convert and buyers.create.
+         */
+        LeadConvertRequest: {
+            code?: string | null;
+        };
+        /**
+         * LeadItemRequest
+         * @description An item a lead asks for: allowed to whoever may update the lead (403 comes before validation).
+         */
+        LeadItemRequest: {
+            item_id: number;
+            qty?: number | null;
+            unit_id?: number | null;
+            note?: string | null;
+        };
+        /** LeadItemResource */
+        LeadItemResource: {
+            id: number;
+            item_id: number;
+            item?: {
+                id: number;
+                code: string;
+                name: string;
+            };
+            qty: string | null;
+            unit_id: number | null;
+            unit?: {
+                id: number;
+                code: string;
+            } | null;
+            note: string | null;
+        };
+        /**
+         * LeadRequest
+         * @description Create (POST) and update (PATCH) of a lead; update takes only the fields sent. The code and the stage are not set here.
+         */
+        LeadRequest: {
+            title: string;
+            buyer_id?: number | null;
+            company_name?: string | null;
+            contact_name?: string | null;
+            phone?: string | null;
+            /** Format: email */
+            email?: string | null;
+            /** @enum {string} */
+            source?: "referral" | "visit" | "phone" | "email" | "web" | "other";
+            sales_person_id?: number | null;
+            expected_value?: number | null;
+            currency_id?: number | null;
+            /** Format: date */
+            expected_close_on?: string | null;
+            notes?: string | null;
+        };
+        /** LeadResource */
+        LeadResource: {
+            id: number;
+            code: string;
+            title: string;
+            buyer_id: number | null;
+            buyer?: {
+                id: number;
+                code: string;
+                name: string;
+            } | null;
+            company_name: string | null;
+            contact_name: string | null;
+            phone: string | null;
+            email: string | null;
+            source: string;
+            sales_person_id: number | null;
+            sales_person?: {
+                id: number;
+                name: string;
+            } | null;
+            stage: string;
+            expected_value: string | null;
+            currency_id: number | null;
+            currency?: {
+                id: number;
+                code: string;
+            } | null;
+            expected_close_on: string | null;
+            lost_reason: string | null;
+            notes: string | null;
+            /** Format: date-time */
+            converted_at: string | null;
+            closed: boolean;
+            overdue_follow_up?: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /**
+         * LeadStageRequest
+         * @description Move a lead to another stage; losing a lead needs a reason.
+         */
+        LeadStageRequest: {
+            /** @enum {string} */
+            stage: "new" | "contacted" | "qualified" | "quoted" | "won" | "lost";
+            lost_reason?: string | null;
+        };
         /** MasterRecordResource */
         MasterRecordResource: {
             [key: string]: unknown;
@@ -1982,7 +2354,7 @@ export interface components {
             icon?: string | null;
             active?: boolean;
             /** @enum {string|null} */
-            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | null;
+            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | "leads.view" | "leads.create" | "leads.update" | "leads.delete" | "leads.convert" | "activities.view" | "activities.create" | "activities.update" | "activities.delete" | "calendar.view" | null;
             path?: string | null;
         };
         /** StoreRoleRequest */
@@ -2153,6 +2525,205 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "activities.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ActivityResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ActivityResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "activities.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivityRequest"];
+            };
+        };
+        responses: {
+            /** @description `ActivityResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ActivityResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "activities.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The activity ID */
+                activity: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ActivityResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ActivityResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "activities.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The activity ID */
+                activity: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivityRequest"];
+            };
+        };
+        responses: {
+            /** @description `ActivityResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ActivityResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "activities.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The activity ID */
+                activity: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "activity.done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The activity ID */
+                activity: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ActivityDoneRequest"];
+            };
+        };
+        responses: {
+            /** @description `ActivityResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ActivityResource"] & Record<string, never>;
+                        meta: {
+                            follow_up_id: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "attachment.index": {
         parameters: {
             query?: never;
@@ -2754,6 +3325,93 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "v1.calendar": {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                sales_person_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            /** @constant */
+                            kind: "activity";
+                            date: string;
+                            at: string;
+                            title: string;
+                            type: string;
+                            state: string;
+                            link: {
+                                /** @constant */
+                                type: "lead";
+                                id: string;
+                            } | {
+                                /** @constant */
+                                type: "buyer";
+                                id: string;
+                            };
+                            with: string | null;
+                        } | {
+                            /** @constant */
+                            kind: "lead_close";
+                            date: string;
+                            at: null;
+                            title: string;
+                            type: null;
+                            state: string;
+                            link: {
+                                /** @constant */
+                                type: "lead";
+                                id: string;
+                            };
+                            with: string;
+                        } | {
+                            /** @constant */
+                            kind: "expiry";
+                            date: string;
+                            at: null;
+                            title: string;
+                            type: null;
+                            state: null;
+                            link: {
+                                /** @constant */
+                                type: "principal";
+                                id: string;
+                            };
+                            with: string;
+                        } | {
+                            /** @constant */
+                            kind: "expiry";
+                            date: string;
+                            at: null;
+                            title: string;
+                            type: null;
+                            state: null;
+                            link: {
+                                type: string;
+                                id: string;
+                            };
+                            with: string;
+                        })[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
         };
     };
@@ -3437,6 +4095,375 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["ItemTemplateAttributeResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lead.export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "leads.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `LeadResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "leads.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadRequest"];
+            };
+        };
+        responses: {
+            /** @description `LeadResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "leads.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The lead ID */
+                lead: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `LeadResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "leads.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The lead ID */
+                lead: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadRequest"];
+            };
+        };
+        responses: {
+            /** @description `LeadResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "leads.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The lead ID */
+                lead: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "lead.stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The lead ID */
+                lead: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadStageRequest"];
+            };
+        };
+        responses: {
+            /** @description `LeadResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lead.convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The lead ID */
+                lead: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LeadConvertRequest"];
+            };
+        };
+        responses: {
+            /** @description `LeadResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "leadItem.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The lead ID */
+                lead: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `LeadItemResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: (components["schemas"]["LeadItemResource"] & Record<string, never>)[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "leadItem.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The lead ID */
+                lead: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadItemRequest"];
+            };
+        };
+        responses: {
+            /** @description `LeadItemResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadItemResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "leadItem.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The lead item ID */
+                leadItem: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "leadItem.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The lead item ID */
+                leadItem: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadItemRequest"];
+            };
+        };
+        responses: {
+            /** @description `LeadItemResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadItemResource"] & Record<string, never>;
                     };
                 };
             };
