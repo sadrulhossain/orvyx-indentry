@@ -254,3 +254,15 @@ describe('orders and their document lists', () => {
     }
   })
 })
+
+describe('shipments list', () => {
+  it('opens the shipment page, is made from an order, and deletes only planned or cancelled ones', () => {
+    const m = byKey('shipments')
+
+    expect(m).toMatchObject({ path: '/shipments', endpoint: '/v1/shipments', canCreate: false })
+    expect(m.openPath!(7)).toBe('/shipments/7')
+    expect(m.rowCanDelete!({ id: 1, status: 'planned' })).toBe(true)
+    expect(m.rowCanDelete!({ id: 1, status: 'cancelled' })).toBe(true)
+    expect(m.rowCanDelete!({ id: 1, status: 'shipped' })).toBe(false)
+  })
+})

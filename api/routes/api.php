@@ -45,6 +45,7 @@ use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SalesPersonController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
+use App\Http\Controllers\Api\V1\ShipmentController;
 use App\Http\Controllers\Api\V1\UnitConversionController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserCsvController;
@@ -241,6 +242,14 @@ Route::prefix('v1')->group(function (): void {
             Route::apiResource('letters-of-credit', LetterOfCreditController::class)->only(['index', 'show', 'update', 'destroy'])->parameters(['letters-of-credit' => 'letter_of_credit']);
             Route::post('letters-of-credit/{letter_of_credit}/status', [LetterOfCreditController::class, 'status']);
             Route::post('letters-of-credit/{letter_of_credit}/amendments', [LetterOfCreditController::class, 'amend']);
+        });
+
+        Route::middleware('licence:shipments')->group(function (): void {
+            Route::post('orders/{order}/shipment', [ShipmentController::class, 'store']);
+            Route::apiResource('shipments', ShipmentController::class)->only(['index', 'show', 'update', 'destroy']);
+            Route::post('shipments/{shipment}/status', [ShipmentController::class, 'status']);
+            Route::post('shipments/{shipment}/cancel', [ShipmentController::class, 'cancel']);
+            Route::get('shipments/{shipment}/document', [ShipmentController::class, 'document']);
         });
 
         // <make:module routes> new modules register their routes above this line

@@ -10,6 +10,7 @@ use App\Models\Inspection;
 use App\Models\Lead;
 use App\Models\LetterOfCredit;
 use App\Models\Principal;
+use App\Models\Shipment;
 use App\Support\Licence;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -102,6 +103,18 @@ class CalendarController extends Controller
             foreach ((clone $open)->whereDate('latest_shipment_date', '>=', $from)->whereDate('latest_shipment_date', '<=', $to)->get() as $lc) {
                 $events[] = ['kind' => 'lc', 'date' => $lc->latest_shipment_date->toDateString(), 'at' => null, 'title' => "Latest shipment under LC {$lc->lc_number}", 'type' => 'shipment',
                     'link' => ['type' => 'order', 'id' => $lc->order_id], 'with' => $lc->order->code];
+            }
+        }
+
+        if (Licence::enabled('shipments') && Gate::allows('viewAny', Shipment::class)) {
+            $open = Shipment::query()->with('order')->whereIn('status', ['planned', 'booked', 'shipped']);
+
+            foreach ((clone $open)->whereIn('status', ['planned', 'booked'])->whereDate('etd', '>=', $from)->whereDate('etd', '<=', $to)->get() as $s) {
+                $events[] = ['kind' => 'shipment', 'date' => $s->etd->toDateString(), 'at' => null, 'title' => "Shipment {$s->code} departs", 'type' => 'etd', 'link' => ['type' => 'shipment', 'id' => $s->id], 'with' => $s->order->code];
+            }
+
+            foreach ((clone $open)->whereDate('eta', '>=', $from)->whereDate('eta', '<=', $to)->get() as $s) {
+                $events[] = ['kind' => 'shipment', 'date' => $s->eta->toDateString(), 'at' => null, 'title' => "Shipment {$s->code} arrives", 'type' => 'eta', 'link' => ['type' => 'shipment', 'id' => $s->id], 'with' => $s->order->code];
             }
         }
 

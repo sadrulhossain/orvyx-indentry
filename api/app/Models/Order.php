@@ -108,6 +108,12 @@ class Order extends Model implements Attachable
         return $this->hasMany(PurchaseOrder::class)->orderByDesc('id');
     }
 
+    /** @return HasMany<Shipment, $this> */
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class)->orderByDesc('id');
+    }
+
     /** @return HasMany<LetterOfCredit, $this> */
     public function lettersOfCredit(): HasMany
     {

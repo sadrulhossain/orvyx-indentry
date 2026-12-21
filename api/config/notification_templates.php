@@ -48,4 +48,18 @@ return [
         'email' => false,
     ],
 
+    'shipment.shipped' => [
+        'subject' => 'Shipment {code} has shipped',
+        'body' => 'Hello {name}, shipment {code} of order {order} has left.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
+    'shipment.arrived' => [
+        'subject' => 'Shipment {code} has arrived',
+        'body' => 'Hello {name}, shipment {code} of order {order} has arrived.',
+        'in_app' => true,
+        'email' => false,
+    ],
+
 ];

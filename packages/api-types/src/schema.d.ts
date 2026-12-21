@@ -2340,6 +2340,122 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/orders/{order}/shipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan a shipment against a confirmed or in-progress order
+         * @description `lines` (order line, quantity) are required; the quantity of a line across live shipments cannot pass the ordered quantity plus the tolerance of the order's accepted
+         *     letter of credit. The document checklist starts with the standard papers (config `shipments.documents`) unless `documents` is sent.
+         */
+        post: operations["shipment.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shipments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List shipments
+         * @description `?search=` (code, B/L or AWB number, carrier), `?sort=`, `?status=`, `?mode=`, `?order_id=`, `?overdue=1` (booked or shipped and past the ETA), `?per_page=` (max 100). Newest first.
+         */
+        get: operations["shipments.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shipments/{shipment}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a shipment with its lines (and what is still left to ship on each) and its document checklist */
+        get: operations["shipments.show"];
+        /** Update a shipment; `lines` (planned or booked only) replaces its lines and `documents` its checklist */
+        put: operations["shipments.update"];
+        post?: never;
+        /** Delete a planned shipment (a later one is cancelled instead) */
+        delete: operations["shipments.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shipments/{shipment}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move a shipment on: booked, shipped, arrived or delivered
+         * @description Booking needs lines. Shipping needs the B/L or AWB number and is checked against the order's accepted letter of credit (latest shipment date, partial shipment and
+         *     transhipment allowed). Once shipped, its quantities count as shipped on the order, which completes when every line is fully shipped. Papers still missing are reported
+         *     in `meta.missing_documents` but do not stop the move.
+         */
+        post: operations["shipment.status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shipments/{shipment}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a shipment that has not arrived; its quantities go back to the order */
+        post: operations["shipment.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shipments/{shipment}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The data of the printable packing list: company, consignee, shipment particulars and the lines with quantities and packages (no prices) */
+        get: operations["shipment.document"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/units/convert": {
         parameters: {
             query?: never;
@@ -3345,6 +3461,12 @@ export interface components {
                 status: string;
                 total: string;
             }[];
+            shipments: {
+                id: number;
+                code: string;
+                status: string;
+                eta: string | null;
+            }[];
             purchase_orders: {
                 id: number;
                 code: string;
@@ -3812,6 +3934,129 @@ export interface components {
         SettingResource: {
             [key: string]: unknown;
         };
+        /**
+         * ShipmentRequest
+         * @description Create (POST, from an order) and update (PATCH) of a shipment. `lines` (order line, quantity, packages, batch) replaces the lines and can change
+         *     only before the shipment sails; `documents` is the paper checklist: one with an `id` of this shipment is updated, one without is added, one left out is removed.
+         *     The quantity of an order line across live shipments cannot pass the ordered quantity plus the letter-of-credit tolerance.
+         */
+        ShipmentRequest: {
+            purchase_order_id?: number | null;
+            /** @enum {string} */
+            mode?: "sea" | "air" | "road" | "courier";
+            carrier?: string | null;
+            vessel_or_flight?: string | null;
+            bl_awb_number?: string | null;
+            container_numbers?: string | null;
+            tracking_ref?: string | null;
+            port_of_loading_id?: number | null;
+            port_of_discharge_id?: number | null;
+            /** Format: date */
+            etd?: string | null;
+            /** Format: date */
+            eta?: string | null;
+            transhipment?: boolean;
+            gross_weight?: number | null;
+            net_weight?: number | null;
+            volume?: number | null;
+            packages_total?: number | null;
+            notes?: string | null;
+            lines?: {
+                order_line_id: number;
+                qty: number;
+                packages?: number | null;
+                batch_no?: string | null;
+                remark?: string | null;
+            }[];
+            documents?: {
+                id?: number | null;
+                /** @enum {string} */
+                kind: "commercial_invoice" | "packing_list" | "bill_of_lading" | "certificate_of_origin" | "insurance" | "inspection_certificate" | "other";
+                reference?: string | null;
+                /** Format: date */
+                issued_on?: string | null;
+                required?: boolean;
+                received?: boolean;
+                notes?: string | null;
+            }[];
+        };
+        /** ShipmentResource */
+        ShipmentResource: {
+            id: number;
+            code: string;
+            status: string;
+            overdue: boolean;
+            editable: boolean;
+            lines_editable: boolean;
+            order_id: number;
+            order?: {
+                id: number;
+                code: string;
+                buyer: string;
+            };
+            purchase_order_id: number | null;
+            purchase_order?: {
+                id: number;
+                code: string;
+            } | null;
+            mode: string;
+            carrier: string | null;
+            vessel_or_flight: string | null;
+            bl_awb_number: string | null;
+            container_numbers: string | null;
+            tracking_ref: string | null;
+            port_of_loading_id: number | null;
+            port_of_discharge_id: number | null;
+            port_of_loading?: string | null;
+            port_of_discharge?: string | null;
+            etd: string | null;
+            eta: string | null;
+            shipped_on: string | null;
+            arrived_on: string | null;
+            delivered_on: string | null;
+            transhipment: boolean;
+            gross_weight: string | null;
+            net_weight: string | null;
+            volume: string | null;
+            packages_total: number | null;
+            notes: string | null;
+            lines?: {
+                id: number;
+                order_line_id: number;
+                description: string;
+                unit: string | null;
+                ordered: string;
+                remaining: string;
+                qty: string;
+                packages: number | null;
+                batch_no: string | null;
+                remark: string | null;
+            }[];
+            documents?: {
+                id: number;
+                kind: string;
+                label: string;
+                reference: string | null;
+                issued_on: string | null;
+                required: boolean;
+                received: boolean;
+                notes: string | null;
+            }[];
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /**
+         * ShipmentStatusRequest
+         * @description Move a shipment on: booked, shipped, arrived or delivered, with the date it happened (today when left out).
+         */
+        ShipmentStatusRequest: {
+            /** @enum {string} */
+            status: "booked" | "shipped" | "arrived" | "delivered";
+            /** Format: date */
+            on?: string | null;
+        };
         /** StoreMenuRequest */
         StoreMenuRequest: {
             parent_id?: number | null;
@@ -3819,7 +4064,7 @@ export interface components {
             icon?: string | null;
             active?: boolean;
             /** @enum {string|null} */
-            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | "leads.view" | "leads.create" | "leads.update" | "leads.delete" | "leads.convert" | "activities.view" | "activities.create" | "activities.update" | "activities.delete" | "calendar.view" | "quotations.view" | "quotations.create" | "quotations.update" | "quotations.delete" | "quotations.send" | "quotations.view_cost" | "approval_rules.view" | "approval_rules.create" | "approval_rules.update" | "approval_rules.delete" | "approvals.view" | "approvals.request" | "approvals.decide" | "inspections.view" | "inspections.create" | "inspections.update" | "inspections.delete" | "orders.view" | "orders.create" | "orders.update" | "orders.delete" | "orders.confirm" | "orders.view_cost" | "proforma_invoices.view" | "proforma_invoices.create" | "proforma_invoices.update" | "purchase_orders.view" | "purchase_orders.create" | "purchase_orders.update" | "purchase_orders.issue" | "letters_of_credit.view" | "letters_of_credit.create" | "letters_of_credit.update" | null;
+            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | "leads.view" | "leads.create" | "leads.update" | "leads.delete" | "leads.convert" | "activities.view" | "activities.create" | "activities.update" | "activities.delete" | "calendar.view" | "quotations.view" | "quotations.create" | "quotations.update" | "quotations.delete" | "quotations.send" | "quotations.view_cost" | "approval_rules.view" | "approval_rules.create" | "approval_rules.update" | "approval_rules.delete" | "approvals.view" | "approvals.request" | "approvals.decide" | "inspections.view" | "inspections.create" | "inspections.update" | "inspections.delete" | "orders.view" | "orders.create" | "orders.update" | "orders.delete" | "orders.confirm" | "orders.view_cost" | "proforma_invoices.view" | "proforma_invoices.create" | "proforma_invoices.update" | "purchase_orders.view" | "purchase_orders.create" | "purchase_orders.update" | "purchase_orders.issue" | "letters_of_credit.view" | "letters_of_credit.create" | "letters_of_credit.update" | "shipments.view" | "shipments.create" | "shipments.update" | "shipments.delete" | "shipments.ship" | null;
             path?: string | null;
         };
         /** StoreRoleRequest */
@@ -5215,6 +5460,34 @@ export interface operations {
                             link: {
                                 /** @constant */
                                 type: "order";
+                                id: string;
+                            };
+                            with: string;
+                        } | {
+                            /** @constant */
+                            kind: "shipment";
+                            date: string;
+                            at: null;
+                            title: string;
+                            /** @constant */
+                            type: "etd";
+                            link: {
+                                /** @constant */
+                                type: "shipment";
+                                id: string;
+                            };
+                            with: string;
+                        } | {
+                            /** @constant */
+                            kind: "shipment";
+                            date: string;
+                            at: null;
+                            title: string;
+                            /** @constant */
+                            type: "eta";
+                            link: {
+                                /** @constant */
+                                type: "shipment";
                                 id: string;
                             };
                             with: string;
@@ -10129,6 +10402,264 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "shipment.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The order ID */
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ShipmentRequest"];
+            };
+        };
+        responses: {
+            /** @description `ShipmentResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "shipments.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ShipmentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "shipments.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The shipment ID */
+                shipment: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ShipmentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "shipments.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The shipment ID */
+                shipment: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ShipmentRequest"];
+            };
+        };
+        responses: {
+            /** @description `ShipmentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "shipments.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The shipment ID */
+                shipment: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "shipment.status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The shipment ID */
+                shipment: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipmentStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description `ShipmentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentResource"] & Record<string, never>;
+                        meta: {
+                            missing_documents: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "shipment.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The shipment ID */
+                shipment: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ShipmentResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "shipment.document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The shipment ID */
+                shipment: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "v1.unitConversion": {

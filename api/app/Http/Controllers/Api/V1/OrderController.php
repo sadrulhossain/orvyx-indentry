@@ -248,6 +248,6 @@ class OrderController extends Controller
 
     private function loaded(Order $order): Order
     {
-        return $order->load([...self::WITH, 'paymentTerm', 'lines.item', 'lines.unit', 'proformaInvoices', 'purchaseOrders.currency', 'purchaseOrders.principal', 'lettersOfCredit'])->loadCount('lines');
+        return $order->load([...self::WITH, 'paymentTerm', 'lines.item', 'lines.unit', 'proformaInvoices', 'purchaseOrders.currency', 'purchaseOrders.principal', 'lettersOfCredit', 'shipments'])->loadCount('lines');
     }
 }
