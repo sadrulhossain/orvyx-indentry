@@ -97,3 +97,14 @@ contact and the sales person assignment, once; it needs both `leads.convert` and
 not a polymorphic pair); open, overdue and done are derived from `due_at` and `done_at`. Every sales user sees all leads, as with buyers. The calendar has no table: `GET calendar?from&to` merges
 activities, lead expected close dates and expiring permissions and files, each source only for users who may view it, at most 62 days at a time. The month view is a plain grid (no calendar package).
 Licence module `crm` covers `leads`, `activities` and `calendar` permissions. Assigning a lead or an activity notifies the sales person's linked user.
+
+## 015 - Quotations and PDF (FI6)
+2026-12-21. A quotation has a header and lines saved together (`lines` in the same request replaces them: a line with its `id` is updated, one without is added, one left out is removed). Its code comes from the
+"quotation" series; revisions share the code and count up (`revision`, `parent_id`, `is_current`). Only a draft changes; "send" locks it and moves a linked lead to "quoted"; an accepted quotation closes the
+lead as won. Sent, rejected and expired quotations can be revised; a daily `quotations:expire` marks sent ones past `valid_until` as expired. Lines may be free text (no item). Prices come from the current sales
+price list of the quotation's currency (right quantity tier); the internal cost comes from the principal's purchase list, converted with the stored exchange rates (direct, inverse or through a common currency,
+`CurrencyConverter`). Cost and margin exist only for users with `quotations.view_cost`: they are not sent to others, not printed, and not wiped when such a user edits. One optional `tax_percent` and one
+`discount_amount` apply to the whole quotation. Money is computed with `brick/math` (already installed as a dependency of laravel/framework; not a new package) in exact decimals, rounded half up to the
+currency's decimals; the editor shows a preview that mirrors the rule, the server stores the real figures. The PDF is the print layout (company header, buyer, lines, totals, terms, the bank account of the quotation's
+currency, header and footer from settings) saved as PDF from the browser's print dialog; no PDF library was added. A server-side PDF file would need one listed in VERSIONS.md first.
+Licence module `quotations`; permissions `quotations.view|create|update|delete|send|view_cost`.

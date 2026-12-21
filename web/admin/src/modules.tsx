@@ -1,7 +1,7 @@
 import { api } from './api'
 import type { CrudConfig } from './components/CrudPage'
 import { masterData } from './masterData'
-import { ActivitiesPanel, LeadItemsPanel, LeadStagePanel, activityTypes, stages } from './components/CrmPanels'
+import { ActivitiesPanel, BuyerQuotationsPanel, LeadItemsPanel, LeadStagePanel, activityTypes, stages } from './components/CrmPanels'
 import { ItemPricesPanel, ItemSpecsPanel, PriceLinesPanel, TemplateFieldsPanel } from './components/CataloguePanels'
 import { AssignmentPanel, ContactsPanel, FactoriesPanel, PrincipalImages } from './components/PartyPanels'
 
@@ -68,6 +68,7 @@ export const modules: CrudConfig[] = [
         <FactoriesPanel id={row.id} canEdit={can('buyers.update')} />
         <AssignmentPanel id={row.id} canAssign={can('buyers.assign')} />
         {can('activities.view') && <ActivitiesPanel owner="buyer" id={row.id} can={can} />}
+        {can('quotations.view') && <BuyerQuotationsPanel id={row.id} />}
       </>
     ),
   },
@@ -371,6 +372,34 @@ export const modules: CrudConfig[] = [
         done: 'Marked done',
       },
     ],
+  },
+  {
+    key: 'quotations',
+    path: '/quotations',
+    title: 'Quotations',
+    noun: 'Quotation',
+    endpoint: '/v1/quotations',
+    search: true,
+    csv: { export: true },
+    openPath: (id) => `/quotations/${id}`,
+    rowLabel: (r) => String(r.label),
+    rowCanEdit: () => true,
+    rowCanDelete: (r) => r.status === 'draft',
+    filters: [
+      { name: 'status', label: 'Status', options: status(['draft', 'sent', 'accepted', 'rejected', 'expired', 'cancelled']) },
+      { name: 'current', label: 'Revisions', options: [{ value: '1', label: 'Newest only' }] },
+      { name: 'expiring', label: 'Validity', options: [{ value: '1', label: 'Ending within 7 days' }] },
+    ],
+    columns: [
+      { key: 'code', header: 'Quotation', sortable: true, render: (r) => String(r.label) },
+      { key: 'buyer', header: 'Buyer', render: (r) => (r.buyer as { name: string } | null)?.name ?? '' },
+      { key: 'quote_date', header: 'Date', sortable: true },
+      { key: 'valid_until', header: 'Valid until', sortable: true },
+      { key: 'total', header: 'Total', sortable: true, render: (r) => `${(r.currency as { code: string } | null)?.code ?? ''} ${Number(r.total).toLocaleString(undefined, { minimumFractionDigits: 2 })}` },
+      { key: 'sales_person', header: 'Sales person', render: (r) => (r.sales_person as { name: string } | null)?.name ?? '' },
+      { key: 'status', header: 'Status', sortable: true },
+    ],
+    fields: [{ name: 'code', label: 'Code' }],
   },
   {
     key: 'users',

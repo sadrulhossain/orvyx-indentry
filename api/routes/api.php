@@ -33,6 +33,7 @@ use App\Http\Controllers\Api\V1\PriceListLineController;
 use App\Http\Controllers\Api\V1\PrincipalController;
 use App\Http\Controllers\Api\V1\PrincipalImageController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\QuotationController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SalesPersonController;
 use App\Http\Controllers\Api\V1\SettingController;
@@ -181,6 +182,19 @@ Route::prefix('v1')->group(function (): void {
             Route::post('activities/{activity}/done', [ActivityController::class, 'done']);
 
             Route::get('calendar', CalendarController::class)->middleware('can:calendar.view');
+        });
+
+        // Quotations (licence module "quotations")
+        Route::middleware('licence:quotations')->group(function (): void {
+            Route::get('quotations/export', [QuotationController::class, 'export']);
+            Route::get('quotations/suggest', [QuotationController::class, 'suggest']);
+            Route::apiResource('quotations', QuotationController::class);
+            Route::get('quotations/{quotation}/document', [QuotationController::class, 'document']);
+            Route::post('quotations/{quotation}/send', [QuotationController::class, 'send']);
+            Route::post('quotations/{quotation}/revise', [QuotationController::class, 'revise']);
+            Route::post('quotations/{quotation}/decision', [QuotationController::class, 'decide']);
+            Route::post('quotations/{quotation}/cancel', [QuotationController::class, 'cancel']);
+            Route::post('leads/{lead}/quotation', [QuotationController::class, 'fromLead']);
         });
 
         // <make:module routes> new modules register their routes above this line
