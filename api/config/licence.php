@@ -18,7 +18,7 @@ return [
     ],
 
     // Permission modules that belong to a licensed module under another name (buyers.view is part of 'parties').
-    'permission_modules' => ['buyers' => 'parties', 'principals' => 'parties', 'sales_persons' => 'parties'],
+    'permission_modules' => ['buyers' => 'parties', 'principals' => 'parties', 'sales_persons' => 'parties', 'item_templates' => 'items', 'price_lists' => 'items'],
 
     'disabled' => array_values(array_filter(array_map('trim', explode(',', (string) env('LICENCE_DISABLED', ''))))),
 

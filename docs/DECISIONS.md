@@ -79,3 +79,13 @@ the admin is English only. No Makefile: everything runs through `docker compose`
 Host ports use the 31xxx block so the kit can run next to the other starters (28xxx business site, 29xxx, 30xxx).
 
 Update (FI0, 2026-12-20): Passport 13.14.0 allows phpseclib 4.0.4, so the inline alias in decision 008 is removed and `phpseclib/phpseclib` is required as plain `4.0.4`.
+
+## 013 - Item templates, items and price lists (FI4)
+2026-12-21. An item template lists spec fields (text, number, one of a list, yes or no) in `item_template_attributes`; an item keeps the values as JSON in `items.specs`,
+checked against its template when saved (`PUT items/{id}/specs`). The column is `specs` because `attributes` is an Eloquent property. Changing an item's template clears its specs.
+One principal per item. A price list holds one currency and a date range: purchase lists belong to a principal, sales lists to none. Lines carry `min_qty` for quantity tiers
+(one price per item and quantity). Only a draft list changes; activating needs lines and no overlap with another active list of the same type, principal and currency; to change an
+active list, duplicate it as a new draft and archive the old one. Prices stay in the list's currency; conversion belongs to quotations (FI6). Codes are typed, as for buyers.
+Licence module `items` covers `item_templates`, `items` and `price_lists` permissions.
+
+Update (FI4, 2026-12-21): phpseclib 4.0.5 (4.0.4 and below are affected by two advisories published that day).

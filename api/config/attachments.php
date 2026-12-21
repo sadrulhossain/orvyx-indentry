@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Buyer;
+use App\Models\Item;
 use App\Models\Principal;
 use App\Models\User;
 
@@ -22,6 +23,7 @@ return [
         'user' => User::class,
         'buyer' => Buyer::class,
         'principal' => Principal::class,
+        'item' => Item::class,
     ],
 
     /*
@@ -31,6 +33,7 @@ return [
     'kinds' => [
         'buyer' => ['trade_licence' => 'Trade licence', 'certificate' => 'Certificate', 'agreement' => 'Agreement', 'other' => 'Other'],
         'principal' => ['bb_permission' => 'Bangladesh Bank permission copy', 'certificate' => 'Certificate', 'agreement' => 'Agreement', 'other' => 'Other'],
+        'item' => ['datasheet' => 'Datasheet', 'image' => 'Image', 'catalogue' => 'Catalogue', 'other' => 'Other'],
     ],
 
     'kind_extensions' => ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'docx', 'xlsx'],

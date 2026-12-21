@@ -21,11 +21,11 @@ interface Contact {
 }
 
 /** A field bound to a draft object. */
-function FormField({ label, name, type, values, errors, options, onChange }: { label: string; name: string; type?: FieldType; values: Record<string, unknown>; errors: Record<string, string>; options?: FieldOption[]; onChange: (name: string, value: unknown) => void }) {
+export function FormField({ label, name, type, values, errors, options, onChange }: { label: string; name: string; type?: FieldType; values: Record<string, unknown>; errors: Record<string, string>; options?: FieldOption[]; onChange: (name: string, value: unknown) => void }) {
   return <BaseField label={label} name={name} type={type} value={values[name]} error={errors[name]} options={options} onChange={(v) => onChange(name, v)} />
 }
 
-const message = (error: unknown, fallback: string) => (error instanceof ApiError && error.status === 422 ? (Object.values(error.details ?? {})[0]?.[0] ?? error.message) : fallback)
+export const message = (error: unknown, fallback: string) => (error instanceof ApiError && error.status === 422 ? (Object.values(error.details ?? {})[0]?.[0] ?? error.message) : fallback)
 
 /** Contact persons of a buyer or principal (`party` is `buyers` or `principals`); one is the primary. */
 export function ContactsPanel({ party, id, canEdit }: { party: 'buyers' | 'principals'; id: number; canEdit: boolean }) {

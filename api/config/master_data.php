@@ -49,7 +49,7 @@ return [
                 'parent_id' => ['type' => 'ref', 'required' => false, 'ref' => ['list' => 'item_categories', 'as' => 'parent']],
                 'active' => $active,
             ],
-            'used_by' => [['item_categories', 'parent_id']],
+            'used_by' => [['item_categories', 'parent_id'], ['items', 'item_category_id'], ['item_templates', 'item_category_id']],
         ],
         'buyer_categories' => [
             'label' => 'Buyer categories', 'module' => 'master_data', 'model' => BuyerCategory::class, 'search' => ['code', 'name'],
@@ -59,10 +59,12 @@ return [
         'packing_types' => [
             'label' => 'Packing types', 'module' => 'master_data', 'model' => PackingType::class, 'search' => ['code', 'name'],
             'columns' => ['code' => $code(30), 'name' => $name(), 'active' => $active],
+            'used_by' => [['items', 'packing_type_id']],
         ],
         'hazard_classes' => [
             'label' => 'Hazard classes', 'module' => 'master_data', 'model' => HazardClass::class, 'search' => ['code', 'name'],
             'columns' => ['code' => $code(30), 'name' => $name(), 'description' => ['type' => 'text', 'required' => false, 'rules' => ['string', 'max:500']], 'active' => $active],
+            'used_by' => [['items', 'hazard_class_id'], ['item_templates', 'default_hazard_class_id']],
         ],
         'warranty_periods' => [
             'label' => 'Warranty periods', 'module' => 'master_data', 'model' => WarrantyPeriod::class, 'search' => ['name'],
@@ -71,10 +73,12 @@ return [
                 'months' => ['type' => 'int', 'required' => true, 'rules' => ['integer', 'between:0,120']],
                 'active' => $active,
             ],
+            'used_by' => [['items', 'warranty_period_id']],
         ],
         'units' => [
             'label' => 'Units', 'module' => 'master_data', 'model' => Unit::class, 'search' => ['code', 'name'],
             'columns' => ['code' => $code(20), 'name' => $name(60), 'active' => $active],
+            'used_by' => [['items', 'unit_id'], ['item_templates', 'default_unit_id']],
         ],
         'currencies' => [
             'label' => 'Currencies', 'module' => 'currencies', 'model' => Currency::class, 'search' => ['code', 'name'],
@@ -85,7 +89,7 @@ return [
                 'decimals' => ['type' => 'int', 'required' => false, 'rules' => ['integer', 'between:0,4']],
                 'active' => $active,
             ],
-            'used_by' => [['exchange_rates', 'from_currency_id'], ['exchange_rates', 'to_currency_id']],
+            'used_by' => [['exchange_rates', 'from_currency_id'], ['exchange_rates', 'to_currency_id'], ['price_lists', 'currency_id']],
         ],
         'exchange_rates' => [
             'label' => 'Exchange rates', 'module' => 'currencies', 'model' => ExchangeRate::class, 'search' => [],

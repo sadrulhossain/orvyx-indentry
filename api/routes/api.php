@@ -8,6 +8,9 @@ use App\Http\Controllers\Api\V1\BuyerFactoryController;
 use App\Http\Controllers\Api\V1\ContactPersonController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\ItemController;
+use App\Http\Controllers\Api\V1\ItemTemplateAttributeController;
+use App\Http\Controllers\Api\V1\ItemTemplateController;
 use App\Http\Controllers\Api\V1\LocalesController;
 use App\Http\Controllers\Api\V1\LogoutController;
 use App\Http\Controllers\Api\V1\MasterDataController;
@@ -21,6 +24,8 @@ use App\Http\Controllers\Api\V1\NotificationTemplateController;
 use App\Http\Controllers\Api\V1\NumberSeriesController;
 use App\Http\Controllers\Api\V1\PartyExpiryController;
 use App\Http\Controllers\Api\V1\PermissionController;
+use App\Http\Controllers\Api\V1\PriceListController;
+use App\Http\Controllers\Api\V1\PriceListLineController;
 use App\Http\Controllers\Api\V1\PrincipalController;
 use App\Http\Controllers\Api\V1\PrincipalImageController;
 use App\Http\Controllers\Api\V1\ProfileController;
@@ -130,6 +135,31 @@ Route::prefix('v1')->group(function (): void {
             Route::get('sales-persons/export', [SalesPersonController::class, 'export']);
             Route::get('sales-persons/{salesPerson}/buyers', [SalesPersonController::class, 'buyers']);
             Route::apiResource('sales-persons', SalesPersonController::class)->parameters(['sales-persons' => 'salesPerson']);
+        });
+
+        // Catalogue: item templates, items, price lists (licence module "items")
+        Route::middleware('licence:items')->group(function (): void {
+            Route::apiResource('item-templates', ItemTemplateController::class)->parameters(['item-templates' => 'itemTemplate']);
+            Route::get('item-templates/{itemTemplate}/attributes', [ItemTemplateAttributeController::class, 'index']);
+            Route::post('item-templates/{itemTemplate}/attributes', [ItemTemplateAttributeController::class, 'store']);
+            Route::patch('template-attributes/{attribute}', [ItemTemplateAttributeController::class, 'update']);
+            Route::delete('template-attributes/{attribute}', [ItemTemplateAttributeController::class, 'destroy']);
+
+            Route::get('items/export', [ItemController::class, 'export']);
+            Route::apiResource('items', ItemController::class);
+            Route::put('items/{item}/specs', [ItemController::class, 'specs']);
+            Route::get('items/{item}/prices', [ItemController::class, 'prices']);
+
+            Route::apiResource('price-lists', PriceListController::class)->parameters(['price-lists' => 'priceList']);
+            Route::post('price-lists/{priceList}/activate', [PriceListController::class, 'activate']);
+            Route::post('price-lists/{priceList}/archive', [PriceListController::class, 'archive']);
+            Route::post('price-lists/{priceList}/duplicate', [PriceListController::class, 'duplicate']);
+            Route::get('price-lists/{priceList}/lines', [PriceListLineController::class, 'index']);
+            Route::post('price-lists/{priceList}/lines', [PriceListLineController::class, 'store']);
+            Route::get('price-lists/{priceList}/lines/export', [PriceListLineController::class, 'export']);
+            Route::post('price-lists/{priceList}/lines/import', [PriceListLineController::class, 'import']);
+            Route::patch('price-list-lines/{line}', [PriceListLineController::class, 'update']);
+            Route::delete('price-list-lines/{line}', [PriceListLineController::class, 'destroy']);
         });
 
         // <make:module routes> new modules register their routes above this line
