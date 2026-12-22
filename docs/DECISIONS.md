@@ -176,3 +176,14 @@ against receipts (credit), a sales person's is share earned (credit) against pay
 (the "debit_note" number series) are not used: a correction is a cancelled invoice and a new one. The printed invoice never shows the sales share. Permissions: `commission_invoices.view|create|update|delete|issue`,
 `money_receipts.view|create|void`, `payment_vouchers.view|create|void`, `ledgers.view`; invoices, receipts and vouchers belong to the licence module `commission`, ledgers to `ledgers`. The licence
 module `commission_statement` is left for FI12 reports. Menus: Accounts > Commission invoices, Money receipts, Payment vouchers, Ledgers.
+
+## 021 - Dashboard and reports (FI12)
+2026-12-22. The dashboard keeps its contract (`data` counts, `series`) and adds counts that each need the module's view permission and a licensed module: open leads (not won or lost), open quotations
+(draft or sent), open orders (draft, confirmed or in progress), shipments in transit (booked or shipped) and overdue (past the ETA), and unpaid commission invoices (issued, not paid in full).
+Two series are added: orders by month over the last 6 months (orders confirmed or beyond; needs `orders.view`) and the commission still owed per currency (needs `commission_invoices.view`). Nothing is
+summed across currencies. Three reports, each also downloadable as CSV with `?format=csv`: the sales report (orders confirmed or beyond, by order date, grouped by month, buyer, sales person or principal,
+count and total per currency; needs `reports.view` and `orders.view`), the commission statement (commission accrued in the date range, cancelled left out, grouped by principal or sales person, per
+currency: accrued, billed, on invoices paid in full, the sales share and the share earned, which is the share on fully paid invoices as in decision 020) and the commission receivable (issued invoices not
+paid in full, as of today, aged by days past the due date: not due, 1 to 30, 31 to 60, over 60; an invoice with no due date counts as not due). The last two need `commission_statement.view`. The date range
+defaults to the year so far. Reports are computed from the live tables on each request and stored nowhere; no figure is converted between currencies. Permissions: `reports.view`,
+`commission_statement.view`; licence modules `reports` and `commission_statement`. Menu: Reports. The sales and viewer roles get `reports.view`; admin, manager and accounts get both.

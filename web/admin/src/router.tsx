@@ -12,6 +12,7 @@ import { OrderEditorPage } from './pages/OrderEditor'
 import { ShipmentEditorPage } from './pages/ShipmentEditor'
 import { CommissionInvoicePage } from './pages/CommissionInvoice'
 import { LedgersPage } from './pages/Ledgers'
+import { ReportsPage } from './pages/Reports'
 import { QuotationEditorPage } from './pages/QuotationEditor'
 import { PipelinePage } from './pages/Pipeline'
 import { MasterDataPage } from './pages/MasterData'
@@ -80,6 +81,14 @@ export const router = createBrowserRouter([
         element: (
           <RequirePermission permission="commission_invoices.view">
             <CommissionInvoicePage />
+          </RequirePermission>
+        ),
+      },
+      {
+        path: 'reports',
+        element: (
+          <RequirePermission permission="reports.view">
+            <ReportsPage />
           </RequirePermission>
         ),
       },

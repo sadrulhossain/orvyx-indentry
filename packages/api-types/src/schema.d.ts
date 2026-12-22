@@ -620,8 +620,10 @@ export interface paths {
         };
         /**
          * Dashboard counts
-         * @description Row counts for every module the user may view. Modules the user cannot view are left out.
-         *     With `audit.view`, `series.changes_by_day` counts audit entries for each of the last 14 days.
+         * @description Counts for every module the user may view; modules the user cannot view, or that are switched off, are left out. Business counts: `leads_open`, `quotations_open` (draft or sent),
+         *     `orders_open` (draft, confirmed or in progress), `shipments_in_transit` (booked or shipped), `shipments_overdue`, `invoices_unpaid` (issued commission invoices not paid in full).
+         *     With `audit.view`, `series.changes_by_day` counts audit entries for each of the last 14 days. With `orders.view`, `series.orders_by_month` counts orders (confirmed or beyond) for each
+         *     of the last 6 months. With `commission_invoices.view`, `series.receivable` lists what is still owed on issued commission invoices per currency.
          */
         get: operations["v1.dashboard"];
         put?: never;
@@ -2436,6 +2438,69 @@ export interface paths {
         put?: never;
         /** Create a draft quotation from a lead: its buyer, sales person and the items it asks for, priced from the price lists */
         post: operations["quotation.fromLead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sales report
+         * @description Orders that are confirmed or beyond (not draft or cancelled) dated within `from` and `to` (default: the year so far), grouped by `by` = `month` (default), `buyer`, `sales_person` or `principal`,
+         *     with the number of orders and their total per currency. `?format=csv` downloads it. Needs `reports.view` and `orders.view`.
+         */
+        get: operations["report.sales"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/commission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Commission statement
+         * @description Commission accrued within `from` and `to` (default: the year so far), grouped by `by` = `principal` (default) or `sales_person`, per currency: accrued, billed on a commission invoice,
+         *     on invoices paid in full, and the sales share accrued and earned (on fully paid invoices). Cancelled commission is left out. `?format=csv` downloads it.
+         */
+        get: operations["report.commission"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/receivables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Commission receivables
+         * @description What principals still owe on issued commission invoices today, per principal and currency, aged by days past the due date: not yet due, 1 to 30, 31 to 60 and over 60.
+         *     `?format=csv` downloads it.
+         */
+        get: operations["report.receivables"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4548,7 +4613,7 @@ export interface components {
             icon?: string | null;
             active?: boolean;
             /** @enum {string|null} */
-            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | "leads.view" | "leads.create" | "leads.update" | "leads.delete" | "leads.convert" | "activities.view" | "activities.create" | "activities.update" | "activities.delete" | "calendar.view" | "quotations.view" | "quotations.create" | "quotations.update" | "quotations.delete" | "quotations.send" | "quotations.view_cost" | "approval_rules.view" | "approval_rules.create" | "approval_rules.update" | "approval_rules.delete" | "approvals.view" | "approvals.request" | "approvals.decide" | "inspections.view" | "inspections.create" | "inspections.update" | "inspections.delete" | "orders.view" | "orders.create" | "orders.update" | "orders.delete" | "orders.confirm" | "orders.view_cost" | "proforma_invoices.view" | "proforma_invoices.create" | "proforma_invoices.update" | "purchase_orders.view" | "purchase_orders.create" | "purchase_orders.update" | "purchase_orders.issue" | "letters_of_credit.view" | "letters_of_credit.create" | "letters_of_credit.update" | "shipments.view" | "shipments.create" | "shipments.update" | "shipments.delete" | "shipments.ship" | "commission_rules.view" | "commission_rules.create" | "commission_rules.update" | "commission_rules.delete" | "commissions.view" | "commissions.accrue" | "commission_invoices.view" | "commission_invoices.create" | "commission_invoices.update" | "commission_invoices.delete" | "commission_invoices.issue" | "money_receipts.view" | "money_receipts.create" | "money_receipts.void" | "payment_vouchers.view" | "payment_vouchers.create" | "payment_vouchers.void" | "ledgers.view" | null;
+            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | "leads.view" | "leads.create" | "leads.update" | "leads.delete" | "leads.convert" | "activities.view" | "activities.create" | "activities.update" | "activities.delete" | "calendar.view" | "quotations.view" | "quotations.create" | "quotations.update" | "quotations.delete" | "quotations.send" | "quotations.view_cost" | "approval_rules.view" | "approval_rules.create" | "approval_rules.update" | "approval_rules.delete" | "approvals.view" | "approvals.request" | "approvals.decide" | "inspections.view" | "inspections.create" | "inspections.update" | "inspections.delete" | "orders.view" | "orders.create" | "orders.update" | "orders.delete" | "orders.confirm" | "orders.view_cost" | "proforma_invoices.view" | "proforma_invoices.create" | "proforma_invoices.update" | "purchase_orders.view" | "purchase_orders.create" | "purchase_orders.update" | "purchase_orders.issue" | "letters_of_credit.view" | "letters_of_credit.create" | "letters_of_credit.update" | "shipments.view" | "shipments.create" | "shipments.update" | "shipments.delete" | "shipments.ship" | "commission_rules.view" | "commission_rules.create" | "commission_rules.update" | "commission_rules.delete" | "commissions.view" | "commissions.accrue" | "commission_invoices.view" | "commission_invoices.create" | "commission_invoices.update" | "commission_invoices.delete" | "commission_invoices.issue" | "money_receipts.view" | "money_receipts.create" | "money_receipts.void" | "payment_vouchers.view" | "payment_vouchers.create" | "payment_vouchers.void" | "ledgers.view" | "reports.view" | "commission_statement.view" | null;
             path?: string | null;
         };
         /** StoreRoleRequest */
@@ -6609,6 +6674,12 @@ export interface operations {
                         data: {
                             users: number;
                             roles: number;
+                            leads_open: number;
+                            quotations_open: number;
+                            orders_open: number;
+                            shipments_in_transit: number;
+                            shipments_overdue: number;
+                            invoices_unpaid: number;
                         };
                         series: string;
                     };
@@ -11091,6 +11162,115 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "report.sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding"?: "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            label: string;
+                            currency: string;
+                            orders: number;
+                            total: string;
+                        }[];
+                        meta: {
+                            from: string;
+                            to: string;
+                            by: string | "month";
+                        };
+                    };
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "report.commission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding"?: "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            label: string;
+                            currency: string;
+                            accrued: string;
+                            invoiced: string;
+                            paid_invoices: string;
+                            sales_share: string;
+                            sales_earned: string;
+                        }[];
+                        meta: {
+                            from: string;
+                            to: string;
+                            by: string | "principal";
+                        };
+                    };
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "report.receivables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding"?: "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            label: string;
+                            currency: string;
+                            not_due: string;
+                            d1_30: string;
+                            d31_60: string;
+                            d61_plus: string;
+                            total: string;
+                        }[];
+                        meta: {
+                            as_of: string;
+                        };
+                    };
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
         };
     };
     "roles.index": {
