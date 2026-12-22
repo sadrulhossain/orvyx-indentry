@@ -2625,6 +2625,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/serial-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List serial records
+         * @description `?search=` (serial number, site), `?sort=`, `?shipment_id=`, `?shipment_line_id=`, `?installation_status=`, `?warranty=active|expired`, `?per_page=` (max 100).
+         */
+        get: operations["serial-records.index"];
+        put?: never;
+        /** Record a serial number for a unit on a shipment line (the shipment must be booked or later) */
+        post: operations["serial-records.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/serial-records/{serialRecord}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a serial record */
+        get: operations["serial-records.show"];
+        /** Update a serial record: installation details, warranty months, notes */
+        put: operations["serial-records.update"];
+        post?: never;
+        /** Delete a serial record that has no spares supplied against it */
+        delete: operations["serial-records.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/public/settings": {
         parameters: {
             query?: never;
@@ -2823,6 +2863,86 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shipment-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List shipment batches
+         * @description `?search=` (batch number), `?sort=`, `?shipment_id=`, `?shipment_line_id=`, `?expired=1|0`, `?per_page=` (max 100).
+         */
+        get: operations["shipment-batches.index"];
+        put?: never;
+        /** Record a batch of a shipment line (the shipment must be booked or later; batches add up to at most the line quantity) */
+        post: operations["shipment-batches.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/shipment-batches/{shipmentBatch}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a batch */
+        get: operations["shipment-batches.show"];
+        /** Update a batch */
+        put: operations["shipment-batches.update"];
+        post?: never;
+        /** Delete a batch */
+        delete: operations["shipment-batches.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/spare-supplies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List spares supplied
+         * @description `?sort=`, `?serial_record_id=`, `?item_id=`, `?per_page=` (max 100).
+         */
+        get: operations["spare-supplies.index"];
+        put?: never;
+        /** Record a spare part supplied for a shipped unit */
+        post: operations["spare-supplies.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/spare-supplies/{spareSupply}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a spare supply */
+        get: operations["spare-supplies.show"];
+        /** Update a spare supply */
+        put: operations["spare-supplies.update"];
+        post?: never;
+        /** Delete a spare supply */
+        delete: operations["spare-supplies.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4479,9 +4599,81 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
+        /**
+         * SerialRecordRequest
+         * @description Create (POST) and update (PATCH) of a serial record; update takes only the fields sent and cannot move it to another line.
+         */
+        SerialRecordRequest: {
+            shipment_line_id: number;
+            serial_number: string;
+            /** @enum {string} */
+            installation_status?: "pending" | "installed" | "commissioned";
+            /** Format: date-time */
+            installed_on?: string | null;
+            installed_by?: string | null;
+            site?: string | null;
+            warranty_months?: number | null;
+            notes?: string | null;
+        };
+        /** SerialRecordResource */
+        SerialRecordResource: {
+            id: number;
+            shipment_line_id: number;
+            shipment_id: number;
+            shipment_code: string;
+            item_code: string | null;
+            item_name: string | null;
+            serial_number: string;
+            installation_status: string;
+            installed_on: string | null;
+            installed_by: string | null;
+            site: string | null;
+            warranty_months: number | null;
+            warranty_starts_on: string | null;
+            warranty_ends_on: string | null;
+            warranty_status: string;
+            notes: string | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** SettingResource */
         SettingResource: {
             [key: string]: unknown;
+        };
+        /**
+         * ShipmentBatchRequest
+         * @description Create (POST) and update (PATCH) of a batch; update takes only the fields sent and cannot move it to another line.
+         */
+        ShipmentBatchRequest: {
+            shipment_line_id: number;
+            batch_no: string;
+            qty: number;
+            /** Format: date-time */
+            mfg_date?: string | null;
+            /** Format: date-time */
+            expiry_date?: string | null;
+            notes?: string | null;
+        };
+        /** ShipmentBatchResource */
+        ShipmentBatchResource: {
+            id: number;
+            shipment_line_id: number;
+            shipment_id: number;
+            shipment_code: string;
+            item_code: string | null;
+            item_name: string | null;
+            batch_no: string;
+            qty: string;
+            mfg_date: string | null;
+            expiry_date: string | null;
+            expired: boolean;
+            notes: string | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
         };
         /**
          * ShipmentRequest
@@ -4606,6 +4798,34 @@ export interface components {
             /** Format: date */
             on?: string | null;
         };
+        /**
+         * SpareSupplyRequest
+         * @description Create (POST) and update (PATCH) of a spare supplied for a unit; update cannot move it to another unit.
+         */
+        SpareSupplyRequest: {
+            serial_record_id: number;
+            item_id: number;
+            qty: number;
+            /** Format: date-time */
+            supplied_on: string;
+            notes?: string | null;
+        };
+        /** SpareSupplyResource */
+        SpareSupplyResource: {
+            id: number;
+            serial_record_id: number;
+            serial_number: string;
+            item_id: number;
+            item_code: string;
+            item_name: string;
+            qty: string;
+            supplied_on: string;
+            notes: string | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** StoreMenuRequest */
         StoreMenuRequest: {
             parent_id?: number | null;
@@ -4613,7 +4833,7 @@ export interface components {
             icon?: string | null;
             active?: boolean;
             /** @enum {string|null} */
-            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | "leads.view" | "leads.create" | "leads.update" | "leads.delete" | "leads.convert" | "activities.view" | "activities.create" | "activities.update" | "activities.delete" | "calendar.view" | "quotations.view" | "quotations.create" | "quotations.update" | "quotations.delete" | "quotations.send" | "quotations.view_cost" | "approval_rules.view" | "approval_rules.create" | "approval_rules.update" | "approval_rules.delete" | "approvals.view" | "approvals.request" | "approvals.decide" | "inspections.view" | "inspections.create" | "inspections.update" | "inspections.delete" | "orders.view" | "orders.create" | "orders.update" | "orders.delete" | "orders.confirm" | "orders.view_cost" | "proforma_invoices.view" | "proforma_invoices.create" | "proforma_invoices.update" | "purchase_orders.view" | "purchase_orders.create" | "purchase_orders.update" | "purchase_orders.issue" | "letters_of_credit.view" | "letters_of_credit.create" | "letters_of_credit.update" | "shipments.view" | "shipments.create" | "shipments.update" | "shipments.delete" | "shipments.ship" | "commission_rules.view" | "commission_rules.create" | "commission_rules.update" | "commission_rules.delete" | "commissions.view" | "commissions.accrue" | "commission_invoices.view" | "commission_invoices.create" | "commission_invoices.update" | "commission_invoices.delete" | "commission_invoices.issue" | "money_receipts.view" | "money_receipts.create" | "money_receipts.void" | "payment_vouchers.view" | "payment_vouchers.create" | "payment_vouchers.void" | "ledgers.view" | "reports.view" | "commission_statement.view" | null;
+            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | "leads.view" | "leads.create" | "leads.update" | "leads.delete" | "leads.convert" | "activities.view" | "activities.create" | "activities.update" | "activities.delete" | "calendar.view" | "quotations.view" | "quotations.create" | "quotations.update" | "quotations.delete" | "quotations.send" | "quotations.view_cost" | "approval_rules.view" | "approval_rules.create" | "approval_rules.update" | "approval_rules.delete" | "approvals.view" | "approvals.request" | "approvals.decide" | "inspections.view" | "inspections.create" | "inspections.update" | "inspections.delete" | "orders.view" | "orders.create" | "orders.update" | "orders.delete" | "orders.confirm" | "orders.view_cost" | "proforma_invoices.view" | "proforma_invoices.create" | "proforma_invoices.update" | "purchase_orders.view" | "purchase_orders.create" | "purchase_orders.update" | "purchase_orders.issue" | "letters_of_credit.view" | "letters_of_credit.create" | "letters_of_credit.update" | "shipments.view" | "shipments.create" | "shipments.update" | "shipments.delete" | "shipments.ship" | "serial_records.view" | "serial_records.create" | "serial_records.update" | "serial_records.delete" | "shipment_batches.view" | "shipment_batches.create" | "shipment_batches.update" | "shipment_batches.delete" | "spare_supplies.view" | "spare_supplies.create" | "spare_supplies.update" | "spare_supplies.delete" | "commission_rules.view" | "commission_rules.create" | "commission_rules.update" | "commission_rules.delete" | "commissions.view" | "commissions.accrue" | "commission_invoices.view" | "commission_invoices.create" | "commission_invoices.update" | "commission_invoices.delete" | "commission_invoices.issue" | "money_receipts.view" | "money_receipts.create" | "money_receipts.void" | "payment_vouchers.view" | "payment_vouchers.create" | "payment_vouchers.void" | "ledgers.view" | "reports.view" | "commission_statement.view" | null;
             path?: string | null;
         };
         /** StoreRoleRequest */
@@ -11654,6 +11874,169 @@ export interface operations {
             };
         };
     };
+    "serial-records.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `SerialRecordResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SerialRecordResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "serial-records.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SerialRecordRequest"];
+            };
+        };
+        responses: {
+            /** @description `SerialRecordResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SerialRecordResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "serial-records.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The serial record ID */
+                serialRecord: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `SerialRecordResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SerialRecordResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "serial-records.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The serial record ID */
+                serialRecord: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SerialRecordRequest"];
+            };
+        };
+        responses: {
+            /** @description `SerialRecordResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SerialRecordResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "serial-records.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The serial record ID */
+                serialRecord: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "setting.publicShow": {
         parameters: {
             query?: never;
@@ -12087,6 +12470,332 @@ export interface operations {
                         data: unknown[];
                     };
                 };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "shipment-batches.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ShipmentBatchResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentBatchResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "shipment-batches.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipmentBatchRequest"];
+            };
+        };
+        responses: {
+            /** @description `ShipmentBatchResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentBatchResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "shipment-batches.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The shipment batch ID */
+                shipmentBatch: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ShipmentBatchResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentBatchResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "shipment-batches.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The shipment batch ID */
+                shipmentBatch: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipmentBatchRequest"];
+            };
+        };
+        responses: {
+            /** @description `ShipmentBatchResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentBatchResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "shipment-batches.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The shipment batch ID */
+                shipmentBatch: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "spare-supplies.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `SpareSupplyResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SpareSupplyResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "spare-supplies.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpareSupplyRequest"];
+            };
+        };
+        responses: {
+            /** @description `SpareSupplyResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SpareSupplyResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "spare-supplies.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The spare supply ID */
+                spareSupply: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `SpareSupplyResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SpareSupplyResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "spare-supplies.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The spare supply ID */
+                spareSupply: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpareSupplyRequest"];
+            };
+        };
+        responses: {
+            /** @description `SpareSupplyResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SpareSupplyResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "spare-supplies.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The spare supply ID */
+                spareSupply: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];

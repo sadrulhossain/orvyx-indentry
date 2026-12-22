@@ -17,4 +17,4 @@
 
 ## Contents of the first release
 
-Parties, catalogue, leads, quotations with approvals and inspections, proforma invoice, purchase order, orders and LC, shipments, commission rules and accrual, commission invoices, receipts, vouchers and ledgers, dashboard and three reports. After-shipment records (serial numbers, installation, warranty, spares, batches) follow in FI14.
+Parties, catalogue, leads, quotations with approvals and inspections, proforma invoice, purchase order, orders and LC, shipments, commission rules and accrual, commission invoices, receipts, vouchers and ledgers, dashboard and three reports. After-shipment records: serial numbers, installation, warranty, batches and spares supplied.

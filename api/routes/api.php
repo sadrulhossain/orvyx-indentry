@@ -50,9 +50,12 @@ use App\Http\Controllers\Api\V1\QuotationController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SalesPersonController;
+use App\Http\Controllers\Api\V1\SerialRecordController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
+use App\Http\Controllers\Api\V1\ShipmentBatchController;
 use App\Http\Controllers\Api\V1\ShipmentController;
+use App\Http\Controllers\Api\V1\SpareSupplyController;
 use App\Http\Controllers\Api\V1\UnitConversionController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserCsvController;
@@ -210,6 +213,13 @@ Route::prefix('v1')->group(function (): void {
             Route::post('quotations/{quotation}/decision', [QuotationController::class, 'decide']);
             Route::post('quotations/{quotation}/cancel', [QuotationController::class, 'cancel']);
             Route::post('leads/{lead}/quotation', [QuotationController::class, 'fromLead']);
+        });
+
+        // After-shipment records (licence module "after_shipment")
+        Route::middleware('licence:after_shipment')->group(function (): void {
+            Route::apiResource('serial-records', SerialRecordController::class)->parameters(['serial-records' => 'serial_record']);
+            Route::apiResource('shipment-batches', ShipmentBatchController::class)->parameters(['shipment-batches' => 'shipment_batch']);
+            Route::apiResource('spare-supplies', SpareSupplyController::class)->parameters(['spare-supplies' => 'spare_supply']);
         });
 
         // Commission (licence module "commission")

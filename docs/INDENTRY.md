@@ -14,6 +14,8 @@ Indenting platform for traders of machinery, spares and chemicals. This page fol
 8. **Billing**: commission invoices to the principal, money receipts, vouchers for the sales person's share, and ledgers per principal and sales person.
 9. **Reports**: sales, commission statement and commission receivable (aged), each with a CSV download.
 
+After delivery, each unit keeps its serial number, installation and warranty; chemicals are traced by batch and expiry date; spares supplied later are recorded against the unit (the After shipment panel on the shipment page).
+
 ## Roles
 
 `admin` and `manager` see everything; `accounts` sees billing and reports; `sales` works leads to orders and sees the sales report; `viewer` reads. A superadmin bypasses checks. Permissions are declared in `api/config/permissions.php` and applied with `permissions:sync`.
@@ -24,7 +26,7 @@ Company name, logo, bank accounts and document headers come from settings. Nothi
 
 ## Sample data
 
-`make demo` adds sample parties, catalogue, leads, quotations, an order and a delivered shipment with its commission. `make demo-reset` wipes the development database and rebuilds it (local only). All names are dummy.
+`make demo` adds sample parties, catalogue, leads, quotations, an order and a delivered shipment with its commission, serial number, batch and spare. `make demo-reset` wipes the development database and rebuilds it (local only). All names are dummy.
 
 ## Money
 
