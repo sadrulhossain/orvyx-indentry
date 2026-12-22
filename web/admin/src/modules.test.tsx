@@ -273,3 +273,18 @@ describe('commission lists', () => {
     expect(byKey('commissions')).toMatchObject({ path: '/commissions', endpoint: '/v1/commissions', canCreate: false })
   })
 })
+
+describe('commission billing lists', () => {
+  it('registers invoices, read-only receipts and vouchers that can be voided', () => {
+    expect(byKey('commission_invoices')).toMatchObject({ path: '/commission-invoices', endpoint: '/v1/commission-invoices' })
+    expect(byKey('money_receipts')).toMatchObject({ path: '/money-receipts', canCreate: false })
+    expect(byKey('payment_vouchers').rowActions?.map((a) => a.permission)).toEqual(['payment_vouchers.void'])
+  })
+
+  it('opens an invoice only while it is a draft for deletion, and never for editing in the dialog', () => {
+    const m = byKey('commission_invoices')
+    expect(m.rowCanEdit!({ id: 1, status: 'draft' })).toBe(false)
+    expect(m.rowCanDelete!({ id: 1, status: 'draft' })).toBe(true)
+    expect(m.rowCanDelete!({ id: 1, status: 'issued' })).toBe(false)
+  })
+})

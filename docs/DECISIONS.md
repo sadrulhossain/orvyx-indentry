@@ -161,3 +161,18 @@ the rule name, rates and amounts it was made under, so editing or deleting a rul
 user redo the open accruals of a shipment that has left under today's rules (cancelled accruals stay). The sales share is zero when the order has no sales person. Nothing is invoiced or paid here:
 commission invoices, receipts and payouts are FI11. Permissions: `commission_rules.view|create|update|delete`, `commissions.view|accrue`; licence module `commission`. Menus: Accounts > Commission,
 Setup > Commission rules. The sample data has two rules and the sample shipment marked shipped, so there is commission to see.
+
+## 020 - Commission invoices, receipts, payouts and ledgers (FI11)
+2026-12-22. A commission invoice bills a principal for accrued commission that is on no invoice yet, in one currency: all of it, or only the `commission_ids` named. It takes the "commission_invoice"
+number (CI-), is draft until issued (a draft can change its dates and notes, or be deleted), and once issued is fixed and carries the bank account for its currency from settings, as proforma invoices
+do. Its total is the sum of the commission it bills; the due date defaults to the invoice date plus `commissions.due_days` (30). Cancelling a draft or an issued invoice with nothing received frees its
+commission to be billed again; once money has been received its receipts must be voided first. Paid, part paid and unpaid are worked out from the receipts, not stored as a status. A money receipt (MR-)
+records money a principal paid against an issued invoice, cannot be more than what is outstanding and is never edited or deleted, only voided; the invoice's received amount is recomputed from the
+receipts that are not void. A shipment whose commission is on an invoice cannot be cancelled until that invoice is cancelled, and its invoiced commission is not redone by recalculate. The sales
+person's share is owed once the invoice it is on is paid in full (not in proportion to part payments). A payment voucher (PV-) pays out that share: it cannot be more than the share earned in the
+currency less what has been paid out, payouts to one person are serialised, and a voucher is only voided, never edited or deleted. Voiding a receipt after a share was paid out can leave the person paid
+more than is earned; the ledger then shows a negative balance for them to settle by hand. Ledgers are worked out from the documents and stored nowhere: a principal's ledger is invoices issued (debit)
+against receipts (credit), a sales person's is share earned (credit) against payouts (debit), each with a running balance and a balance per currency; `?currency_id=` narrows one. Debit notes
+(the "debit_note" number series) are not used: a correction is a cancelled invoice and a new one. The printed invoice never shows the sales share. Permissions: `commission_invoices.view|create|update|delete|issue`,
+`money_receipts.view|create|void`, `payment_vouchers.view|create|void`, `ledgers.view`; invoices, receipts and vouchers belong to the licence module `commission`, ledgers to `ledgers`. The licence
+module `commission_statement` is left for FI12 reports. Menus: Accounts > Commission invoices, Money receipts, Payment vouchers, Ledgers.

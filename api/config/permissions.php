@@ -181,6 +181,26 @@ return [
             'view' => 'View accrued commission',
             'accrue' => 'Recalculate open commission of a shipment',
         ],
+        'commission_invoices' => [
+            'view' => 'View commission invoices',
+            'create' => 'Create commission invoices',
+            'update' => 'Edit draft commission invoices',
+            'delete' => 'Delete draft commission invoices',
+            'issue' => 'Issue and cancel commission invoices',
+        ],
+        'money_receipts' => [
+            'view' => 'View money receipts',
+            'create' => 'Record money received',
+            'void' => 'Void money receipts',
+        ],
+        'payment_vouchers' => [
+            'view' => 'View payment vouchers',
+            'create' => 'Pay out sales shares',
+            'void' => 'Void payment vouchers',
+        ],
+        'ledgers' => [
+            'view' => 'View principal and sales person ledgers',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 
@@ -205,6 +225,7 @@ return [
             'approval_rules.view', 'approval_rules.create', 'approval_rules.update', 'approval_rules.delete', 'approvals.view', 'approvals.request', 'approvals.decide', 'inspections.view', 'inspections.create', 'inspections.update', 'inspections.delete',
             'orders.view', 'orders.create', 'orders.update', 'orders.delete', 'orders.confirm', 'orders.view_cost', 'proforma_invoices.view', 'proforma_invoices.create', 'proforma_invoices.update', 'purchase_orders.view', 'purchase_orders.create', 'purchase_orders.update', 'purchase_orders.issue', 'letters_of_credit.view', 'letters_of_credit.create', 'letters_of_credit.update', 'shipments.view', 'shipments.create', 'shipments.update', 'shipments.delete', 'shipments.ship',
             'commission_rules.view', 'commission_rules.create', 'commission_rules.update', 'commission_rules.delete', 'commissions.view', 'commissions.accrue',
+            'commission_invoices.view', 'commission_invoices.create', 'commission_invoices.update', 'commission_invoices.delete', 'commission_invoices.issue', 'money_receipts.view', 'money_receipts.create', 'money_receipts.void', 'payment_vouchers.view', 'payment_vouchers.create', 'payment_vouchers.void', 'ledgers.view',
         ],
         'manager' => [
             'dashboard.view', 'settings.view', 'number_series.view', 'users.view', 'audit.view',
@@ -220,9 +241,10 @@ return [
             'approval_rules.view', 'approval_rules.create', 'approval_rules.update', 'approvals.view', 'approvals.request', 'approvals.decide', 'inspections.view', 'inspections.create', 'inspections.update',
             'orders.view', 'orders.create', 'orders.update', 'orders.confirm', 'orders.view_cost', 'proforma_invoices.view', 'proforma_invoices.create', 'proforma_invoices.update', 'purchase_orders.view', 'purchase_orders.create', 'purchase_orders.update', 'purchase_orders.issue', 'letters_of_credit.view', 'letters_of_credit.create', 'letters_of_credit.update', 'shipments.view', 'shipments.create', 'shipments.update', 'shipments.ship',
             'commission_rules.view', 'commission_rules.create', 'commission_rules.update', 'commissions.view', 'commissions.accrue',
+            'commission_invoices.view', 'commission_invoices.create', 'commission_invoices.update', 'commission_invoices.issue', 'money_receipts.view', 'money_receipts.create', 'payment_vouchers.view', 'payment_vouchers.create', 'ledgers.view',
         ],
         'sales' => ['dashboard.view', 'master_data.view', 'currencies.view', 'buyers.view', 'buyers.create', 'buyers.update', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'items.create', 'items.update', 'price_lists.view', 'leads.view', 'leads.create', 'leads.update', 'leads.convert', 'activities.view', 'activities.create', 'activities.update', 'activities.delete', 'calendar.view', 'quotations.view', 'quotations.create', 'quotations.update', 'quotations.send', 'approvals.view', 'approvals.request', 'inspections.view', 'inspections.create', 'inspections.update', 'orders.view', 'orders.create', 'orders.update', 'proforma_invoices.view', 'proforma_invoices.create', 'purchase_orders.view', 'letters_of_credit.view', 'shipments.view', 'shipments.create', 'shipments.update'],
-        'accounts' => ['dashboard.view', 'number_series.view', 'master_data.view', 'currencies.view', 'currencies.create', 'currencies.update', 'buyers.view', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'price_lists.view', 'price_lists.create', 'price_lists.update', 'quotations.view', 'quotations.view_cost', 'approvals.view', 'inspections.view', 'orders.view', 'orders.view_cost', 'proforma_invoices.view', 'proforma_invoices.create', 'proforma_invoices.update', 'purchase_orders.view', 'letters_of_credit.view', 'letters_of_credit.create', 'letters_of_credit.update', 'shipments.view', 'commission_rules.view', 'commissions.view'],
+        'accounts' => ['dashboard.view', 'number_series.view', 'master_data.view', 'currencies.view', 'currencies.create', 'currencies.update', 'buyers.view', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'price_lists.view', 'price_lists.create', 'price_lists.update', 'quotations.view', 'quotations.view_cost', 'approvals.view', 'inspections.view', 'orders.view', 'orders.view_cost', 'proforma_invoices.view', 'proforma_invoices.create', 'proforma_invoices.update', 'purchase_orders.view', 'letters_of_credit.view', 'letters_of_credit.create', 'letters_of_credit.update', 'shipments.view', 'commission_rules.view', 'commissions.view', 'commission_invoices.view', 'commission_invoices.create', 'commission_invoices.update', 'commission_invoices.issue', 'money_receipts.view', 'money_receipts.create', 'money_receipts.void', 'payment_vouchers.view', 'payment_vouchers.create', 'payment_vouchers.void', 'ledgers.view'],
         'viewer' => ['dashboard.view', 'master_data.view', 'currencies.view', 'buyers.view', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'price_lists.view', 'leads.view', 'activities.view', 'calendar.view', 'quotations.view', 'approvals.view', 'inspections.view', 'orders.view', 'proforma_invoices.view', 'purchase_orders.view', 'letters_of_credit.view', 'shipments.view'],
     ],
 

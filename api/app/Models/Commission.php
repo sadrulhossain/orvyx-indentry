@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property Carbon $accrued_on
  */
 #[Fillable(['shipment_id', 'shipment_line_id', 'order_id', 'principal_id', 'sales_person_id', 'commission_rule_id', 'rule_name', 'currency_id', 'base_amount', 'rate_percent',
-    'amount', 'sales_share_percent', 'sales_amount', 'accrued_on', 'status'])]
+    'amount', 'sales_share_percent', 'sales_amount', 'accrued_on', 'status', 'commission_invoice_id'])]
 class Commission extends Model
 {
     use Auditable;
@@ -53,5 +53,11 @@ class Commission extends Model
     public function currency(): BelongsTo
     {
         return $this->belongsTo(Currency::class);
+    }
+
+    /** @return BelongsTo<CommissionInvoice, $this> */
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(CommissionInvoice::class, 'commission_invoice_id');
     }
 }

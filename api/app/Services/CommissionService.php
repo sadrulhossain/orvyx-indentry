@@ -25,7 +25,7 @@ final class CommissionService
         }
 
         if ($shipment->status === 'cancelled') {
-            Commission::query()->where('shipment_id', $shipment->id)->where('status', 'accrued')->update(['status' => 'cancelled']);
+            Commission::query()->where('shipment_id', $shipment->id)->where('status', 'accrued')->whereNull('commission_invoice_id')->update(['status' => 'cancelled']);
 
             return;
         }
@@ -49,7 +49,7 @@ final class CommissionService
         foreach ($shipment->lines()->with('orderLine.item')->get() as $line) {
             $existing = Commission::query()->where('shipment_line_id', $line->id)->first();
 
-            if ($existing !== null && ! ($refresh && $existing->status === 'accrued')) {
+            if ($existing !== null && ! ($refresh && $existing->status === 'accrued' && $existing->commission_invoice_id === null)) {
                 continue;
             }
 

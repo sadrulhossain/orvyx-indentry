@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ShipmentRequest;
 use App\Http\Requests\Api\V1\ShipmentStatusRequest;
 use App\Http\Resources\Api\V1\ShipmentResource;
+use App\Models\Commission;
 use App\Models\Order;
 use App\Models\Shipment;
 use App\Services\CommissionService;
@@ -165,6 +166,10 @@ class ShipmentController extends Controller
     {
         Gate::authorize('update', $shipment);
         $this->mustBe($shipment, ['planned', 'booked', 'shipped'], 'Only a shipment that has not arrived can be cancelled.');
+
+        if (Commission::query()->where('shipment_id', $shipment->id)->whereNotNull('commission_invoice_id')->exists()) {
+            throw ValidationException::withMessages(['status' => 'The commission of this shipment is on a commission invoice. Cancel that invoice first.']);
+        }
 
         DB::transaction(function () use ($shipment): void {
             $shipment->update(['status' => 'cancelled']);
