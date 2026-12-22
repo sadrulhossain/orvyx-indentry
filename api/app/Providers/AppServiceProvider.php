@@ -42,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Signed-in API calls are limited per account, anonymous reads per address (the api vhost passes the real client address on).
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(300)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        RateLimiter::for('reports', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         RateLimiter::for('public', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 
         Gate::policy(Role::class, RolePolicy::class);

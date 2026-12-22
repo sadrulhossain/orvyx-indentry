@@ -18,7 +18,7 @@ Starter history (W and U phases) is in the starter repository; see docs/SYNC.md.
 | [x] | FI10 | Commission rules and accrual | L |
 | [x] | FI11 | Commission invoices, receipts, payouts and ledgers | L |
 | [x] | FI12 | Dashboard and reports | M |
-| [ ] | FI13 | Hardening, demo data, documents and release | M |
+| [x] | FI13 | Hardening, demo data, documents and release | M |
 | [ ] | FI14 | After-shipment records: serial numbers, installation, warranty, spares, batches | M |
 
 Demo path: FI0 to FI4 and FI6 to FI10.

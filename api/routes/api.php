@@ -229,8 +229,8 @@ Route::prefix('v1')->group(function (): void {
         });
 
         // Reports (licence modules "reports" and "commission_statement")
-        Route::middleware(['licence:reports', 'can:reports.view'])->get('reports/sales', [ReportController::class, 'sales']);
-        Route::middleware(['licence:commission_statement', 'can:commission_statement.view'])->group(function (): void {
+        Route::middleware(['licence:reports', 'can:reports.view', 'throttle:reports'])->get('reports/sales', [ReportController::class, 'sales']);
+        Route::middleware(['licence:commission_statement', 'can:commission_statement.view', 'throttle:reports'])->group(function (): void {
             Route::get('reports/commission', [ReportController::class, 'commission']);
             Route::get('reports/receivables', [ReportController::class, 'receivables']);
         });
