@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\BuyerController;
 use App\Http\Controllers\Api\V1\BuyerFactoryController;
 use App\Http\Controllers\Api\V1\CalendarController;
 use App\Http\Controllers\Api\V1\CommissionController;
+use App\Http\Controllers\Api\V1\CommissionInvoiceController;
 use App\Http\Controllers\Api\V1\CommissionRuleController;
 use App\Http\Controllers\Api\V1\ContactPersonController;
 use App\Http\Controllers\Api\V1\DashboardController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Api\V1\ItemTemplateAttributeController;
 use App\Http\Controllers\Api\V1\ItemTemplateController;
 use App\Http\Controllers\Api\V1\LeadController;
 use App\Http\Controllers\Api\V1\LeadItemController;
+use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\LetterOfCreditController;
 use App\Http\Controllers\Api\V1\LocalesController;
 use App\Http\Controllers\Api\V1\LogoutController;
@@ -30,10 +32,12 @@ use App\Http\Controllers\Api\V1\MeMenusController;
 use App\Http\Controllers\Api\V1\MeNotificationController;
 use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\MeSessionController;
+use App\Http\Controllers\Api\V1\MoneyReceiptController;
 use App\Http\Controllers\Api\V1\NotificationTemplateController;
 use App\Http\Controllers\Api\V1\NumberSeriesController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PartyExpiryController;
+use App\Http\Controllers\Api\V1\PaymentVoucherController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\PriceListController;
 use App\Http\Controllers\Api\V1\PriceListLineController;
@@ -212,6 +216,21 @@ Route::prefix('v1')->group(function (): void {
             Route::apiResource('commission-rules', CommissionRuleController::class)->parameters(['commission-rules' => 'commission_rule']);
             Route::get('commissions', [CommissionController::class, 'index']);
             Route::post('shipments/{shipment}/commissions/recalculate', [CommissionController::class, 'recalculate']);
+            Route::apiResource('commission-invoices', CommissionInvoiceController::class)->parameters(['commission-invoices' => 'commission_invoice']);
+            Route::post('commission-invoices/{commission_invoice}/issue', [CommissionInvoiceController::class, 'issue']);
+            Route::post('commission-invoices/{commission_invoice}/cancel', [CommissionInvoiceController::class, 'cancel']);
+            Route::get('commission-invoices/{commission_invoice}/document', [CommissionInvoiceController::class, 'document']);
+            Route::post('commission-invoices/{commission_invoice}/receipts', [MoneyReceiptController::class, 'store']);
+            Route::get('money-receipts', [MoneyReceiptController::class, 'index']);
+            Route::post('money-receipts/{money_receipt}/void', [MoneyReceiptController::class, 'void']);
+            Route::apiResource('payment-vouchers', PaymentVoucherController::class)->only(['index', 'store']);
+            Route::post('payment-vouchers/{payment_voucher}/void', [PaymentVoucherController::class, 'void']);
+        });
+
+        // Ledgers (licence module "ledgers")
+        Route::middleware(['licence:ledgers', 'can:ledgers.view'])->group(function (): void {
+            Route::get('ledgers/principals/{principal}', [LedgerController::class, 'principal']);
+            Route::get('ledgers/sales-persons/{sales_person}', [LedgerController::class, 'salesPerson']);
         });
 
         // Approvals and inspections (licence module "approvals")

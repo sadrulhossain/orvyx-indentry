@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             OrdersModuleSeeder::class,
             ShipmentsModuleSeeder::class,
             CommissionModuleSeeder::class,
+            CommissionBillingModuleSeeder::class,
             NumberSeriesModuleSeeder::class,
             // <make:module seeders> new module seeders are added above this line
             SuperadminSeeder::class,

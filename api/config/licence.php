@@ -18,7 +18,7 @@ return [
     ],
 
     // Permission modules that belong to a licensed module under another name (buyers.view is part of 'parties').
-    'permission_modules' => ['buyers' => 'parties', 'principals' => 'parties', 'sales_persons' => 'parties', 'item_templates' => 'items', 'price_lists' => 'items', 'leads' => 'crm', 'activities' => 'crm', 'calendar' => 'crm', 'proforma_invoices' => 'orders', 'purchase_orders' => 'orders', 'letters_of_credit' => 'orders', 'commission_rules' => 'commission', 'commissions' => 'commission', 'approval_rules' => 'approvals', 'inspections' => 'approvals'],
+    'permission_modules' => ['buyers' => 'parties', 'principals' => 'parties', 'sales_persons' => 'parties', 'item_templates' => 'items', 'price_lists' => 'items', 'leads' => 'crm', 'activities' => 'crm', 'calendar' => 'crm', 'proforma_invoices' => 'orders', 'purchase_orders' => 'orders', 'letters_of_credit' => 'orders', 'commission_rules' => 'commission', 'commissions' => 'commission', 'commission_invoices' => 'commission', 'money_receipts' => 'commission', 'payment_vouchers' => 'commission', 'approval_rules' => 'approvals', 'inspections' => 'approvals'],
 
     'disabled' => array_values(array_filter(array_map('trim', explode(',', (string) env('LICENCE_DISABLED', ''))))),
 

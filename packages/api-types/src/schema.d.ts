@@ -440,6 +440,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/commission-invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List commission invoices
+         * @description `?search=` (code), `?sort=`, `?status=draft|issued|cancelled`, `?payment=unpaid|partial|paid`, `?overdue=1`, `?principal_id=`, `?per_page=` (max 100). Newest first.
+         */
+        get: operations["commission-invoices.index"];
+        put?: never;
+        /**
+         * Create a draft commission invoice
+         * @description Takes the principal's accrued commission in the currency that is on no invoice yet: all of it, or only `commission_ids`. Fails when there is none.
+         *     Due date defaults to the invoice date plus `commissions.due_days`.
+         */
+        post: operations["commission-invoices.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/commission-invoices/{commissionInvoice}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show a commission invoice with its lines (the commission it bills) and its receipts */
+        get: operations["commission-invoices.show"];
+        /** Change the dates and notes of a draft */
+        put: operations["commission-invoices.update"];
+        post?: never;
+        /** Delete a draft; its commission can be billed again */
+        delete: operations["commission-invoices.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/commission-invoices/{commissionInvoice}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a draft: it takes the bank account for its currency and is fixed from then on */
+        post: operations["commissionInvoice.issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/commission-invoices/{commissionInvoice}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a draft or an issued invoice with no money received (void its receipts first); its commission can be billed again */
+        post: operations["commissionInvoice.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/commission-invoices/{commissionInvoice}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The data of the printable invoice: company, the bank account it was issued with, the principal and the commission billed (no sales shares) */
+        get: operations["commissionInvoice.document"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/commission-rules": {
         parameters: {
             query?: never;
@@ -928,6 +1023,48 @@ export interface paths {
         patch: operations["leadItem.update"];
         trace?: never;
     };
+    "/v1/ledgers/principals/{principal}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ledger of a principal
+         * @description What we billed (issued commission invoices) against what they paid (money receipts), oldest first, with the running balance and the balance per currency.
+         *     `?currency_id=` narrows it to one currency. A positive balance is owed to us.
+         */
+        get: operations["ledger.principal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ledgers/sales-persons/{salesPerson}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ledger of a sales person
+         * @description The share earned on fully paid commission invoices against the payouts made, oldest first, with the running balance and the balance per currency.
+         *     `?currency_id=` narrows it to one currency. A positive balance is still payable to them.
+         */
+        get: operations["ledger.salesPerson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/orders/{order}/letter-of-credit": {
         parameters: {
             query?: never;
@@ -1334,6 +1471,60 @@ export interface paths {
         patch: operations["menu.update"];
         trace?: never;
     };
+    "/v1/commission-invoices/{commissionInvoice}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record money received against an issued commission invoice; it cannot be more than what is outstanding */
+        post: operations["moneyReceipt.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/money-receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List money receipts
+         * @description `?search=` (code, reference), `?sort=`, `?status=recorded|void`, `?commission_invoice_id=`, `?per_page=` (max 100). Newest first.
+         */
+        get: operations["moneyReceipt.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/money-receipts/{moneyReceipt}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void a mistaken receipt: the invoice shows the money as not received (a share already paid out may then exceed what is earned) */
+        post: operations["moneyReceipt.void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/notification-templates": {
         parameters: {
             query?: never;
@@ -1530,6 +1721,44 @@ export interface paths {
         get: operations["v1.partyExpiry"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payment-vouchers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List payment vouchers
+         * @description `?search=` (code, reference), `?sort=`, `?status=recorded|void`, `?sales_person_id=`, `?per_page=` (max 100). Newest first.
+         */
+        get: operations["payment-vouchers.index"];
+        put?: never;
+        /** Pay out a sales person's share; it cannot be more than what is earned (shares on fully paid invoices) less what has been paid out in that currency */
+        post: operations["payment-vouchers.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payment-vouchers/{paymentVoucher}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void a mistaken payout; the amount becomes payable again */
+        post: operations["paymentVoucher.void"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2934,6 +3163,57 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
+        /**
+         * CommissionInvoiceRequest
+         * @description Create (POST) and update (PATCH) of a commission invoice. Creating names a principal and currency and takes their open commission
+         *     (all of it, or only `commission_ids`); updating changes the dates and notes of a draft.
+         */
+        CommissionInvoiceRequest: {
+            principal_id: number;
+            currency_id: number;
+            commission_ids?: number[];
+            /** Format: date-time */
+            invoice_date?: string;
+            /** Format: date-time */
+            due_date?: string | null;
+            notes?: string | null;
+        };
+        /** CommissionInvoiceResource */
+        CommissionInvoiceResource: {
+            id: number;
+            code: string;
+            status: string;
+            payment_status: string | null;
+            overdue: boolean;
+            editable: boolean;
+            principal_id: number;
+            principal?: string;
+            currency_id: number;
+            currency?: string;
+            invoice_date: string;
+            due_date: string | null;
+            total: string;
+            paid_amount: string;
+            outstanding: string;
+            bank: unknown[] | null;
+            notes: string | null;
+            /** Format: date-time */
+            issued_at: string | null;
+            lines?: {
+                id: number;
+                shipment: string;
+                order: string;
+                rule_name: string;
+                base_amount: string;
+                rate_percent: string;
+                amount: string;
+            }[];
+            receipts?: components["schemas"]["MoneyReceiptResource"][];
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** CommissionResource */
         CommissionResource: {
             id: number;
@@ -3441,6 +3721,40 @@ export interface components {
             active: boolean;
             custom: boolean;
         };
+        /**
+         * MoneyReceiptRequest
+         * @description Record money received against an issued commission invoice.
+         */
+        MoneyReceiptRequest: {
+            /** Format: date-time */
+            received_on?: string;
+            amount: number;
+            /** @enum {string} */
+            method?: "bank_transfer" | "cheque" | "cash" | "other";
+            reference?: string | null;
+            notes?: string | null;
+        };
+        /** MoneyReceiptResource */
+        MoneyReceiptResource: {
+            id: number;
+            code: string;
+            status: string;
+            received_on: string;
+            amount: string;
+            method: string;
+            method_label: string;
+            reference: string | null;
+            notes: string | null;
+            commission_invoice_id: number;
+            invoice?: {
+                id: number;
+                code: string;
+                currency: string;
+                principal: string;
+            };
+            /** Format: date-time */
+            created_at: string | null;
+        };
         /** NotificationTemplateResource */
         NotificationTemplateResource: {
             id: number;
@@ -3612,6 +3926,39 @@ export interface components {
                 currency: string;
                 principal: string;
             }[];
+        };
+        /**
+         * PaymentVoucherRequest
+         * @description Record a payout of a sales person's share.
+         */
+        PaymentVoucherRequest: {
+            sales_person_id: number;
+            currency_id: number;
+            /** Format: date-time */
+            paid_on?: string;
+            amount: number;
+            /** @enum {string} */
+            method?: "bank_transfer" | "cheque" | "cash" | "other";
+            reference?: string | null;
+            notes?: string | null;
+        };
+        /** PaymentVoucherResource */
+        PaymentVoucherResource: {
+            id: number;
+            code: string;
+            status: string;
+            paid_on: string;
+            amount: string;
+            sales_person_id: number;
+            sales_person?: string;
+            currency_id: number;
+            currency?: string;
+            method: string;
+            method_label: string;
+            reference: string | null;
+            notes: string | null;
+            /** Format: date-time */
+            created_at: string | null;
         };
         /**
          * PriceListLineRequest
@@ -4201,7 +4548,7 @@ export interface components {
             icon?: string | null;
             active?: boolean;
             /** @enum {string|null} */
-            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | "leads.view" | "leads.create" | "leads.update" | "leads.delete" | "leads.convert" | "activities.view" | "activities.create" | "activities.update" | "activities.delete" | "calendar.view" | "quotations.view" | "quotations.create" | "quotations.update" | "quotations.delete" | "quotations.send" | "quotations.view_cost" | "approval_rules.view" | "approval_rules.create" | "approval_rules.update" | "approval_rules.delete" | "approvals.view" | "approvals.request" | "approvals.decide" | "inspections.view" | "inspections.create" | "inspections.update" | "inspections.delete" | "orders.view" | "orders.create" | "orders.update" | "orders.delete" | "orders.confirm" | "orders.view_cost" | "proforma_invoices.view" | "proforma_invoices.create" | "proforma_invoices.update" | "purchase_orders.view" | "purchase_orders.create" | "purchase_orders.update" | "purchase_orders.issue" | "letters_of_credit.view" | "letters_of_credit.create" | "letters_of_credit.update" | "shipments.view" | "shipments.create" | "shipments.update" | "shipments.delete" | "shipments.ship" | "commission_rules.view" | "commission_rules.create" | "commission_rules.update" | "commission_rules.delete" | "commissions.view" | "commissions.accrue" | null;
+            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | "number_series.view" | "number_series.update" | "master_data.view" | "master_data.create" | "master_data.update" | "master_data.delete" | "currencies.view" | "currencies.create" | "currencies.update" | "currencies.delete" | "buyers.view" | "buyers.create" | "buyers.update" | "buyers.delete" | "buyers.assign" | "principals.view" | "principals.create" | "principals.update" | "principals.delete" | "sales_persons.view" | "sales_persons.create" | "sales_persons.update" | "sales_persons.delete" | "item_templates.view" | "item_templates.create" | "item_templates.update" | "item_templates.delete" | "items.view" | "items.create" | "items.update" | "items.delete" | "price_lists.view" | "price_lists.create" | "price_lists.update" | "price_lists.delete" | "leads.view" | "leads.create" | "leads.update" | "leads.delete" | "leads.convert" | "activities.view" | "activities.create" | "activities.update" | "activities.delete" | "calendar.view" | "quotations.view" | "quotations.create" | "quotations.update" | "quotations.delete" | "quotations.send" | "quotations.view_cost" | "approval_rules.view" | "approval_rules.create" | "approval_rules.update" | "approval_rules.delete" | "approvals.view" | "approvals.request" | "approvals.decide" | "inspections.view" | "inspections.create" | "inspections.update" | "inspections.delete" | "orders.view" | "orders.create" | "orders.update" | "orders.delete" | "orders.confirm" | "orders.view_cost" | "proforma_invoices.view" | "proforma_invoices.create" | "proforma_invoices.update" | "purchase_orders.view" | "purchase_orders.create" | "purchase_orders.update" | "purchase_orders.issue" | "letters_of_credit.view" | "letters_of_credit.create" | "letters_of_credit.update" | "shipments.view" | "shipments.create" | "shipments.update" | "shipments.delete" | "shipments.ship" | "commission_rules.view" | "commission_rules.create" | "commission_rules.update" | "commission_rules.delete" | "commissions.view" | "commissions.accrue" | "commission_invoices.view" | "commission_invoices.create" | "commission_invoices.update" | "commission_invoices.delete" | "commission_invoices.issue" | "money_receipts.view" | "money_receipts.create" | "money_receipts.void" | "payment_vouchers.view" | "payment_vouchers.create" | "payment_vouchers.void" | "ledgers.view" | null;
             path?: string | null;
         };
         /** StoreRoleRequest */
@@ -5719,6 +6066,252 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "commission-invoices.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `CommissionInvoiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CommissionInvoiceResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "commission-invoices.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionInvoiceRequest"];
+            };
+        };
+        responses: {
+            /** @description `CommissionInvoiceResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CommissionInvoiceResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "commission-invoices.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The commission invoice ID */
+                commissionInvoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `CommissionInvoiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CommissionInvoiceResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "commission-invoices.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The commission invoice ID */
+                commissionInvoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionInvoiceRequest"];
+            };
+        };
+        responses: {
+            /** @description `CommissionInvoiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CommissionInvoiceResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "commission-invoices.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The commission invoice ID */
+                commissionInvoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "commissionInvoice.issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The commission invoice ID */
+                commissionInvoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `CommissionInvoiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CommissionInvoiceResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "commissionInvoice.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The commission invoice ID */
+                commissionInvoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `CommissionInvoiceResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CommissionInvoiceResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "commissionInvoice.document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The commission invoice ID */
+                commissionInvoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "commission-rules.index": {
         parameters: {
             query?: never;
@@ -7164,6 +7757,66 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "ledger.principal": {
+        parameters: {
+            query?: {
+                currency_id?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The principal ID */
+                principal: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "ledger.salesPerson": {
+        parameters: {
+            query?: {
+                currency_id?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The sales person ID */
+                salesPerson: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "letterOfCredit.store": {
         parameters: {
             query?: never;
@@ -8010,6 +8663,116 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "moneyReceipt.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The commission invoice ID */
+                commissionInvoice: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoneyReceiptRequest"];
+            };
+        };
+        responses: {
+            /** @description `MoneyReceiptResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MoneyReceiptResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "moneyReceipt.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `MoneyReceiptResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MoneyReceiptResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "moneyReceipt.void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The money receipt ID */
+                moneyReceipt: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `MoneyReceiptResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MoneyReceiptResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "notificationTemplate.index": {
         parameters: {
             query?: never;
@@ -8516,6 +9279,112 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "payment-vouchers.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `PaymentVoucherResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PaymentVoucherResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "payment-vouchers.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentVoucherRequest"];
+            };
+        };
+        responses: {
+            /** @description `PaymentVoucherResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PaymentVoucherResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "paymentVoucher.void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The payment voucher ID */
+                paymentVoucher: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PaymentVoucherResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PaymentVoucherResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "v1.permission": {
