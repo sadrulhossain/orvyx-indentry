@@ -187,3 +187,6 @@ currency: accrued, billed, on invoices paid in full, the sales share and the sha
 paid in full, as of today, aged by days past the due date: not due, 1 to 30, 31 to 60, over 60; an invoice with no due date counts as not due). The last two need `commission_statement.view`. The date range
 defaults to the year so far. Reports are computed from the live tables on each request and stored nowhere; no figure is converted between currencies. Permissions: `reports.view`,
 `commission_statement.view`; licence modules `reports` and `commission_statement`. Menu: Reports. The sales and viewer roles get `reports.view`; admin, manager and accounts get both.
+
+## 022 - Hardening, demo data and documents (FI13)
+2026-12-22. Report endpoints get their own limiter (`throttle:reports`, 30 a minute per user) because they run heavier queries; the general API limit stays. `DemoFlowSeeder` moves the sample shipment to delivered and accrues its commission; it is run only by `make demo` and `make demo-reset`, never from `DatabaseSeeder`, because the tests rely on the shipped sample shipment. Documents added: `docs/INDENTRY.md` (flow and roles) and `docs/RELEASE.md` (checklist). No new dependency.
