@@ -58,7 +58,7 @@ it('serves dashboard counts only for modules the user can view', function () {
     actingAsRole('nobody');
     $this->getJson('/api/v1/dashboard')->assertForbidden();
 
-    actingAsRole('viewer', ['dashboard.view', 'users.view']);
+    actingAsRole('counter', ['dashboard.view', 'users.view']);
     $response = $this->getJson('/api/v1/dashboard')->assertOk()->assertJsonPath('data.users', 4);
 
     expect(array_keys($response->json('data')))->toBe(['users']);

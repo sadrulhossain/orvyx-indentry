@@ -10,19 +10,30 @@ import { Icon } from '../components/Icon'
 const CARDS: Record<string, [string, string, string]> = {
   users: ['Users', '/users', 'users'],
   roles: ['Roles', '/roles', 'shield'],
+  leads_open: ['Open leads', '/leads', 'users'],
+  quotations_open: ['Open quotations', '/quotations', 'file-text'],
+  orders_open: ['Open orders', '/orders', 'list'],
+  shipments_in_transit: ['Shipments in transit', '/shipments', 'list'],
+  shipments_overdue: ['Shipments overdue', '/shipments', 'bell'],
+  invoices_unpaid: ['Unpaid commission invoices', '/commission-invoices', 'file-text'],
 }
 
 /** `2026-12-07` as a calendar date, with no timezone shift. */
 const day = (iso: string, options: Intl.DateTimeFormatOptions) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', options)
 
+/** `2026-12` as a month name. */
+const monthName = (ym: string, month: 'long' | 'short') => new Date(`${ym}-01T00:00:00`).toLocaleDateString('en-GB', { month, year: 'numeric' })
+
 export function Dashboard() {
   const name = useAuth((s) => s.user?.name)
   const counts = useQuery({
     queryKey: ['dashboard'],
-    queryFn: async () => (await api.request('GET', '/v1/dashboard')) as { data: Record<string, number>; series?: { changes_by_day?: { date: string; count: number }[] } },
+    queryFn: async () => (await api.request('GET', '/v1/dashboard')) as { data: Record<string, number>; series?: { changes_by_day?: { date: string; count: number }[]; orders_by_month?: { month: string; count: number }[]; receivable?: { currency: string; amount: string }[] } },
   })
 
   const changes = counts.data?.series?.changes_by_day
+  const orders = counts.data?.series?.orders_by_month
+  const receivable = counts.data?.series?.receivable
 
   return (
     <section className="space-y-6">
@@ -52,6 +63,21 @@ export function Dashboard() {
             </Link>
           ))}
       </div>
+
+      {receivable && receivable.length > 0 && (
+        <p className="card p-4" data-testid="receivable">
+          Commission still owed to us: {receivable.map((r) => `${r.currency} ${Number(r.amount).toLocaleString(undefined, { minimumFractionDigits: 2 })}`).join(' · ')}
+        </p>
+      )}
+
+      {orders && (
+        <BarChart
+          title="Orders in the last 6 months"
+          valueLabel="Orders"
+          variant="columns"
+          data={orders.map((o) => ({ label: monthName(o.month, 'long'), short: monthName(o.month, 'short'), value: o.count }))}
+        />
+      )}
 
       {changes && (
         <BarChart

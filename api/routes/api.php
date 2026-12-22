@@ -47,6 +47,7 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\ProformaInvoiceController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\QuotationController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SalesPersonController;
 use App\Http\Controllers\Api\V1\SettingController;
@@ -225,6 +226,13 @@ Route::prefix('v1')->group(function (): void {
             Route::post('money-receipts/{money_receipt}/void', [MoneyReceiptController::class, 'void']);
             Route::apiResource('payment-vouchers', PaymentVoucherController::class)->only(['index', 'store']);
             Route::post('payment-vouchers/{payment_voucher}/void', [PaymentVoucherController::class, 'void']);
+        });
+
+        // Reports (licence modules "reports" and "commission_statement")
+        Route::middleware(['licence:reports', 'can:reports.view'])->get('reports/sales', [ReportController::class, 'sales']);
+        Route::middleware(['licence:commission_statement', 'can:commission_statement.view'])->group(function (): void {
+            Route::get('reports/commission', [ReportController::class, 'commission']);
+            Route::get('reports/receivables', [ReportController::class, 'receivables']);
         });
 
         // Ledgers (licence module "ledgers")

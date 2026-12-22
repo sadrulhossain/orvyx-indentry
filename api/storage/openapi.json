@@ -4460,7 +4460,7 @@
         "/v1/dashboard": {
             "get": {
                 "operationId": "v1.dashboard",
-                "description": "Row counts for every module the user may view. Modules the user cannot view are left out.\nWith `audit.view`, `series.changes_by_day` counts audit entries for each of the last 14 days.",
+                "description": "Counts for every module the user may view; modules the user cannot view, or that are switched off, are left out. Business counts: `leads_open`, `quotations_open` (draft or sent),\n`orders_open` (draft, confirmed or in progress), `shipments_in_transit` (booked or shipped), `shipments_overdue`, `invoices_unpaid` (issued commission invoices not paid in full).\nWith `audit.view`, `series.changes_by_day` counts audit entries for each of the last 14 days. With `orders.view`, `series.orders_by_month` counts orders (confirmed or beyond) for each\nof the last 6 months. With `commission_invoices.view`, `series.receivable` lists what is still owed on issued commission invoices per currency.",
                 "summary": "Dashboard counts",
                 "tags": [
                     "Dashboard"
@@ -4483,11 +4483,41 @@
                                                 "roles": {
                                                     "type": "integer",
                                                     "minimum": 0
+                                                },
+                                                "leads_open": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "quotations_open": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "orders_open": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "shipments_in_transit": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "shipments_overdue": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "invoices_unpaid": {
+                                                    "type": "integer",
+                                                    "minimum": 0
                                                 }
                                             },
                                             "required": [
                                                 "users",
-                                                "roles"
+                                                "roles",
+                                                "leads_open",
+                                                "quotations_open",
+                                                "orders_open",
+                                                "shipments_in_transit",
+                                                "shipments_overdue",
+                                                "invoices_unpaid"
                                             ]
                                         },
                                         "series": {
@@ -14483,6 +14513,327 @@
                 }
             }
         },
+        "/v1/reports/sales": {
+            "get": {
+                "operationId": "report.sales",
+                "description": "Orders that are confirmed or beyond (not draft or cancelled) dated within `from` and `to` (default: the year so far), grouped by `by` = `month` (default), `buyer`, `sales_person` or `principal`,\nwith the number of orders and their total per currency. `?format=csv` downloads it. Needs `reports.view` and `orders.view`.",
+                "summary": "Sales report",
+                "tags": [
+                    "Report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "label": {
+                                                        "type": "string"
+                                                    },
+                                                    "currency": {
+                                                        "type": "string"
+                                                    },
+                                                    "orders": {
+                                                        "type": "integer"
+                                                    },
+                                                    "total": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "label",
+                                                    "currency",
+                                                    "orders",
+                                                    "total"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "from": {
+                                                    "type": "string"
+                                                },
+                                                "to": {
+                                                    "type": "string"
+                                                },
+                                                "by": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "month"
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "from",
+                                                "to",
+                                                "by"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            },
+                            "text/csv; charset=UTF-8": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/reports/commission": {
+            "get": {
+                "operationId": "report.commission",
+                "description": "Commission accrued within `from` and `to` (default: the year so far), grouped by `by` = `principal` (default) or `sales_person`, per currency: accrued, billed on a commission invoice,\non invoices paid in full, and the sales share accrued and earned (on fully paid invoices). Cancelled commission is left out. `?format=csv` downloads it.",
+                "summary": "Commission statement",
+                "tags": [
+                    "Report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "label": {
+                                                        "type": "string"
+                                                    },
+                                                    "currency": {
+                                                        "type": "string"
+                                                    },
+                                                    "accrued": {
+                                                        "type": "string"
+                                                    },
+                                                    "invoiced": {
+                                                        "type": "string"
+                                                    },
+                                                    "paid_invoices": {
+                                                        "type": "string"
+                                                    },
+                                                    "sales_share": {
+                                                        "type": "string"
+                                                    },
+                                                    "sales_earned": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "label",
+                                                    "currency",
+                                                    "accrued",
+                                                    "invoiced",
+                                                    "paid_invoices",
+                                                    "sales_share",
+                                                    "sales_earned"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "from": {
+                                                    "type": "string"
+                                                },
+                                                "to": {
+                                                    "type": "string"
+                                                },
+                                                "by": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "principal"
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "from",
+                                                "to",
+                                                "by"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            },
+                            "text/csv; charset=UTF-8": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/reports/receivables": {
+            "get": {
+                "operationId": "report.receivables",
+                "description": "What principals still owe on issued commission invoices today, per principal and currency, aged by days past the due date: not yet due, 1 to 30, 31 to 60 and over 60.\n`?format=csv` downloads it.",
+                "summary": "Commission receivables",
+                "tags": [
+                    "Report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "label": {
+                                                        "type": "string"
+                                                    },
+                                                    "currency": {
+                                                        "type": "string"
+                                                    },
+                                                    "not_due": {
+                                                        "type": "string"
+                                                    },
+                                                    "d1_30": {
+                                                        "type": "string"
+                                                    },
+                                                    "d31_60": {
+                                                        "type": "string"
+                                                    },
+                                                    "d61_plus": {
+                                                        "type": "string"
+                                                    },
+                                                    "total": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "label",
+                                                    "currency",
+                                                    "not_due",
+                                                    "d1_30",
+                                                    "d31_60",
+                                                    "d61_plus",
+                                                    "total"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "as_of": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "as_of"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            },
+                            "text/csv; charset=UTF-8": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/roles": {
             "get": {
                 "operationId": "roles.index",
@@ -23698,6 +24049,8 @@
                             "payment_vouchers.create",
                             "payment_vouchers.void",
                             "ledgers.view",
+                            "reports.view",
+                            "commission_statement.view",
                             null
                         ]
                     },
