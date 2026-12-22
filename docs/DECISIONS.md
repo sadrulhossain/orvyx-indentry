@@ -151,3 +151,13 @@ becomes completed when every line is fully shipped and goes back to in progress 
 files are attachments of type `shipment`. The sales person of the order is notified when it ships and arrives; departures and arrivals show in the calendar; booked or shipped shipments past their ETA are
 flagged overdue in the list (`?overdue=1`). The printable packing list shows consignee, route, lines, packages, batch and weights, never prices. Permissions: `shipments.view|create|update|delete|ship`
 (`ship` covers shipped, arrived and delivered; booking needs `update`); licence module `shipments`.
+
+## 019 - Commission rules and accrual (FI10)
+2026-12-22. A commission rule says what a principal pays on shipped goods: a percentage of the line value (quantity times unit price less the line discount; the order-level discount and tax are
+not counted), optionally for one principal and one item category, within an optional date range, with a "sales share" percentage that goes to the order's sales person. The rule that applies is the
+active, in-date one that is most specific (principal beats category beats neither; the newest breaks a tie). A line's principal is its item's principal, else the order's; with no principal or no
+matching rule the line earns nothing. Commission accrues per shipment line, once, when the shipment is marked shipped (arriving or being delivered changes nothing), in the order's currency, and keeps
+the rule name, rates and amounts it was made under, so editing or deleting a rule never rewrites what was earned. Cancelling a shipment marks its open accruals cancelled. `commissions.accrue` lets a
+user redo the open accruals of a shipment that has left under today's rules (cancelled accruals stay). The sales share is zero when the order has no sales person. Nothing is invoiced or paid here:
+commission invoices, receipts and payouts are FI11. Permissions: `commission_rules.view|create|update|delete`, `commissions.view|accrue`; licence module `commission`. Menus: Accounts > Commission,
+Setup > Commission rules. The sample data has two rules and the sample shipment marked shipped, so there is commission to see.

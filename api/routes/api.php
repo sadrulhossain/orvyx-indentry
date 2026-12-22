@@ -9,6 +9,8 @@ use App\Http\Controllers\Api\V1\BuyerAssignmentController;
 use App\Http\Controllers\Api\V1\BuyerController;
 use App\Http\Controllers\Api\V1\BuyerFactoryController;
 use App\Http\Controllers\Api\V1\CalendarController;
+use App\Http\Controllers\Api\V1\CommissionController;
+use App\Http\Controllers\Api\V1\CommissionRuleController;
 use App\Http\Controllers\Api\V1\ContactPersonController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -203,6 +205,13 @@ Route::prefix('v1')->group(function (): void {
             Route::post('quotations/{quotation}/decision', [QuotationController::class, 'decide']);
             Route::post('quotations/{quotation}/cancel', [QuotationController::class, 'cancel']);
             Route::post('leads/{lead}/quotation', [QuotationController::class, 'fromLead']);
+        });
+
+        // Commission (licence module "commission")
+        Route::middleware('licence:commission')->group(function (): void {
+            Route::apiResource('commission-rules', CommissionRuleController::class)->parameters(['commission-rules' => 'commission_rule']);
+            Route::get('commissions', [CommissionController::class, 'index']);
+            Route::post('shipments/{shipment}/commissions/recalculate', [CommissionController::class, 'recalculate']);
         });
 
         // Approvals and inspections (licence module "approvals")

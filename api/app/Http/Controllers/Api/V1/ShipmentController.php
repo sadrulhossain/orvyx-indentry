@@ -8,6 +8,7 @@ use App\Http\Requests\Api\V1\ShipmentStatusRequest;
 use App\Http\Resources\Api\V1\ShipmentResource;
 use App\Models\Order;
 use App\Models\Shipment;
+use App\Services\CommissionService;
 use App\Services\NumberSeriesService;
 use App\Services\OrderDocuments;
 use App\Services\ShipmentService;
@@ -149,6 +150,7 @@ class ShipmentController extends Controller
                 'shipped' => ['shipped_on' => $on], 'arrived' => ['arrived_on' => $on], 'delivered' => ['delivered_on' => $on], default => [],
             });
             ShipmentService::syncOrder($shipment->order);
+            CommissionService::sync($shipment);
         });
 
         if (in_array($to, ['shipped', 'arrived'], true)) {
@@ -167,6 +169,7 @@ class ShipmentController extends Controller
         DB::transaction(function () use ($shipment): void {
             $shipment->update(['status' => 'cancelled']);
             ShipmentService::syncOrder($shipment->order);
+            CommissionService::sync($shipment);
         });
 
         return new ShipmentResource($shipment->load(self::FULL));
