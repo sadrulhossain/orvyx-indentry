@@ -171,6 +171,24 @@ return [
             'delete' => 'Delete planned shipments',
             'ship' => 'Mark shipments shipped, arrived and delivered',
         ],
+        'serial_records' => [
+            'view' => 'View serial numbers, installation and warranty',
+            'create' => 'Record serial numbers',
+            'update' => 'Edit serial numbers, installation and warranty',
+            'delete' => 'Delete serial numbers',
+        ],
+        'shipment_batches' => [
+            'view' => 'View shipment batches',
+            'create' => 'Record shipment batches',
+            'update' => 'Edit shipment batches',
+            'delete' => 'Delete shipment batches',
+        ],
+        'spare_supplies' => [
+            'view' => 'View spares supplied',
+            'create' => 'Record spares supplied',
+            'update' => 'Edit spares supplied',
+            'delete' => 'Delete spares supplied',
+        ],
         'commission_rules' => [
             'view' => 'View commission rules',
             'create' => 'Create commission rules',
@@ -232,6 +250,7 @@ return [
             'orders.view', 'orders.create', 'orders.update', 'orders.delete', 'orders.confirm', 'orders.view_cost', 'proforma_invoices.view', 'proforma_invoices.create', 'proforma_invoices.update', 'purchase_orders.view', 'purchase_orders.create', 'purchase_orders.update', 'purchase_orders.issue', 'letters_of_credit.view', 'letters_of_credit.create', 'letters_of_credit.update', 'shipments.view', 'shipments.create', 'shipments.update', 'shipments.delete', 'shipments.ship',
             'commission_rules.view', 'commission_rules.create', 'commission_rules.update', 'commission_rules.delete', 'commissions.view', 'commissions.accrue',
             'commission_invoices.view', 'commission_invoices.create', 'commission_invoices.update', 'commission_invoices.delete', 'commission_invoices.issue', 'money_receipts.view', 'money_receipts.create', 'money_receipts.void', 'payment_vouchers.view', 'payment_vouchers.create', 'payment_vouchers.void', 'ledgers.view', 'reports.view', 'commission_statement.view',
+            'serial_records.view', 'serial_records.create', 'serial_records.update', 'serial_records.delete', 'shipment_batches.view', 'shipment_batches.create', 'shipment_batches.update', 'shipment_batches.delete', 'spare_supplies.view', 'spare_supplies.create', 'spare_supplies.update', 'spare_supplies.delete',
         ],
         'manager' => [
             'dashboard.view', 'settings.view', 'number_series.view', 'users.view', 'audit.view',
@@ -248,10 +267,11 @@ return [
             'orders.view', 'orders.create', 'orders.update', 'orders.confirm', 'orders.view_cost', 'proforma_invoices.view', 'proforma_invoices.create', 'proforma_invoices.update', 'purchase_orders.view', 'purchase_orders.create', 'purchase_orders.update', 'purchase_orders.issue', 'letters_of_credit.view', 'letters_of_credit.create', 'letters_of_credit.update', 'shipments.view', 'shipments.create', 'shipments.update', 'shipments.ship',
             'commission_rules.view', 'commission_rules.create', 'commission_rules.update', 'commissions.view', 'commissions.accrue',
             'commission_invoices.view', 'commission_invoices.create', 'commission_invoices.update', 'commission_invoices.issue', 'money_receipts.view', 'money_receipts.create', 'payment_vouchers.view', 'payment_vouchers.create', 'ledgers.view', 'reports.view', 'commission_statement.view',
+            'serial_records.view', 'serial_records.create', 'serial_records.update', 'serial_records.delete', 'shipment_batches.view', 'shipment_batches.create', 'shipment_batches.update', 'shipment_batches.delete', 'spare_supplies.view', 'spare_supplies.create', 'spare_supplies.update', 'spare_supplies.delete',
         ],
-        'sales' => ['dashboard.view', 'master_data.view', 'currencies.view', 'buyers.view', 'buyers.create', 'buyers.update', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'items.create', 'items.update', 'price_lists.view', 'leads.view', 'leads.create', 'leads.update', 'leads.convert', 'activities.view', 'activities.create', 'activities.update', 'activities.delete', 'calendar.view', 'quotations.view', 'quotations.create', 'quotations.update', 'quotations.send', 'approvals.view', 'approvals.request', 'inspections.view', 'inspections.create', 'inspections.update', 'orders.view', 'orders.create', 'orders.update', 'proforma_invoices.view', 'proforma_invoices.create', 'purchase_orders.view', 'letters_of_credit.view', 'shipments.view', 'shipments.create', 'shipments.update', 'reports.view'],
+        'sales' => ['dashboard.view', 'master_data.view', 'currencies.view', 'buyers.view', 'buyers.create', 'buyers.update', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'items.create', 'items.update', 'price_lists.view', 'leads.view', 'leads.create', 'leads.update', 'leads.convert', 'activities.view', 'activities.create', 'activities.update', 'activities.delete', 'calendar.view', 'quotations.view', 'quotations.create', 'quotations.update', 'quotations.send', 'approvals.view', 'approvals.request', 'inspections.view', 'inspections.create', 'inspections.update', 'orders.view', 'orders.create', 'orders.update', 'proforma_invoices.view', 'proforma_invoices.create', 'purchase_orders.view', 'letters_of_credit.view', 'shipments.view', 'shipments.create', 'shipments.update', 'reports.view', 'serial_records.view', 'serial_records.create', 'serial_records.update', 'shipment_batches.view', 'shipment_batches.create', 'shipment_batches.update', 'spare_supplies.view', 'spare_supplies.create', 'spare_supplies.update'],
         'accounts' => ['dashboard.view', 'number_series.view', 'master_data.view', 'currencies.view', 'currencies.create', 'currencies.update', 'buyers.view', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'price_lists.view', 'price_lists.create', 'price_lists.update', 'quotations.view', 'quotations.view_cost', 'approvals.view', 'inspections.view', 'orders.view', 'orders.view_cost', 'proforma_invoices.view', 'proforma_invoices.create', 'proforma_invoices.update', 'purchase_orders.view', 'letters_of_credit.view', 'letters_of_credit.create', 'letters_of_credit.update', 'shipments.view', 'commission_rules.view', 'commissions.view', 'commission_invoices.view', 'commission_invoices.create', 'commission_invoices.update', 'commission_invoices.issue', 'money_receipts.view', 'money_receipts.create', 'money_receipts.void', 'payment_vouchers.view', 'payment_vouchers.create', 'payment_vouchers.void', 'ledgers.view', 'reports.view', 'commission_statement.view'],
-        'viewer' => ['dashboard.view', 'master_data.view', 'currencies.view', 'buyers.view', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'price_lists.view', 'leads.view', 'activities.view', 'calendar.view', 'quotations.view', 'approvals.view', 'inspections.view', 'orders.view', 'proforma_invoices.view', 'purchase_orders.view', 'letters_of_credit.view', 'shipments.view', 'reports.view'],
+        'viewer' => ['dashboard.view', 'master_data.view', 'currencies.view', 'buyers.view', 'principals.view', 'sales_persons.view', 'item_templates.view', 'items.view', 'price_lists.view', 'leads.view', 'activities.view', 'calendar.view', 'quotations.view', 'approvals.view', 'inspections.view', 'orders.view', 'proforma_invoices.view', 'purchase_orders.view', 'letters_of_credit.view', 'shipments.view', 'reports.view', 'serial_records.view', 'shipment_batches.view', 'spare_supplies.view'],
     ],
 
     /* Seeded roles that cannot be renamed or deleted (the superadmin role is always protected). */

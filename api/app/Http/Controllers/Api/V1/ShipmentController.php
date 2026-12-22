@@ -9,6 +9,7 @@ use App\Http\Resources\Api\V1\ShipmentResource;
 use App\Models\Commission;
 use App\Models\Order;
 use App\Models\Shipment;
+use App\Services\AfterShipment;
 use App\Services\CommissionService;
 use App\Services\NumberSeriesService;
 use App\Services\OrderDocuments;
@@ -235,6 +236,20 @@ class ShipmentController extends Controller
     /** @param list<array<string, mixed>> $lines */
     private function saveLines(Shipment $shipment, array $lines): void
     {
+        if (AfterShipment::hasRecords($shipment->id)) {
+            $same = $shipment->lines()->get()->map(fn ($l) => $l->order_line_id.':'.(float) $l->qty)->sort()->values()->all() === collect($lines)->map(fn ($l) => $l['order_line_id'].':'.(float) $l['qty'])->sort()->values()->all();
+
+            if ($same) {
+                foreach ($lines as $line) {
+                    $shipment->lines()->where('order_line_id', $line['order_line_id'])->first()?->update(array_intersect_key($line, array_flip(['packages', 'batch_no', 'remark'])));
+                }
+
+                return;
+            }
+
+            throw ValidationException::withMessages(['lines' => 'Serial numbers or batches are recorded for this shipment. Remove them before changing its lines.']);
+        }
+
         $shipment->lines()->delete();
 
         foreach ($lines as $line) {

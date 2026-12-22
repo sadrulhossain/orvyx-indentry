@@ -15580,6 +15580,350 @@
                 }
             }
         },
+        "/v1/serial-records": {
+            "get": {
+                "operationId": "serial-records.index",
+                "description": "`?search=` (serial number, site), `?sort=`, `?shipment_id=`, `?shipment_line_id=`, `?installation_status=`, `?warranty=active|expired`, `?per_page=` (max 100).",
+                "summary": "List serial records",
+                "tags": [
+                    "SerialRecord"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `SerialRecordResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/SerialRecordResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "serial-records.store",
+                "summary": "Record a serial number for a unit on a shipment line (the shipment must be booked or later)",
+                "tags": [
+                    "SerialRecord"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SerialRecordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`SerialRecordResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SerialRecordResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/serial-records/{serialRecord}": {
+            "get": {
+                "operationId": "serial-records.show",
+                "summary": "Show a serial record",
+                "tags": [
+                    "SerialRecord"
+                ],
+                "parameters": [
+                    {
+                        "name": "serialRecord",
+                        "in": "path",
+                        "required": true,
+                        "description": "The serial record ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`SerialRecordResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SerialRecordResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "serial-records.update",
+                "summary": "Update a serial record: installation details, warranty months, notes",
+                "tags": [
+                    "SerialRecord"
+                ],
+                "parameters": [
+                    {
+                        "name": "serialRecord",
+                        "in": "path",
+                        "required": true,
+                        "description": "The serial record ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SerialRecordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`SerialRecordResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SerialRecordResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "serial-records.destroy",
+                "summary": "Delete a serial record that has no spares supplied against it",
+                "tags": [
+                    "SerialRecord"
+                ],
+                "parameters": [
+                    {
+                        "name": "serialRecord",
+                        "in": "path",
+                        "required": true,
+                        "description": "The serial record ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/public/settings": {
             "get": {
                 "operationId": "setting.publicShow",
@@ -16456,6 +16800,694 @@
                                 }
                             }
                         }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/shipment-batches": {
+            "get": {
+                "operationId": "shipment-batches.index",
+                "description": "`?search=` (batch number), `?sort=`, `?shipment_id=`, `?shipment_line_id=`, `?expired=1|0`, `?per_page=` (max 100).",
+                "summary": "List shipment batches",
+                "tags": [
+                    "ShipmentBatch"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `ShipmentBatchResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ShipmentBatchResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "shipment-batches.store",
+                "summary": "Record a batch of a shipment line (the shipment must be booked or later; batches add up to at most the line quantity)",
+                "tags": [
+                    "ShipmentBatch"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShipmentBatchRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ShipmentBatchResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ShipmentBatchResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/shipment-batches/{shipmentBatch}": {
+            "get": {
+                "operationId": "shipment-batches.show",
+                "summary": "Show a batch",
+                "tags": [
+                    "ShipmentBatch"
+                ],
+                "parameters": [
+                    {
+                        "name": "shipmentBatch",
+                        "in": "path",
+                        "required": true,
+                        "description": "The shipment batch ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ShipmentBatchResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ShipmentBatchResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "shipment-batches.update",
+                "summary": "Update a batch",
+                "tags": [
+                    "ShipmentBatch"
+                ],
+                "parameters": [
+                    {
+                        "name": "shipmentBatch",
+                        "in": "path",
+                        "required": true,
+                        "description": "The shipment batch ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ShipmentBatchRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ShipmentBatchResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ShipmentBatchResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "shipment-batches.destroy",
+                "summary": "Delete a batch",
+                "tags": [
+                    "ShipmentBatch"
+                ],
+                "parameters": [
+                    {
+                        "name": "shipmentBatch",
+                        "in": "path",
+                        "required": true,
+                        "description": "The shipment batch ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/spare-supplies": {
+            "get": {
+                "operationId": "spare-supplies.index",
+                "description": "`?sort=`, `?serial_record_id=`, `?item_id=`, `?per_page=` (max 100).",
+                "summary": "List spares supplied",
+                "tags": [
+                    "SpareSupply"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `SpareSupplyResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/SpareSupplyResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "spare-supplies.store",
+                "summary": "Record a spare part supplied for a shipped unit",
+                "tags": [
+                    "SpareSupply"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SpareSupplyRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`SpareSupplyResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SpareSupplyResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/spare-supplies/{spareSupply}": {
+            "get": {
+                "operationId": "spare-supplies.show",
+                "summary": "Show a spare supply",
+                "tags": [
+                    "SpareSupply"
+                ],
+                "parameters": [
+                    {
+                        "name": "spareSupply",
+                        "in": "path",
+                        "required": true,
+                        "description": "The spare supply ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`SpareSupplyResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SpareSupplyResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "spare-supplies.update",
+                "summary": "Update a spare supply",
+                "tags": [
+                    "SpareSupply"
+                ],
+                "parameters": [
+                    {
+                        "name": "spareSupply",
+                        "in": "path",
+                        "required": true,
+                        "description": "The spare supply ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SpareSupplyRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`SpareSupplyResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SpareSupplyResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "spare-supplies.destroy",
+                "summary": "Delete a spare supply",
+                "tags": [
+                    "SpareSupply"
+                ],
+                "parameters": [
+                    {
+                        "name": "spareSupply",
+                        "in": "path",
+                        "required": true,
+                        "description": "The spare supply ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
@@ -23305,10 +24337,318 @@
                 ],
                 "title": "SalesPersonResource"
             },
+            "SerialRecordRequest": {
+                "type": "object",
+                "description": "Create (POST) and update (PATCH) of a serial record; update takes only the fields sent and cannot move it to another line.",
+                "properties": {
+                    "shipment_line_id": {
+                        "type": "integer"
+                    },
+                    "serial_number": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "installation_status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "installed",
+                            "commissioned"
+                        ]
+                    },
+                    "installed_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "installed_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "site": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
+                    },
+                    "warranty_months": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 120
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 2000
+                    }
+                },
+                "required": [
+                    "shipment_line_id",
+                    "serial_number"
+                ],
+                "title": "SerialRecordRequest"
+            },
+            "SerialRecordResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "shipment_line_id": {
+                        "type": "integer"
+                    },
+                    "shipment_id": {
+                        "type": "integer"
+                    },
+                    "shipment_code": {
+                        "type": "string"
+                    },
+                    "item_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "item_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "serial_number": {
+                        "type": "string"
+                    },
+                    "installation_status": {
+                        "type": "string"
+                    },
+                    "installed_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "installed_by": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "site": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "warranty_months": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "warranty_starts_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "warranty_ends_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "warranty_status": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "shipment_line_id",
+                    "shipment_id",
+                    "shipment_code",
+                    "item_code",
+                    "item_name",
+                    "serial_number",
+                    "installation_status",
+                    "installed_on",
+                    "installed_by",
+                    "site",
+                    "warranty_months",
+                    "warranty_starts_on",
+                    "warranty_ends_on",
+                    "warranty_status",
+                    "notes",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "SerialRecordResource"
+            },
             "SettingResource": {
                 "type": "object",
                 "additionalProperties": {},
                 "title": "SettingResource"
+            },
+            "ShipmentBatchRequest": {
+                "type": "object",
+                "description": "Create (POST) and update (PATCH) of a batch; update takes only the fields sent and cannot move it to another line.",
+                "properties": {
+                    "shipment_line_id": {
+                        "type": "integer"
+                    },
+                    "batch_no": {
+                        "type": "string",
+                        "maxLength": 60
+                    },
+                    "qty": {
+                        "type": "number",
+                        "maximum": 99999999999
+                    },
+                    "mfg_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "expiry_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 2000
+                    }
+                },
+                "required": [
+                    "shipment_line_id",
+                    "batch_no",
+                    "qty"
+                ],
+                "title": "ShipmentBatchRequest"
+            },
+            "ShipmentBatchResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "shipment_line_id": {
+                        "type": "integer"
+                    },
+                    "shipment_id": {
+                        "type": "integer"
+                    },
+                    "shipment_code": {
+                        "type": "string"
+                    },
+                    "item_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "item_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "batch_no": {
+                        "type": "string"
+                    },
+                    "qty": {
+                        "type": "string"
+                    },
+                    "mfg_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "expiry_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "expired": {
+                        "type": "boolean"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "shipment_line_id",
+                    "shipment_id",
+                    "shipment_code",
+                    "item_code",
+                    "item_name",
+                    "batch_no",
+                    "qty",
+                    "mfg_date",
+                    "expiry_date",
+                    "expired",
+                    "notes",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "ShipmentBatchResource"
             },
             "ShipmentRequest": {
                 "type": "object",
@@ -23901,6 +25241,103 @@
                 ],
                 "title": "ShipmentStatusRequest"
             },
+            "SpareSupplyRequest": {
+                "type": "object",
+                "description": "Create (POST) and update (PATCH) of a spare supplied for a unit; update cannot move it to another unit.",
+                "properties": {
+                    "serial_record_id": {
+                        "type": "integer"
+                    },
+                    "item_id": {
+                        "type": "integer"
+                    },
+                    "qty": {
+                        "type": "number",
+                        "maximum": 99999999999
+                    },
+                    "supplied_on": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 2000
+                    }
+                },
+                "required": [
+                    "serial_record_id",
+                    "item_id",
+                    "qty",
+                    "supplied_on"
+                ],
+                "title": "SpareSupplyRequest"
+            },
+            "SpareSupplyResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "serial_record_id": {
+                        "type": "integer"
+                    },
+                    "serial_number": {
+                        "type": "string"
+                    },
+                    "item_id": {
+                        "type": "integer"
+                    },
+                    "item_code": {
+                        "type": "string"
+                    },
+                    "item_name": {
+                        "type": "string"
+                    },
+                    "qty": {
+                        "type": "string"
+                    },
+                    "supplied_on": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "serial_record_id",
+                    "serial_number",
+                    "item_id",
+                    "item_code",
+                    "item_name",
+                    "qty",
+                    "supplied_on",
+                    "notes",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "SpareSupplyResource"
+            },
             "StoreMenuRequest": {
                 "type": "object",
                 "properties": {
@@ -24031,6 +25468,18 @@
                             "shipments.update",
                             "shipments.delete",
                             "shipments.ship",
+                            "serial_records.view",
+                            "serial_records.create",
+                            "serial_records.update",
+                            "serial_records.delete",
+                            "shipment_batches.view",
+                            "shipment_batches.create",
+                            "shipment_batches.update",
+                            "shipment_batches.delete",
+                            "spare_supplies.view",
+                            "spare_supplies.create",
+                            "spare_supplies.update",
+                            "spare_supplies.delete",
                             "commission_rules.view",
                             "commission_rules.create",
                             "commission_rules.update",

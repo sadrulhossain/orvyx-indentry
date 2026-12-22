@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth/store'
 import { AttachmentPanel } from '../components/AttachmentPanel'
+import { AfterShipmentPanel } from '../components/AfterShipmentPanel'
 import { FormField, type FieldOption } from '../components/FormField'
 import { IconButton } from '../components/IconButton'
 import { message } from '../components/PartyPanels'
@@ -260,6 +261,8 @@ export function ShipmentEditorPage() {
         <p className="text-sm text-ink-muted">Required papers still missing are listed when you mark the shipment shipped; they do not stop it.</p>
         <AttachmentPanel type="shipment" id={s.id} canEdit={can('shipments.update')} />
       </fieldset>
+
+      <AfterShipmentPanel shipmentId={s.id} status={s.status} lines={s.lines} can={can} />
 
       <div className="card p-3">{field('notes', 'Notes', 'textarea')}</div>
       {printing && <PackingPrint id={s.id} open onClose={() => setPrinting(false)} />}
