@@ -15,7 +15,7 @@ Starter history (W and U phases) is in the starter repository; see docs/SYNC.md.
 | [x] | FI7 | Approvals and inspections | M |
 | [x] | FI8 | PI, PO, orders and LC | L |
 | [x] | FI9 | Shipments | M |
-| [ ] | FI10 | Commission rules and accrual | L |
+| [x] | FI10 | Commission rules and accrual | L |
 | [ ] | FI11 | Commission invoices, receipts, payouts and ledgers | L |
 | [ ] | FI12 | Dashboard and reports | M |
 | [ ] | FI13 | Hardening, demo data, documents and release | M |

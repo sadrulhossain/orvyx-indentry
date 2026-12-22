@@ -266,3 +266,10 @@ describe('shipments list', () => {
     expect(m.rowCanDelete!({ id: 1, status: 'shipped' })).toBe(false)
   })
 })
+
+describe('commission lists', () => {
+  it('registers the rules screen and the read-only commission list', () => {
+    expect(byKey('commission_rules')).toMatchObject({ path: '/commission-rules', endpoint: '/v1/commission-rules' })
+    expect(byKey('commissions')).toMatchObject({ path: '/commissions', endpoint: '/v1/commissions', canCreate: false })
+  })
+})
