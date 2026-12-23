@@ -37,7 +37,7 @@ abstract class ModuleSeeder extends Seeder
 
             $menu = Menu::query()->updateOrCreate(
                 $permission !== null
-                    ? ['permission_name' => $permission]
+                    ? ['permission_name' => $permission, 'path' => $node['path'] ?? null]
                     : ['permission_name' => null, 'parent_id' => $parentId, 'title' => $node['title']],
                 [
                     'parent_id' => $parentId,

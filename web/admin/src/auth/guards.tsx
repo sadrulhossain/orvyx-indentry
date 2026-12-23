@@ -13,10 +13,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const status = useAuth((s) => s.status)
   const user = useAuth((s) => s.user)
   const location = useLocation()
+  const leaving = useAuth((s) => s.leaving)
 
   useEffect(() => {
-    if (status === 'anonymous') void startLogin(location.pathname + location.search)
-  }, [status, location.pathname, location.search])
+    if (status === 'anonymous' && !leaving) void startLogin(location.pathname + location.search)
+  }, [status, leaving, location.pathname, location.search])
 
   if (status === 'authenticated' && user) return <>{children}</>
 

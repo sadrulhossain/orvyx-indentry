@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { api } from './api'
+import { useAuth } from './auth/store'
 import type { CrudConfig } from './components/CrudPage'
 import { masterData } from './masterData'
 import { BuyerOrdersPanel, OrderLink } from './components/OrderPanels'
@@ -852,10 +853,12 @@ export const modules: CrudConfig[] = [
     filters: [{ name: 'status', label: 'Status', options: [{ value: 'active', label: 'Active' }, { value: 'suspended', label: 'Suspended' }] }],
     csv: { export: true, import: ['name', 'email', 'password'] },
     attachments: 'user',
+    image: true,
+    imageLabel: 'Photo',
     labels: (r) => ({ code: `USER:${r.id}`, title: String(r.name), lines: [String(r.email)] }),
     rowLabel: (r) => String(r.email),
-    // The API refuses to edit or delete a superadmin; the buttons are simply not offered.
-    rowCanEdit: (r) => !r.is_superadmin,
+    // Only a superadmin may edit a superadmin, and nobody deletes one.
+    rowCanEdit: (r) => !r.is_superadmin || useAuth.getState().user?.is_superadmin === true,
     rowCanDelete: (r) => !r.is_superadmin,
     rowActions: [
       {
@@ -894,7 +897,15 @@ export const modules: CrudConfig[] = [
       { name: 'name', label: 'Name', required: true },
       { name: 'email', label: 'Email', required: true },
       { name: 'password', label: 'Password', type: 'password', hint: 'At least 12 characters. When editing, leave blank to keep the current one.' },
-      { name: 'roles', label: 'Roles', type: 'checkgroup', optionsFrom: { endpoint: '/v1/roles', map: (role: { name: string }) => ({ value: role.name, label: role.name }) } },
+      { name: 'roles', label: 'Roles', type: 'checkgroup', optionsFrom: { endpoint: '/v1/users/roles', map: (role: { name: string; assignable: boolean }) => ({ value: role.name, label: role.name, disabled: !role.assignable }) } },
+      {
+        name: 'status',
+        label: 'Status',
+        type: 'select',
+        options: status(['active', 'suspended']),
+        // Nobody suspends themselves, and a superadmin is never suspended.
+        when: (_v, row) => row !== null && !row.is_superadmin && row.id !== useAuth.getState().user?.id,
+      },
     ],
   },
   {
@@ -911,7 +922,7 @@ export const modules: CrudConfig[] = [
     ],
     fields: [
       { name: 'name', label: 'Name', required: true, hint: 'Lowercase letters, numbers, dashes and underscores.' },
-      { name: 'permissions', label: 'Permissions', type: 'checkgroup', optionsFrom: { endpoint: '/v1/permissions', map: permissionOption } },
+      { name: 'permissions', label: 'Permissions', type: 'checkgroup', optionsFrom: { endpoint: '/v1/permissions', map: (name: string) => ({ ...permissionOption(name), disabled: !useAuth.getState().can(name) }) } },
     ],
   },
   {
@@ -951,7 +962,7 @@ export const modules: CrudConfig[] = [
         when: (_v, row) => row === null || row.custom === true,
         optionsFrom: { endpoint: '/v1/permissions', map: (name: string) => ({ value: name, label: name }) },
       },
-      { name: 'path', label: 'Path', hint: 'For example /reports. Needed with a permission.', when: (_v, row) => row === null || row.custom === true },
+      { name: 'path', label: 'Path', hint: 'For example /reports/sales. Needed with a permission.', when: (_v, row) => row === null || row.custom === true },
     ],
   },
   {

@@ -67,7 +67,7 @@ class RoleController extends Controller
                 ? []
                 : $role->permissions->pluck('name')->diff($actor->getAllPermissions()->pluck('name'))->all();
 
-            $role->syncPermissions([...$request->validated('permissions'), ...$keep]);
+            $role->syncPermissions(array_values(array_unique([...$request->validated('permissions'), ...$keep])));
         }
 
         $after = ['name' => $role->name, 'permissions' => $role->load('permissions')->permissions->pluck('name')->sort()->values()->all()];

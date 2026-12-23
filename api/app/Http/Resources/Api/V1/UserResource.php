@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Api\V1;
 
 use App\Models\User;
+use App\Services\MediaService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,6 +17,7 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            'image' => app(MediaService::class)->describe($this->image),
             // The superadmin role is not assignable here, so it is left out of the editable list.
             'roles' => $this->roles->pluck('name')->reject(fn ($n) => $n === config('access.superadmin_role'))->values(),
             'is_superadmin' => $this->isSuperadmin(),

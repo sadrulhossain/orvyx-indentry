@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { Navigate, createBrowserRouter } from 'react-router'
 import { RequireAuth, RequirePermission } from './auth/guards'
-import { CrudPage, type CrudConfig } from './components/CrudPage'
+import { CrudFormPage, CrudPage, type CrudConfig } from './components/CrudPage'
 import { AppShell } from './layout/AppShell'
 import { masterDataHome } from './masterData'
 import { modules } from './modules'
@@ -12,7 +12,7 @@ import { OrderEditorPage } from './pages/OrderEditor'
 import { ShipmentEditorPage } from './pages/ShipmentEditor'
 import { CommissionInvoicePage } from './pages/CommissionInvoice'
 import { LedgersPage } from './pages/Ledgers'
-import { ReportsPage } from './pages/Reports'
+import { ReportsHome, ReportsPage, reports } from './pages/Reports'
 import { QuotationEditorPage } from './pages/QuotationEditor'
 import { PipelinePage } from './pages/Pipeline'
 import { MasterDataPage } from './pages/MasterData'
@@ -45,17 +45,30 @@ export const router = createBrowserRouter([
         index: true,
         element: <Home />,
       },
-      ...modules.map((config) => {
+      ...modules.flatMap((config) => {
         const Page = pages[config.key] ?? CrudPage
-
-        return {
-          path: config.path.slice(1),
+        const path = config.path.slice(1)
+        const list = {
+          path,
           element: (
             <RequirePermission permission={`${config.key}.view`}>
               <Page config={config} />
             </RequirePermission>
           ),
         }
+        // Records with their own page (openPath) and lists without a form need no generated form pages.
+        if (config.openPath || config.fields.length === 0) return [list]
+
+        const form = (suffix: string, permission: string) => ({
+          path: `${path}/${suffix}`,
+          element: (
+            <RequirePermission permission={permission}>
+              <CrudFormPage key={`${config.path}/${suffix}`} config={config} />
+            </RequirePermission>
+          ),
+        })
+
+        return [list, ...(config.canCreate === false ? [] : [form('new', `${config.key}.create`)]), form(':id/edit', `${config.key}.update`)]
       }),
       {
         path: settings.path.slice(1),
@@ -84,14 +97,15 @@ export const router = createBrowserRouter([
           </RequirePermission>
         ),
       },
-      {
-        path: 'reports',
+      { path: 'reports', element: <ReportsHome /> },
+      ...reports.map((r) => ({
+        path: `reports/${r.key}`,
         element: (
-          <RequirePermission permission="reports.view">
-            <ReportsPage />
+          <RequirePermission permission={r.permission}>
+            <ReportsPage key={r.key} report={r} />
           </RequirePermission>
         ),
-      },
+      })),
       {
         path: 'ledgers',
         element: (

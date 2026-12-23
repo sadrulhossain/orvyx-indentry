@@ -17,7 +17,8 @@ class UpdateRoleRequest extends FormRequest
     {
         return [
             'name' => [Rule::prohibitedIf(in_array($this->route('role')?->name, config('permissions.system_roles'), true)), 'sometimes', 'required', 'string', 'max:60', 'regex:/^[a-z0-9_-]+$/', Rule::unique('roles', 'name')->where('guard_name', 'api')->ignore($this->route('role')), Rule::notIn([config('access.superadmin_role')])],
-            ...GrantablePermissions::rules($this->user()),
+            // What the role already has may be sent back unchanged.
+            ...GrantablePermissions::rules($this->user(), $this->route('role')?->permissions->pluck('name') ?? []),
         ];
     }
 }

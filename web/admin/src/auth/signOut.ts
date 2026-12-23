@@ -10,6 +10,9 @@ export async function signOut() {
   } catch {
     // Already expired or unreachable: leaving is still right.
   }
+  useAuth.setState({ leaving: true })
   useAuth.getState().clear()
+  // Coming back with the browser's Back button may restore this page from memory: load it afresh.
+  window.addEventListener('pageshow', (e) => e.persisted && window.location.reload(), { once: true })
   navigate(`${config.apiOrigin()}/logout`)
 }

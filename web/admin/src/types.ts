@@ -4,6 +4,7 @@ export interface Me {
   id: number
   name: string
   email: string
+  image?: { url: string } | null
   is_superadmin: boolean
   roles: string[]
   permissions: string[]

@@ -10,12 +10,15 @@ use Spatie\Permission\Models\Role;
 /** Rules for a `roles` list: never the superadmin role, and a non-superadmin only roles whose permissions they all hold. */
 final class AssignableRoles
 {
-    /** @return array<string, mixed> */
-    public static function rules(?User $actor): array
+    /**
+     * @param  iterable<int, string>  $current  names the record already has, accepted as they are
+     * @return array<string, mixed>
+     */
+    public static function rules(?User $actor, iterable $current = []): array
     {
         return [
             'roles' => ['sometimes', 'array'],
-            'roles.*' => ['string', Rule::in(self::names($actor)->all())],
+            'roles.*' => ['string', Rule::in(self::names($actor)->merge($current)->all())],
         ];
     }
 

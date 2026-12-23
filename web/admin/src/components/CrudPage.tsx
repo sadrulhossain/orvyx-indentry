@@ -1,13 +1,15 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState, type ReactNode } from 'react'
 import { ApiError } from '@indentry/api-client'
-import { useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { api } from '../api'
+import { loadUser } from '../auth/oauth'
 import { useAuth } from '../auth/store'
 import { blank, fieldErrors, payload } from '../lib/crud'
 import { moveId } from '../lib/reorder'
 import type { Listing } from '../types'
 import { BilingualField } from './BilingualField'
+import { Forbidden, NotFound } from '../pages/errors'
 import { ConfirmDialog, Modal } from './ConfirmDialog'
 import { ImagePanel } from './ImagePanel'
 import { DataTable, type Column } from './DataTable'
@@ -80,37 +82,44 @@ export interface CrudConfig {
    * Rows become draggable. Dropping sends the new order of the rows sharing `group` (all rows when omitted) as
    * `PUT endpoint {ids}`. Needs `${key}.update`.
    */
-  /** The rows have an image at `${endpoint}/${id}/image` (POST to replace, DELETE to remove); shown in the edit form. */
+  /** The rows have an image at `${endpoint}/${id}/image` (POST to replace, DELETE to remove); shown on the edit page. */
   image?: boolean
+  /** What that image is called: "Photo". */
+  imageLabel?: string
   reorder?: { endpoint: string; group?: (row: Row) => unknown }
   /** The API accepts `?search=` on this list. */
   search?: boolean
   filters?: ListFilter[]
   /** `export`: GET `${endpoint}/export`. `import`: the columns of POST `${endpoint}/import` (needs `${key}.create`). */
   csv?: { export?: boolean; import?: string[] }
-  /** Key in the API's config/attachments.php: the edit form lists and uploads the record's files. */
+  /** Key in the API's config/attachments.php: the edit page lists and uploads the record's files. */
   attachments?: string
-  /** Extra sections in the edit form of a saved row (contacts, history...). `can` answers permission checks. */
+  /** Extra sections on the edit page of a saved row (contacts, history...). `can` answers permission checks. */
   panels?: (row: Row, can: (permission: string) => boolean) => ReactNode
-  /** New and Edit open this page instead of the dialog (a record too big for a form: quotations). */
+  /** New and Edit open this page instead of the generated form page (a record too big for a form: quotations). */
   openPath?: (id: number | 'new') => string
   /** QR labels for the rows on screen. */
   labels?: (row: Row) => Label
 }
 
-/** Forms with rich text or many fields get a wider dialog. */
-function formSize(fields: CrudField[]): 'md' | 'lg' | 'xl' {
-  if (fields.some((f) => f.type === 'richtext' || f.type === 'checkgroup')) return 'xl'
+/** Where the list was (page, search, filters), carried to the form page and back. */
+interface ListState {
+  page: number
+  query: Record<string, string>
+}
 
-  return fields.length > 4 ? 'lg' : 'md'
+/** Forms with rich text or a permission matrix get a wider page. */
+function formWidth(fields: CrudField[]): string {
+  return fields.some((f) => f.type === 'richtext' || f.type === 'checkgroup') ? 'max-w-5xl' : 'max-w-3xl'
 }
 
 export function CrudPage({ config }: { config: CrudConfig }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const restored = (useLocation().state as { list?: ListState } | null)?.list
   const can = useAuth((s) => s.can)
-  const [page, setPage] = useState(1)
-  const [query, setQuery] = useState<Record<string, string>>({})
+  const [page, setPage] = useState(restored?.page ?? 1)
+  const [query, setQuery] = useState<Record<string, string>>(restored?.query ?? {})
   const [importing, setImporting] = useState(false)
   const [labelling, setLabelling] = useState(false)
   // A new search, filter or sort starts again at the first page.
@@ -118,7 +127,6 @@ export function CrudPage({ config }: { config: CrudConfig }) {
     setQuery((q) => ({ ...q, [name]: value }))
     setPage(1)
   }, [])
-  const [editing, setEditing] = useState<Row | 'new' | null>(null)
   const [deleting, setDeleting] = useState<Row | null>(null)
   const [acting, setActing] = useState<{ action: RowAction; row: Row } | null>(null)
 
@@ -180,13 +188,15 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   const visibleActions = (row: Row) => (config.rowActions ?? []).filter((a) => can(a.permission) && (a.show?.(row) ?? true))
 
   const meta = list.data?.meta
+  const open = (id: number | 'new') =>
+    navigate(config.openPath ? config.openPath(id) : id === 'new' ? `${config.path}/new` : `${config.path}/${id}/edit`, { state: { list: { page, query } } })
   const actions = (row: Row): ReactNode => (
     <span className="inline-flex gap-2">
       {visibleActions(row).map((a) => (
         <IconButton key={a.label} variant="row" icon={a.icon} label={a.label} onClick={() => runAction(a, row)} />
       ))}
       {canUpdate && (config.rowCanEdit?.(row) ?? true) && (
-        <IconButton variant="row" icon="pencil" label="Edit" onClick={() => (config.openPath ? navigate(config.openPath(row.id)) : setEditing(row))} />
+        <IconButton variant="row" icon="pencil" label="Edit" onClick={() => open(row.id)} />
       )}
       {canDelete && (config.rowCanDelete?.(row) ?? true) && (
         <IconButton variant="row-danger" icon="trash" label="Delete" onClick={() => setDeleting(row)} />
@@ -199,7 +209,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">{config.title}</h1>
         {canCreate && (
-          <IconButton showText variant="primary" icon="plus" label={`New ${config.noun.toLowerCase()}`} onClick={() => (config.openPath ? navigate(config.openPath('new')) : setEditing('new'))} />
+          <IconButton showText variant="primary" icon="plus" label={`New ${config.noun.toLowerCase()}`} onClick={() => open('new')} />
         )}
       </header>
 
@@ -239,21 +249,6 @@ export function CrudPage({ config }: { config: CrudConfig }) {
           <IconButton variant="secondary" icon="chevron-right" label="Next" disabled={page >= meta.last_page} onClick={() => setPage(page + 1)} />
         </nav>
       )}
-
-      <Modal size={formSize(config.fields)} open={editing !== null} title={editing === 'new' ? `New ${config.noun.toLowerCase()}` : `Edit ${config.noun.toLowerCase()}`} onClose={() => setEditing(null)}>
-        {editing !== null && (
-          <CrudForm
-            key={editing === 'new' ? 'new' : editing.id}
-            config={config}
-            row={editing === 'new' ? null : editing}
-            onDone={() => {
-              setEditing(null)
-              void refresh()
-            }}
-            onCancel={() => setEditing(null)}
-          />
-        )}
-      </Modal>
 
       {config.csv?.import && (
         <Modal open={importing} title="Import CSV" onClose={() => setImporting(false)}>
@@ -298,7 +293,56 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   )
 }
 
-function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: Row | null; onDone: () => void; onCancel: () => void }) {
+/** The create (`<path>/new`) and edit (`<path>/:id/edit`) page of a module. */
+export function CrudFormPage({ config }: { config: CrudConfig }) {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const list = (useLocation().state as { list?: ListState } | null)?.list
+  const record = useQuery({
+    queryKey: ['crud', config.endpoint, 'row', id],
+    enabled: id !== undefined,
+    queryFn: async () => ((await api.request('GET', `${config.endpoint}/${id}`)) as { data: Row }).data,
+  })
+  const back = () => navigate(config.path, { state: { list } })
+
+  if (id !== undefined && record.isError) return <NotFound />
+  if (record.data && config.rowCanEdit && !config.rowCanEdit(record.data)) return <Forbidden />
+
+  const done = (saved: Row | undefined) => {
+    void queryClient.invalidateQueries({ queryKey: ['crud', config.endpoint] })
+    void queryClient.invalidateQueries({ queryKey: ['menus'] })
+    void queryClient.invalidateQueries({ queryKey: ['options'] })
+    // The signed-in user's own name, roles or permissions may have changed.
+    const me = useAuth.getState().user
+    if (config.key === 'roles' || (config.key === 'users' && saved?.id === me?.id)) void loadUser().catch(() => undefined)
+    // A new record with photo, files or further sections goes on to them; anything else returns to the list.
+    if (id === undefined && saved && (config.image || config.attachments || config.panels) && useAuth.getState().can(`${config.key}.update`)) {
+      navigate(`${config.path}/${saved.id}/edit`, { replace: true, state: { list } })
+    } else back()
+  }
+  const title = `${id === undefined ? 'New' : 'Edit'} ${config.noun.toLowerCase()}`
+
+  return (
+    <section className={`space-y-4 ${formWidth(config.fields)}`}>
+      <header className="space-y-1">
+        <Link to={config.path} state={{ list }} className="text-sm text-ink-muted underline">
+          Back to {config.title.toLowerCase()}
+        </Link>
+        <h1 className="text-2xl font-semibold">{title}</h1>
+      </header>
+      <div className="card p-4 sm:p-6">
+        {id !== undefined && !record.data ? (
+          <p role="status">Loading...</p>
+        ) : (
+          <CrudForm key={id ?? 'new'} config={config} row={record.data ?? null} onDone={done} onCancel={back} />
+        )}
+      </div>
+    </section>
+  )
+}
+
+function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: Row | null; onDone: (saved: Row | undefined) => void; onCancel: () => void }) {
   const queryClient = useQueryClient()
   const can = useAuth((s) => s.can)
   const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...blank(config.fields), ...(row ?? {}) }))
@@ -311,9 +355,9 @@ function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: 
       row
         ? api.request('PATCH', `${config.endpoint}/${row.id}`, { body: payload(visible, values) })
         : api.request('POST', config.endpoint, { body: payload(visible, values) }),
-    onSuccess: () => {
+    onSuccess: (response) => {
       toast.success(`${config.noun} saved`)
-      onDone()
+      onDone((response as { data?: Row } | undefined)?.data)
     },
     onError: (error) => {
       setErrors(fieldErrors(error))
@@ -349,9 +393,9 @@ function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: 
       )}
       {config.image &&
         (row ? (
-          <ImagePanel endpoint={`${config.endpoint}/${row.id}/image`} image={row.image as { url: string } | null | undefined} onChange={() => void queryClient.invalidateQueries({ queryKey: ['crud', config.endpoint] })} />
+          <ImagePanel label={config.imageLabel} endpoint={`${config.endpoint}/${row.id}/image`} image={row.image as { url: string } | null | undefined} onChange={() => void queryClient.invalidateQueries({ queryKey: ['crud', config.endpoint] })} />
         ) : (
-          <p className="text-sm text-ink-muted">Save first, then add an image.</p>
+          <p className="text-sm text-ink-muted">Save first, then add {config.imageLabel ? `a ${config.imageLabel.toLowerCase()}` : 'an image'}.</p>
         ))}
       {row && config.panels?.(row, can)}
       {config.attachments && row && <AttachmentPanel type={config.attachments} id={row.id} canEdit />}

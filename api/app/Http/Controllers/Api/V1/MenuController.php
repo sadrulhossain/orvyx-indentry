@@ -41,6 +41,14 @@ class MenuController extends Controller
         return MenuResource::collection(collect($rows));
     }
 
+    /** Show a menu entry */
+    public function show(Menu $menu): MenuResource
+    {
+        Gate::authorize('viewAny', Menu::class);
+
+        return new MenuResource($menu);
+    }
+
     /** Add a custom menu entry (a group, or a link guarded by a permission) */
     public function store(StoreMenuRequest $request): JsonResponse
     {

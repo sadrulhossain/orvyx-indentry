@@ -19,6 +19,14 @@ class NotificationTemplateController extends Controller
         return NotificationTemplateResource::collection(NotificationTemplate::query()->orderBy('key')->paginate(50));
     }
 
+    /** Show a template */
+    public function show(NotificationTemplate $notificationTemplate): NotificationTemplateResource
+    {
+        Gate::authorize('viewAny', NotificationTemplate::class);
+
+        return new NotificationTemplateResource($notificationTemplate);
+    }
+
     /** Edit a template's wording and channels */
     public function update(UpdateNotificationTemplateRequest $request, NotificationTemplate $notificationTemplate): NotificationTemplateResource
     {

@@ -35,6 +35,7 @@ class MeSessionController extends Controller
 
         $token->refreshToken?->revoke();
         $token->revoke();
+        $user->endWebSessions();
 
         return response()->noContent();
     }

@@ -8,14 +8,17 @@ use App\Http\Requests\Api\V1\StoreUserRequest;
 use App\Http\Requests\Api\V1\UpdateUserRequest;
 use App\Http\Resources\Api\V1\UserResource;
 use App\Models\User;
+use App\Services\MediaService;
 use App\Support\Audit;
 use App\Support\ListQuery;
 use App\Support\Notify;
 use App\Support\UserList;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
@@ -56,7 +59,7 @@ class UserController extends Controller
     /**
      * Update a user
      *
-     * A blank password keeps the current one. `roles` replaces the user's roles (roles you may not assign, such as the superadmin role, are kept as they are); a new password signs the user out everywhere.
+     * A blank password keeps the current one. `status` is `active` or `suspended`. `roles` replaces the user's roles (roles you may not assign, such as the superadmin role, are kept as they are); a new password signs the user out everywhere.
      */
     public function update(UpdateUserRequest $request, User $user): UserResource
     {
@@ -67,7 +70,22 @@ class UserController extends Controller
             unset($fields['password']);
         }
 
+        $status = $data['status'] ?? null;
+        $statusChanged = $status !== null && ($status === 'suspended') !== $user->isSuspended();
+
+        if ($statusChanged) {
+            Gate::authorize('suspend', $user);
+        }
+
         $user->update($fields);
+
+        if ($statusChanged) {
+            $user->forceFill(['suspended_at' => $status === 'suspended' ? now() : null])->save();
+
+            if ($status === 'suspended') {
+                $user->revokeSessions();
+            }
+        }
 
         if (isset($fields['password'])) {
             $user->revokeSessions();
@@ -81,7 +99,7 @@ class UserController extends Controller
             // Roles the actor may not assign (the superadmin role, roles above their own permissions) stay as they are.
             $keep = $user->roles->pluck('name')->diff(AssignableRoles::names($request->user()))->all();
             $before = $user->roles->pluck('name')->sort()->values()->all();
-            $user->syncRoles([...$data['roles'], ...$keep]);
+            $user->syncRoles(array_values(array_unique([...$data['roles'], ...$keep])));
             $after = $user->load('roles')->roles->pluck('name')->sort()->values()->all();
 
             if ($before !== $after) {
@@ -92,11 +110,29 @@ class UserController extends Controller
         return new UserResource($user->load('roles'));
     }
 
+    /**
+     * Roles for the user form
+     *
+     * Every role but the superadmin; `assignable` is false for a role with permissions you do not hold.
+     * Needs `users.create` or `users.update`.
+     */
+    public function roles(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->can('create', User::class) || $request->user()->can('users.update'), 403);
+
+        $assignable = AssignableRoles::names($request->user());
+
+        return response()->json(['data' => Role::query()->where('guard_name', 'api')->where('name', '!=', config('access.superadmin_role'))->orderBy('name')->pluck('name')
+            ->map(fn (string $name) => ['name' => $name, 'assignable' => $assignable->contains($name)])->all()]);
+    }
+
     /** Delete a user (never yourself) */
-    public function destroy(User $user): Response
+    public function destroy(User $user, MediaService $media): Response
     {
         Gate::authorize('delete', $user);
         $user->tokens()->delete();
+        $user->endWebSessions();
+        $media->delete($user->image);
         $user->delete();
 
         return response()->noContent();

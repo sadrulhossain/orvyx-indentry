@@ -44,7 +44,7 @@ describe('module configs', () => {
     const u = byKey('users')
     const roles = u.fields.find((f) => f.name === 'roles')!
     expect(roles.type).toBe('checkgroup')
-    expect(roles.optionsFrom?.endpoint).toBe('/v1/roles')
+    expect(roles.optionsFrom?.endpoint).toBe('/v1/users/roles')
     expect(u.fields.find((f) => f.name === 'password')?.type).toBe('password')
     expect(blank(u.fields)).toMatchObject({ roles: [], password: '' })
   })

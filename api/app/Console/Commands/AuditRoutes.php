@@ -24,6 +24,8 @@ class AuditRoutes extends Command
     private const ALLOWED = [
         'GET api/v1/me',
         'PATCH api/v1/me',
+        'POST api/v1/me/image',
+        'DELETE api/v1/me/image',
         'GET api/v1/me/menus',
         'GET api/v1/me/sessions',
         'DELETE api/v1/me/sessions/{session}',
