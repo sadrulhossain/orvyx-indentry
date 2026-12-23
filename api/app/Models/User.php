@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 use Laravel\Passport\RefreshToken;
@@ -47,13 +48,23 @@ class User extends Authenticatable implements Attachable, OAuthenticatable
         return $this->suspended_at !== null;
     }
 
-    /** Revokes every access token (and its refresh tokens), optionally keeping one. */
+    /**
+     * Revokes every access token (and its refresh tokens), optionally keeping one, and ends the browser sessions
+     * on the login page, which would otherwise hand out new tokens straight away.
+     */
     public function revokeSessions(?string $exceptTokenId = null): void
     {
         $ids = $this->tokens()->when($exceptTokenId, fn ($q) => $q->where('id', '!=', $exceptTokenId))->pluck('id');
 
         RefreshToken::query()->whereIn('access_token_id', $ids)->update(['revoked' => true]);
         Token::query()->whereIn('id', $ids)->update(['revoked' => true]);
+        $this->endWebSessions();
+    }
+
+    /** Deletes the account's sessions on the API's login page. */
+    public function endWebSessions(): void
+    {
+        DB::table(config('session.table'))->where('user_id', $this->getKey())->delete();
     }
 
     public function isSuperadmin(): bool

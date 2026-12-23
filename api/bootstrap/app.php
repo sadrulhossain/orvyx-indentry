@@ -9,6 +9,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -34,6 +35,11 @@ return Application::configure(basePath: dirname(__DIR__))
             // Browser pages (login form, authorize step) keep Laravel's redirects and flashed errors.
             if ($browser && ($e instanceof AuthenticationException || $e instanceof ValidationException)) {
                 return null;
+            }
+
+            // A login form left open until its session expired: back to the form, not a JSON error.
+            if ($browser && $request->is('login') && $e instanceof HttpExceptionInterface && $e->getStatusCode() === 419) {
+                return redirect()->route('login')->withErrors(['email' => 'The page expired. Please sign in again.'])->onlyInput('email');
             }
 
             return (new JsonErrorRenderer)($e, $request);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\MediaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Permission;
@@ -30,6 +31,7 @@ class MeController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'image' => app(MediaService::class)->describe($user->image),
                 'is_superadmin' => $user->isSuperadmin(),
                 'roles' => $user->getRoleNames()->sort()->values(),
                 'permissions' => $permissions,

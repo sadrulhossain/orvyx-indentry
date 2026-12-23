@@ -9,6 +9,8 @@ export interface FieldOption {
   label: string
   /** checkgroup only: options sharing a group form one row of a matrix, the label being the column. */
   group?: string
+  /** checkgroup only: shown, but not for this user to change. */
+  disabled?: boolean
 }
 
 export interface FormFieldProps {
@@ -152,7 +154,7 @@ function CheckGroup({
     onChange(on ? [...value.filter((v) => v !== key), key] : value.filter((v) => v !== key))
   }
   const box = (option: FieldOption, name = option.label) => (
-    <input type="checkbox" className="size-4" aria-label={`${label}: ${name}`} checked={value.includes(String(option.value))} onChange={(e) => toggle(option, e.target.checked)} />
+    <input type="checkbox" className="size-4" aria-label={`${label}: ${name}`} checked={value.includes(String(option.value))} disabled={option.disabled} onChange={(e) => toggle(option, e.target.checked)} />
   )
 
   if (!options.some((o) => o.group)) {

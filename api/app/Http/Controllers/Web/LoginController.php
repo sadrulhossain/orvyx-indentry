@@ -16,7 +16,7 @@ class LoginController extends Controller
 {
     public function show(): View|RedirectResponse
     {
-        return Auth::guard('web')->check() ? redirect()->intended(url('/')) : view('auth.login');
+        return Auth::guard('web')->check() ? redirect()->intended($this->adminUrl()) : view('auth.login');
     }
 
     public function store(Request $request): RedirectResponse
@@ -32,7 +32,8 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(url('/'));
+        // Opened directly (no authorize step pending): go on to the admin app, which completes the sign-in.
+        return redirect()->intended($this->adminUrl());
     }
 
     /** Ends the browser session and returns to the admin app's signed-out page. */
@@ -42,8 +43,14 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
+        return redirect($this->adminUrl('/signed-out'));
+    }
+
+    /** A page of the admin app, on the origin of the OAuth redirect URI. */
+    private function adminUrl(string $path = '/'): string
+    {
         $admin = parse_url((string) config('access.oauth_admin_client.redirect_uri'));
 
-        return redirect(($admin['scheme'] ?? 'http').'://'.($admin['host'] ?? 'localhost').(isset($admin['port']) ? ':'.$admin['port'] : '').'/signed-out');
+        return ($admin['scheme'] ?? 'http').'://'.($admin['host'] ?? 'localhost').(isset($admin['port']) ? ':'.$admin['port'] : '').$path;
     }
 }

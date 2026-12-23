@@ -20,5 +20,6 @@ Starter history (W and U phases) is in the starter repository; see docs/SYNC.md.
 | [x] | FI12 | Dashboard and reports | M |
 | [x] | FI13 | Hardening, demo data, documents and release | M |
 | [x] | FI14 | After-shipment records: serial numbers, installation, warranty, spares, batches | M |
+| [x] | FI15 | Edit access, form pages, user photo and profile, report pages, sign-in and sign-out fixes | M |
 
 Demo path: FI0 to FI4 and FI6 to FI10.

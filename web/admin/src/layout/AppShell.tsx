@@ -113,7 +113,11 @@ function UserMenu() {
   return (
     <div ref={ref} className="relative">
       <button type="button" className="btn btn-ghost !gap-2 !px-2" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span className="flex size-8 items-center justify-center rounded-full bg-primary-600 text-sm font-semibold text-white">{initial}</span>
+        {user?.image ? (
+          <img src={user.image.url} alt="" className="size-8 rounded-full object-cover" />
+        ) : (
+          <span className="flex size-8 items-center justify-center rounded-full bg-primary-600 text-sm font-semibold text-white">{initial}</span>
+        )}
         <span className="hidden max-w-40 truncate text-ink sm:inline">{user?.name}</span>
         <Icon name="chevron-down" />
       </button>

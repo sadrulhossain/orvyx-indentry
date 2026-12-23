@@ -8153,6 +8153,9 @@
                                                 "email": {
                                                     "type": "string"
                                                 },
+                                                "image": {
+                                                    "type": "string"
+                                                },
                                                 "is_superadmin": {
                                                     "type": "boolean"
                                                 },
@@ -8187,6 +8190,7 @@
                                                 "id",
                                                 "name",
                                                 "email",
+                                                "image",
                                                 "is_superadmin",
                                                 "roles",
                                                 "permissions"
@@ -8207,7 +8211,7 @@
             },
             "patch": {
                 "operationId": "profile.update",
-                "description": "`name`, and/or `password` with `current_password` and `password_confirmation`. Other sessions are signed out\nwhen the password changes. Returns the same body as `GET /me`.",
+                "description": "`name`, `email` and/or `password` (with `password_confirmation`). A new email or password needs\n`current_password`. Other sessions are signed out when the password changes. Returns the same body as `GET /me`.",
                 "summary": "Update own profile",
                 "tags": [
                     "Profile"
@@ -8241,6 +8245,9 @@
                                                 "email": {
                                                     "type": "string"
                                                 },
+                                                "image": {
+                                                    "type": "string"
+                                                },
                                                 "is_superadmin": {
                                                     "type": "boolean"
                                                 },
@@ -8275,6 +8282,7 @@
                                                 "id",
                                                 "name",
                                                 "email",
+                                                "image",
                                                 "is_superadmin",
                                                 "roles",
                                                 "permissions"
@@ -8296,6 +8304,189 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            }
+        },
+        "/v1/me/image": {
+            "post": {
+                "operationId": "meImage.store",
+                "description": "Multipart field `image` (jpeg, png or webp). Returns the same body as `GET /me`.",
+                "summary": "Upload own photo",
+                "tags": [
+                    "MeImage"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreUserImageRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": "string"
+                                                },
+                                                "image": {
+                                                    "type": "string"
+                                                },
+                                                "is_superadmin": {
+                                                    "type": "boolean"
+                                                },
+                                                "roles": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "relations": {
+                                                                "type": "array",
+                                                                "prefixItems": [
+                                                                    {
+                                                                        "type": "string",
+                                                                        "const": "roles"
+                                                                    }
+                                                                ],
+                                                                "minItems": 1,
+                                                                "maxItems": 1
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "relations"
+                                                        ]
+                                                    }
+                                                },
+                                                "permissions": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "email",
+                                                "image",
+                                                "is_superadmin",
+                                                "roles",
+                                                "permissions"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "meImage.destroy",
+                "summary": "Remove own photo",
+                "tags": [
+                    "MeImage"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": "string"
+                                                },
+                                                "image": {
+                                                    "type": "string"
+                                                },
+                                                "is_superadmin": {
+                                                    "type": "boolean"
+                                                },
+                                                "roles": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "relations": {
+                                                                "type": "array",
+                                                                "prefixItems": [
+                                                                    {
+                                                                        "type": "string",
+                                                                        "const": "roles"
+                                                                    }
+                                                                ],
+                                                                "minItems": 1,
+                                                                "maxItems": 1
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "relations"
+                                                        ]
+                                                    }
+                                                },
+                                                "permissions": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "email",
+                                                "image",
+                                                "is_superadmin",
+                                                "roles",
+                                                "permissions"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
@@ -8732,6 +8923,53 @@
             }
         },
         "/v1/menus/{menu}": {
+            "get": {
+                "operationId": "menu.show",
+                "summary": "Show a menu entry",
+                "tags": [
+                    "Menu"
+                ],
+                "parameters": [
+                    {
+                        "name": "menu",
+                        "in": "path",
+                        "required": true,
+                        "description": "The menu ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`MenuResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MenuResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
             "patch": {
                 "operationId": "menu.update",
                 "summary": "Update a menu entry's title or icon",
@@ -9250,6 +9488,53 @@
             }
         },
         "/v1/notification-templates/{notificationTemplate}": {
+            "get": {
+                "operationId": "notificationTemplate.show",
+                "summary": "Show a template",
+                "tags": [
+                    "NotificationTemplate"
+                ],
+                "parameters": [
+                    {
+                        "name": "notificationTemplate",
+                        "in": "path",
+                        "required": true,
+                        "description": "The notification template ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`NotificationTemplateResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/NotificationTemplateResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
             "patch": {
                 "operationId": "notificationTemplate.update",
                 "summary": "Edit a template's wording and channels",
@@ -10583,7 +10868,7 @@
         "/v1/permissions": {
             "get": {
                 "operationId": "v1.permission",
-                "description": "`data` is every permission name (`<module>.<action>`). `groups` lists them per module with the label\ndeclared in config/permissions.php, for the role matrix. The route is gated by `roles.view`.",
+                "description": "`data` is every permission name (`<module>.<action>`). `groups` lists them per module with the label\ndeclared in config/permissions.php, for the role matrix. Needs `roles.view`, or `menus.create` or\n`menus.update` (the menu form picks a permission from this list).",
                 "summary": "List permissions",
                 "tags": [
                     "Permission"
@@ -10613,7 +10898,26 @@
                         }
                     },
                     "403": {
-                        "$ref": "#/components/responses/AuthorizationException"
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -17584,6 +17888,76 @@
                 }
             }
         },
+        "/v1/users/roles": {
+            "get": {
+                "operationId": "user.roles",
+                "description": "Every role but the superadmin; `assignable` is false for a role with permissions you do not hold.\nNeeds `users.create` or `users.update`.",
+                "summary": "Roles for the user form",
+                "tags": [
+                    "User"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "assignable": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "name",
+                                                    "assignable"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/users": {
             "get": {
                 "operationId": "users.index",
@@ -17837,7 +18211,7 @@
             },
             "put": {
                 "operationId": "users.update",
-                "description": "A blank password keeps the current one. `roles` replaces the user's roles (roles you may not assign, such as the superadmin role, are kept as they are); a new password signs the user out everywhere.",
+                "description": "A blank password keeps the current one. `status` is `active` or `suspended`. `roles` replaces the user's roles (roles you may not assign, such as the superadmin role, are kept as they are); a new password signs the user out everywhere.",
                 "summary": "Update a user",
                 "tags": [
                     "User"
@@ -17881,6 +18255,9 @@
                             }
                         }
                     },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
@@ -17889,9 +18266,6 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/AuthorizationException"
                     }
                 }
             },
@@ -18012,6 +18386,116 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/users/{user}/image": {
+            "post": {
+                "operationId": "userImage.store",
+                "description": "Multipart field `image` (jpeg, png or webp). Replaces the current photo.",
+                "summary": "Upload a user's photo",
+                "tags": [
+                    "UserImage"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "description": "The user ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreUserImageRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`UserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "userImage.destroy",
+                "summary": "Remove a user's photo",
+                "tags": [
+                    "UserImage"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "description": "The user ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`UserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -25556,6 +26040,22 @@
                 ],
                 "title": "StoreSettingImageRequest"
             },
+            "StoreUserImageRequest": {
+                "type": "object",
+                "description": "A user's photo: multipart field `image`. Own photo for anyone signed in, another user's needs the right to edit them.",
+                "properties": {
+                    "image": {
+                        "type": "string",
+                        "format": "binary",
+                        "contentMediaType": "application/octet-stream",
+                        "description": "Maximum file size: 5120 kilobytes."
+                    }
+                },
+                "required": [
+                    "image"
+                ],
+                "title": "StoreUserImageRequest"
+            },
             "StoreUserRequest": {
                 "type": "object",
                 "properties": {
@@ -25643,6 +26143,11 @@
                     "name": {
                         "type": "string",
                         "maxLength": 120
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 255
                     },
                     "current_password": {
                         "type": "string"
@@ -25830,6 +26335,13 @@
                         "minLength": 12,
                         "maxLength": 255
                     },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "suspended"
+                        ]
+                    },
                     "roles": {
                         "type": "array",
                         "items": {
@@ -25870,6 +26382,9 @@
                     "email": {
                         "type": "string"
                     },
+                    "image": {
+                        "type": "string"
+                    },
                     "roles": {
                         "type": "array",
                         "description": "The superadmin role is not assignable here, so it is left out of the editable list.",
@@ -25904,6 +26419,7 @@
                     "id",
                     "name",
                     "email",
+                    "image",
                     "roles",
                     "is_superadmin",
                     "status",

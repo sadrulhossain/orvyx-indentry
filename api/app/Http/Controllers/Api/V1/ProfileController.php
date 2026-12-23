@@ -13,21 +13,21 @@ class ProfileController extends Controller
     /**
      * Update own profile
      *
-     * `name`, and/or `password` with `current_password` and `password_confirmation`. Other sessions are signed out
-     * when the password changes. Returns the same body as `GET /me`.
+     * `name`, `email` and/or `password` (with `password_confirmation`). A new email or password needs
+     * `current_password`. Other sessions are signed out when the password changes. Returns the same body as `GET /me`.
      */
     public function update(UpdateProfileRequest $request, MeController $me): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
-        $data = $request->safe()->only(['name', 'password']);
+        $data = $request->safe()->only(['name', 'email', 'password']);
 
         $user->update($data);
 
         if (isset($data['password'])) {
             $token = $user->token();
             $current = $token instanceof AccessToken ? $token->id : null;
-            $user->tokens()->when($current, fn ($q) => $q->where('id', '!=', $current))->update(['revoked' => true]);
+            $user->revokeSessions($current);
         }
 
         return $me($request);

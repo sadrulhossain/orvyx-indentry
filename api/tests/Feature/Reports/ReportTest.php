@@ -141,5 +141,5 @@ it('hides the reports behind their licence modules and seeds the menu once', fun
     $this->getJson('/api/v1/reports/sales')->assertNotFound();
 
     $this->seed(ReportsModuleSeeder::class);
-    expect(Menu::query()->where('path', '/reports')->count())->toBe(1);
+    expect(Menu::query()->where('path', 'like', '/reports/%')->count())->toBe(3);
 });

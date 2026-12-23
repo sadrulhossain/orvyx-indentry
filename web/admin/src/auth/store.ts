@@ -21,6 +21,8 @@ interface AuthState {
   /** Epoch ms. */
   expiresAt: number | null
   user: Me | null
+  /** Signing out: the route guard must not start a new sign-in while the browser is leaving the page. */
+  leaving: boolean
   setSession: (tokens: TokenResponse) => void
   setUser: (user: Me) => void
   clear: () => void
@@ -33,6 +35,7 @@ export const useAuth = create<AuthState>((set, get) => ({
   refreshToken: null,
   expiresAt: null,
   user: null,
+  leaving: false,
 
   setSession: (tokens) =>
     set({

@@ -17,6 +17,7 @@ const at = (path: string, ui: ReactNode) => render(<MemoryRouter initialEntries=
 
 beforeEach(() => {
   useAuth.getState().clear()
+  useAuth.setState({ leaving: false })
   vi.mocked(startLogin).mockClear()
 })
 afterEach(cleanup)
@@ -28,6 +29,13 @@ describe('RequireAuth', () => {
     expect(startLogin).toHaveBeenCalledWith('/faqs?page=2')
     expect(screen.queryByText('secret page')).toBeNull()
     expect(screen.getByRole('status').textContent).toContain('Signing in')
+  })
+
+  it('does not start a new sign-in while signing out', () => {
+    useAuth.setState({ leaving: true })
+    at('/', <RequireAuth>secret page</RequireAuth>)
+
+    expect(startLogin).not.toHaveBeenCalled()
   })
 
   it('waits, without redirecting again, while the account is loading', () => {
