@@ -5,7 +5,7 @@ use Database\Seeders\DashboardModuleSeeder;
 use Illuminate\Support\Facades\Auth;
 
 it('shows the login page', function () {
-    $this->get('/login')->assertOk()->assertSee('Sign in')->assertSee('name="password"', false);
+    $this->get('/login')->assertOk()->assertSee('Sign in')->assertSee('name="password"', false)->assertSee('id="toggle-password"', false);
 });
 
 it('keeps the JSON 401 for API routes', function () {

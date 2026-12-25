@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Icon, ICON_OPTIONS } from './Icon'
+import { PasswordInput } from './PasswordInput'
 import { RichText } from './RichText'
 
 export type FieldType = 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'password' | 'checkgroup' | 'richtext' | 'date' | 'datetime' | 'icon'
@@ -106,8 +107,10 @@ export function FormField({ label, name, type = 'text', value, onChange, error, 
         onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
       />
     )
+  } else if (type === 'password') {
+    input = <PasswordInput {...common} autoComplete="new-password" className={control} value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} />
   } else {
-    input = <input {...common} type={type === 'password' ? 'password' : 'text'} autoComplete={type === 'password' ? 'new-password' : undefined} className={control} value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} />
+    input = <input {...common} type="text" className={control} value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} />
   }
 
   return (

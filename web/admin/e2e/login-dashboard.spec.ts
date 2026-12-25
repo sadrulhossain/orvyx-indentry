@@ -14,7 +14,7 @@ test('sign in through the API login page and land on the dashboard', async ({ pa
   await page.screenshot({ path: 'e2e/screenshots/login.png' })
 
   await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(password)
+  await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Sign in' }).click()
 
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
