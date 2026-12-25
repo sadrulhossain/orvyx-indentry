@@ -23,6 +23,7 @@ const PATHS: Record<string, string[]> = {
   plus: ['M5 12h14', 'M12 5v14'],
   check: ['M20 6 9 17l-5-5'],
   eye: ['M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+  'eye-off': ['M9.9 5.2A9.8 9.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.2 3.1', 'M6.6 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6', 'M14.1 14.1a3 3 0 0 1-4.2-4.2', 'm2 2 20 20'],
   save: ['M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z', 'M17 21v-8H7v8', 'M7 3v5h8'],
   'chevron-left': ['m15 18-6-6 6-6'],
   bell: ['M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9', 'M10.3 21a1.94 1.94 0 0 0 3.4 0'],
@@ -48,7 +49,7 @@ const PATHS: Record<string, string[]> = {
 }
 
 /** Icons that make sense for a menu entry (the rest are interface glyphs), for the Menus form dropdown. */
-const INTERFACE_ONLY = new Set(['x', 'menu', 'sun', 'moon', 'log-out', 'arrow-right', 'plus', 'check', 'pencil', 'trash', 'upload', 'download', 'printer', 'save', 'eye', 'chevron-down', 'chevron-left', 'chevron-right', 'chevrons-left', 'chevrons-right'])
+const INTERFACE_ONLY = new Set(['x', 'menu', 'sun', 'moon', 'log-out', 'arrow-right', 'plus', 'check', 'pencil', 'trash', 'upload', 'download', 'printer', 'save', 'eye', 'eye-off', 'chevron-down', 'chevron-left', 'chevron-right', 'chevrons-left', 'chevrons-right'])
 export const ICON_OPTIONS = Object.keys(PATHS)
   .filter((name) => !INTERFACE_ONLY.has(name))
   .sort()

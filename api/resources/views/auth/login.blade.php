@@ -21,6 +21,15 @@
         button { width: 100%; margin-top: .25rem; padding: .6rem; border: 0; border-radius: .625rem; background: var(--primary); color: #fff; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / .15); }
         button:hover { background: var(--primary-hover); }
         .error { margin: 0 0 .75rem; color: var(--danger); }
+        .password { margin-bottom: .85rem; }
+        .password label { margin: 0; }
+        .password div { position: relative; }
+        .password input { padding-right: 2.6rem; }
+        .password input::-ms-reveal { display: none; }
+        .password button { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 2.6rem; margin: 0; padding: 0; background: none; color: var(--muted); box-shadow: none; }
+        .password button:hover { background: none; color: var(--ink); }
+        .password button[hidden], .password button .off, .password button.shown .on { display: none; }
+        .password button.shown .off { display: block; }
     </style>
 </head>
 <body>
@@ -31,9 +40,20 @@
         @csrf
         @error('email')<p class="error" role="alert">{{ $message }}</p>@enderror
         <label><span>Email</span><input type="email" name="email" value="{{ old('email') }}" autocomplete="username" required autofocus></label>
-        <label><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+        <div class="password">
+            <label for="password"><span>Password</span></label>
+            <div>
+                <input type="password" id="password" name="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+                <button type="button" id="toggle-password" aria-label="Show password" title="Show password" hidden>
+                    <svg class="on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 5.2A9.8 9.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.2 3.1"/><path d="M6.6 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/><path d="m2 2 20 20"/></svg>
+                </button>
+            </div>
+        </div>
         <button type="submit">Sign in</button>
     </form>
 </main>
+{{-- The nginx CSP allows this script by its hash: after any change to it, update script-src in docker/**/default.conf.template. --}}
+<script>(function(){var i=document.getElementById('password'),b=document.getElementById('toggle-password');function set(s){i.type=s?'text':'password';b.classList.toggle('shown',s);b.title=s?'Hide password':'Show password';b.setAttribute('aria-label',b.title)}b.hidden=false;b.addEventListener('click',function(){set(i.type==='password')});i.form.addEventListener('submit',function(){set(false)})})();</script>
 </body>
 </html>

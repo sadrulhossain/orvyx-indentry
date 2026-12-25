@@ -62,7 +62,7 @@ server {
     real_ip_recursive on;
     include /etc/nginx/snippets/security-headers.conf;
     # JSON plus the OAuth login page. No form-action: Chrome applies it to the redirect chain after the login POST.
-    add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'" always;
+    add_header Content-Security-Policy "default-src 'none'; script-src 'sha256-a99oYxAwf9icjSKhVx3FDsVreZ9qcGnzncW+9Zn9oM4='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'" always;
 
     # Static only: ^~ beats the .php regex, so nothing in uploads is ever executed.
     # Attachments are private: downloaded through the API only.
@@ -85,6 +85,6 @@ server {
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         fastcgi_hide_header X-Powered-By;
         include /etc/nginx/snippets/security-headers.conf;
-        add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'" always;
+        add_header Content-Security-Policy "default-src 'none'; script-src 'sha256-a99oYxAwf9icjSKhVx3FDsVreZ9qcGnzncW+9Zn9oM4='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'" always;
     }
 }
